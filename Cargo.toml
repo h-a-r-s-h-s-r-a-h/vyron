@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = ["crates/vyron-core", "crates/vyron-testkit"]
+# Plain `cargo build` / `cargo test` at the root work without any GUI system
+# libraries. The desktop shell (app/src-tauri) joins the workspace in milestone 0
+# and is built with `--workspace` or `-p vyron-app`.
+default-members = ["crates/vyron-core", "crates/vyron-testkit"]
+
+[workspace.package]
+# The one place the product version is defined (About dialog, installers, CLI).
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "A fast, light desktop app that manages many Linux servers over SSH."
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+print_stdout = "warn"
+print_stderr = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
+
+[profile.dev.package."*"]
+# Dependencies (crypto, SSH) are far too slow unoptimised; our own code stays debuggable.
+opt-level = 2

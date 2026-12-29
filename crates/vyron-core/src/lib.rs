@@ -1,0 +1,45 @@
+//! VYRON core: everything the app does, with no dependency on the desktop shell or the UI.
+//!
+//! The desktop shell (`app/src-tauri`) only translates commands and streams; all logic,
+//! and every test of it, lives here. This crate must build and pass its tests on a machine
+//! that has no GUI libraries at all.
+//!
+//! Modules are added milestone by milestone (see `docs/ARCHITECTURE.md`):
+//!
+//! | Module | Milestone | Purpose |
+//! |---|---|---|
+//! | [`error`] | 0 | The one error type that crosses the boundary to the UI |
+//!
+//! Rules that hold for every module in this crate:
+//!
+//! - No secret is ever logged, put in an error message, or placed in a remote argument list.
+//! - Every value that is interpolated into a remote command goes through the one quoting
+//!   function (added in milestone 2 as `quote`).
+//! - Nothing here talks to a real server in tests: tests use the rig in `vyron-testkit`.
+
+pub mod error;
+
+pub use error::{Error, ErrorCode, Result};
+
+/// The product version. It is defined once, in the workspace manifest.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    use super::VERSION;
+
+    #[test]
+    fn version_is_semver_like() {
+        let parts: Vec<&str> = VERSION.split('.').collect();
+        assert_eq!(
+            parts.len(),
+            3,
+            "version {VERSION} should be MAJOR.MINOR.PATCH"
+        );
+        assert!(
+            parts
+                .iter()
+                .all(|p| p.chars().all(|c| c.is_ascii_digit()) && !p.is_empty())
+        );
+    }
+}

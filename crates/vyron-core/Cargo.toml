@@ -1,0 +1,17 @@
+[package]
+name = "vyron-core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "All VYRON logic: vault, SSH, files, git, deploys, metrics. No UI dependency."
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+serde_json = "1"
+vyron-testkit = { path = "../vyron-testkit" }
