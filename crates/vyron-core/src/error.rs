@@ -37,6 +37,14 @@ pub enum ErrorCode {
     Timeout,
     /// A local file or folder could not be read or written.
     LocalIo,
+    /// The vault is locked; the user has to unlock it first.
+    VaultLocked,
+    /// The master or export password is not the right one.
+    WrongPassword,
+    /// The vault file and its backup are both unreadable.
+    VaultCorrupt,
+    /// The system keychain is missing, locked, or no longer holds the vault key.
+    KeychainUnavailable,
 }
 
 impl ErrorCode {
@@ -50,6 +58,10 @@ impl ErrorCode {
             Self::Cancelled => "cancelled",
             Self::Timeout => "timeout",
             Self::LocalIo => "local_io",
+            Self::VaultLocked => "vault_locked",
+            Self::WrongPassword => "wrong_password",
+            Self::VaultCorrupt => "vault_corrupt",
+            Self::KeychainUnavailable => "keychain_unavailable",
         }
     }
 }
@@ -154,6 +166,10 @@ mod tests {
             ErrorCode::Cancelled,
             ErrorCode::Timeout,
             ErrorCode::LocalIo,
+            ErrorCode::VaultLocked,
+            ErrorCode::WrongPassword,
+            ErrorCode::VaultCorrupt,
+            ErrorCode::KeychainUnavailable,
         ] {
             let json = serde_json::to_value(code).unwrap();
             assert_eq!(json, serde_json::Value::String(code.as_str().to_owned()));

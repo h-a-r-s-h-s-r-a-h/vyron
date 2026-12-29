@@ -4,7 +4,9 @@
 //   pnpm check:quick      leaves out the browser tests and the desktop shell
 //
 // A check that cannot run here is reported as SKIPPED, never as passed.
-import { spawnSync } from 'node:child_process';
+// Lanes run at the same time; the checks inside a lane run one after another, because they
+// share a build folder or need the result of the one before.
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -32,33 +34,68 @@ const words = process.env.VYRON_RULE0_WORDS ?? join(homedir(), '.config/vyron-de
 const noWords = !existsSync(words) && 'the word list is not set up (docs/guides/RULE0.md)';
 const isQuick = quick && 'left out by --quick';
 
-const checks = [
-  ['banned words', node('scripts/rule0-scan.mjs', '--tree'), noWords],
-  ['contrast', node('scripts/check-contrast.mjs')],
-  ['rust format', cargo('fmt', '--all', '--check')],
-  ['rust lint', cargo('clippy', '--all-targets', '--', '-D', 'warnings')],
-  ['rust tests', cargo('test')],
-  ['interface types', pnpm('typecheck')],
-  ['interface lint', pnpm('lint')],
-  ['interface tests', pnpm('test')],
-  ['interface build', pnpm('build')],
-  ['browser tests', pnpm('e2e'), isQuick],
-  ['desktop lint', desktop('clippy', '-p', 'vyron-app', '--all-targets', '--', '-D', 'warnings'), isQuick || noGui],
-  ['desktop tests', desktop('test', '-p', 'vyron-app'), isQuick || noGui],
+const lanes = [
+  [
+    ['banned words', node('scripts/rule0-scan.mjs', '--tree'), noWords],
+    ['contrast', node('scripts/check-contrast.mjs')],
+    ['rust format', cargo('fmt', '--all', '--check')],
+  ],
+  [
+    ['rust lint', cargo('clippy', '--all-targets', '--', '-D', 'warnings')],
+    ['rust tests', cargo('test')],
+  ],
+  [
+    ['interface types', pnpm('typecheck')],
+    ['browser tests', pnpm('e2e'), isQuick],
+  ],
+  [
+    ['interface lint', pnpm('lint')],
+    ['interface tests', pnpm('test')],
+  ],
+  [
+    // The desktop shell embeds the built interface, so the build comes first.
+    ['interface build', pnpm('build')],
+    ['desktop lint', desktop('clippy', '-p', 'vyron-app', '--all-targets', '--', '-D', 'warnings'), isQuick || noGui],
+    ['desktop tests', desktop('test', '-p', 'vyron-app'), isQuick || noGui],
+  ],
 ];
 
 const results = [];
-for (const [name, [command, args, cwd], skip] of checks) {
+
+/** Runs one check, keeps its output together, and prints it when the check has ended. */
+function run([name, [command, args, cwd], skip]) {
   if (skip) {
     results.push(['SKIPPED', name, skip]);
-    continue;
+    return Promise.resolve();
   }
-  console.log(`\n=== ${name}`);
-  const started = Date.now();
-  const { status } = spawnSync(command, args, { cwd, stdio: 'inherit', shell: shell && command === 'pnpm' });
-  results.push([status === 0 ? 'ok' : 'FAILED', name, `${((Date.now() - started) / 1000).toFixed(1)} s`]);
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const output = [];
+    const child = spawn(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], shell: shell && command === 'pnpm' });
+    child.stdout.on('data', (chunk) => output.push(chunk));
+    child.stderr.on('data', (chunk) => output.push(chunk));
+    const finish = (ok) => {
+      const seconds = `${((Date.now() - started) / 1000).toFixed(1)} s`;
+      results.push([ok ? 'ok' : 'FAILED', name, seconds]);
+      console.log(`\n=== ${name} (${ok ? 'ok' : 'FAILED'}, ${seconds})\n${Buffer.concat(output)}`);
+      resolve();
+    };
+    child.on('error', (error) => {
+      output.push(Buffer.from(error.message));
+      finish(false);
+    });
+    child.on('close', (status) => finish(status === 0));
+  });
 }
 
+await Promise.all(
+  lanes.map(async (lane) => {
+    for (const check of lane) await run(check);
+  }),
+);
+
 console.log('\n=== summary');
+const order = lanes.flat().map(([name]) => name);
+results.sort((a, b) => order.indexOf(a[1]) - order.indexOf(b[1]));
 for (const [state, name, note] of results) console.log(`${state.padEnd(8)} ${name.padEnd(16)} ${note}`);
-process.exit(results.some(([state]) => state === 'FAILED') ? 1 : 0);
+process.exit(results.length === order.length && results.every(([state]) => state !== 'FAILED') ? 0 : 1);
