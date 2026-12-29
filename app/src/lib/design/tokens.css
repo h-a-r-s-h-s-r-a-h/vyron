@@ -1,0 +1,134 @@
+/*
+ * VYRON design tokens. Dark theme only in v1.
+ *
+ * Every colour used anywhere in the app is defined here. Components never contain a raw
+ * colour value: `scripts/check-contrast.mjs` fails the build if one does, and it also checks
+ * every text/surface pair listed in that script for WCAG AA contrast (4.5:1).
+ *
+ * The first block is taken unchanged from the build brief (colours sampled from the logo).
+ * Keep the token names when a light theme is added later; only the values change.
+ */
+:root {
+  /* surfaces */
+  --bg-0: #07060f; /* app background */
+  --bg-1: #0e0c1a; /* panels, sidebar */
+  --bg-2: #151326; /* cards, inputs */
+  --bg-3: #1d1a33; /* hover, selected row */
+  --line: #262341; /* borders */
+  --line-strong: #37325c;
+
+  /* text */
+  --text-0: #ecebf6; /* primary: the wordmark white */
+  --text-1: #b4b1cc; /* secondary */
+  --text-2: #8a86a8; /* tertiary, placeholders */
+
+  /* brand: exact samples from the logo */
+  --brand-violet: #ac42fc;
+  --brand-indigo: #5b38fc;
+  --brand-blue: #4064fd;
+  --brand-sky: #60b4fc;
+  --brand-gradient: linear-gradient(135deg, #ac42fc 0%, #5b38fc 40%, #4064fd 70%, #60b4fc 100%);
+
+  /* interaction */
+  --accent: #5b38fc;
+  --accent-hover: #6e4eff;
+  --focus: #60b4fc;
+  --glow: rgba(91, 56, 252, 0.35);
+
+  /* status: used ONLY for status */
+  --ok: #3dd68c;
+  --warn: #f5b94a;
+  --danger: #ff5c7a;
+  --info: #60b4fc;
+
+  /* ---- additions (not in the brief; each one is checked for contrast) ---- */
+
+  /* text on filled colours */
+  --on-accent: #ffffff; /* on --accent and --accent-hover */
+  --on-status: #07060f; /* on a solid status colour, e.g. the PROD badge */
+  --accent-text: #a99bff; /* accent-coloured text and links; --accent itself is too dark for text */
+
+  /* tinted surfaces for status messages and badges */
+  --ok-soft: color-mix(in srgb, var(--ok) 14%, var(--bg-2));
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--bg-2));
+  --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--bg-2));
+  --info-soft: color-mix(in srgb, var(--info) 14%, var(--bg-2));
+  --accent-soft: color-mix(in srgb, var(--accent) 22%, var(--bg-2));
+  --danger-soft-hover: color-mix(in srgb, var(--danger) 20%, var(--bg-2));
+  --danger-line: color-mix(in srgb, var(--danger) 45%, var(--bg-2));
+
+  /* overlays and elevation */
+  --scrim: rgba(3, 2, 8, 0.62);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+  /* terminal: 16-colour ANSI palette tuned to --bg-0 */
+  --ansi-black: #1d1a33;
+  --ansi-red: #ff5c7a;
+  --ansi-green: #3dd68c;
+  --ansi-yellow: #f5b94a;
+  --ansi-blue: #6e8bff;
+  --ansi-magenta: #c77dff;
+  --ansi-cyan: #5cd6e8;
+  --ansi-white: #b4b1cc;
+  --ansi-bright-black: #8a86a8;
+  --ansi-bright-red: #ff8aa0;
+  --ansi-bright-green: #7be8b0;
+  --ansi-bright-yellow: #ffd27a;
+  --ansi-bright-blue: #93a8ff;
+  --ansi-bright-magenta: #dda6ff;
+  --ansi-bright-cyan: #9be7f2;
+  --ansi-bright-white: #ecebf6;
+
+  /* ---- type ---- */
+  --font-ui: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --fs-11: 0.6875rem;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem; /* base UI size */
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-28: 1.75rem;
+  --lh-tight: 1.25;
+  --lh-normal: 1.45;
+
+  /* ---- space: 4 px grid ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  /* ---- shape ---- */
+  --r-1: 8px; /* controls */
+  --r-2: 12px; /* panels, dialogs */
+  --r-round: 999px; /* dots, avatars */
+  --border: 1px solid var(--line);
+
+  /* ---- sizes ---- */
+  --hit: 32px; /* minimum hit target */
+  --titlebar-h: 44px;
+  --header-h: 44px;
+  --rail-collapsed: 56px;
+  --rail-expanded: 240px;
+
+  /* ---- motion: 120-200 ms, ease-out ---- */
+  --dur-1: 120ms;
+  --dur-2: 160ms;
+  --dur-3: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---- layers ---- */
+  --z-dock: 10;
+  --z-overlay: 20;
+  --z-dialog: 30;
+  --z-toast: 40;
+  --z-tooltip: 50;
+
+  color-scheme: dark;
+}
