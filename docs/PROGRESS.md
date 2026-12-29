@@ -34,7 +34,7 @@ Consequences, stated once and referred to below:
 | R | Research and gap analysis | **Done** (29 Dec 2026) |
 | 0 | Scaffold | **Done on Linux**; macOS and Windows not run |
 | 1 | Vault, settings, app lock | **Done on Linux**; macOS and Windows not run |
-| 2 | Servers, connections, probe, activity log | Not started |
+| 2 | Servers, connections, probe, activity log | In progress: the SSH layer is done, nothing is visible in the app yet |
 | 3 | Files, editor, transfers, drag-and-drop | Not started |
 | 4 | Terminal and dock | Not started |
 | 5 | Git accounts, git panel, account popup | Not started |
@@ -155,6 +155,23 @@ Not verified:
   milestones that build those features.
 
 Deriving the key from a password takes about 130 ms on the development machine (release build).
+
+## Milestone 2: servers and connections — in progress
+
+Done in the core, checked on 29 December 2026 against Debian and Alpine test servers (24 tests):
+
+- Login by password, key (OpenSSH and PuTTY format, with and without passphrase) and questions of the server.
+- Unknown and changed host keys are refused before any login is tried.
+- Jump host, with the host key of the inner server checked as well.
+- Scripts through standard input, output as it arrives, time limit, terminal mode through the login shell.
+- Cancel, also for programs that ignore Ctrl-C: the terminal is closed after 5 seconds and the program is gone.
+- `sudo` with and without a password; secrets do not appear in the list of processes.
+- 300 random values arrive unchanged through the quoting function, with and without `sudo`.
+
+Written but not tested: login through the SSH agent, second factors after a key, legacy algorithms, everything on Windows and macOS.
+
+Still to do: connection states and reconnect, the probe, the activity log, saving servers and identities, import from
+`~/.ssh/config`, the key helper, read-only lock, diagnostics, and all screens.
 
 ---
 

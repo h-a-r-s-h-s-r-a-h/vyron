@@ -72,3 +72,29 @@ Format: **D-number — title** (date). *Context*, *Decision*, *Reason*, and *Con
 - **Decision:** a timer runs every 5 seconds; a gap of more than 30 seconds means the computer slept.
 - **Reason:** the same code works on all three systems, without a system-specific sleep notification.
 - **Consequences:** the lock happens just after waking, within 5 seconds, not before sleeping.
+
+## D-011 — Commands are built from literals and quoted values only (2026-12-29)
+
+- **Decision:** `ssh::Script` accepts text only as `&'static str` and everything else through the one quoting function.
+  Values are bytes, because file names on Linux need not be valid text.
+- **Reason:** joining user input into a command by accident does not compile.
+- **Exception:** `Script::written_by_user`, for project commands and snippets, which are the user's own scripts.
+
+## D-012 — The sudo password is checked once before it is used (2026-12-29)
+
+- **Context:** `sudo -S` reads up to three passwords from its input. A wrong saved password followed by the script would
+  count as three failed logins, and servers with a login-failure limit would lock the account.
+- **Decision:** `sudo -v` gets the password alone first. Only then the script is sent, behind a marker line, because `sudo`
+  may not read the password a second time.
+- **Verification:** the log of `sudo` on the test server shows one attempt.
+
+## D-013 — SSH-RSA with SHA-1 needs the legacy switch (2026-12-29)
+
+- **Context:** the SSH library offers it for host keys by default.
+- **Decision:** removed from the defaults; only servers with "allow legacy algorithms" get it.
+- **Not verified:** the legacy mode itself. The test rig has no server that old.
+
+## D-014 — Dependencies for SSH (2026-12-29)
+
+`russh` (SSH, named by the brief), `tokio` and `tokio-util` (needed by it; cancelling), `uuid` (ids of saved servers),
+`proptest` (tests only: random values through the quoting function).

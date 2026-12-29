@@ -1,5 +1,6 @@
 //! What the vault contains, and how older versions of it are brought up to date.
 
+mod server;
 mod settings;
 
 use serde::{Deserialize, Serialize};
@@ -7,6 +8,7 @@ use serde_json::Value;
 
 use crate::error::{Error, ErrorCode, Result};
 
+pub use server::{Auth, Identity, Login, Server, Sudo, TrustedKey};
 pub use settings::{Confirmations, PullMode, Settings};
 
 /// Version of the content written by this build. Raise it together with a new
@@ -19,6 +21,13 @@ pub struct Data {
     pub schema: u32,
     #[serde(default)]
     pub settings: Settings,
+    /// In the order the user chose.
+    #[serde(default)]
+    pub servers: Vec<Server>,
+    #[serde(default)]
+    pub identities: Vec<Identity>,
+    #[serde(default)]
+    pub trusted_keys: Vec<TrustedKey>,
 }
 
 impl Default for Data {
@@ -26,6 +35,9 @@ impl Default for Data {
         Self {
             schema: SCHEMA,
             settings: Settings::default(),
+            servers: Vec::new(),
+            identities: Vec::new(),
+            trusted_keys: Vec::new(),
         }
     }
 }

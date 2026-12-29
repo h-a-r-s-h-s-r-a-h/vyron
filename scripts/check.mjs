@@ -45,8 +45,8 @@ const lanes = [
     ['rust tests', cargo('test')],
   ],
   [
-    ['interface types', pnpm('typecheck')],
     ['browser tests', pnpm('e2e'), isQuick],
+    ['interface types', pnpm('typecheck')],
   ],
   [
     ['interface lint', pnpm('lint')],
@@ -59,6 +59,12 @@ const lanes = [
     ['desktop tests', desktop('test', '-p', 'vyron-app'), isQuick || noGui],
   ],
 ];
+
+// Starting a container adds a network interface, and the browser then drops the requests it is
+// making (ERR_NETWORK_CHANGED). So checks that use containers wait for the browser tests.
+const USES_CONTAINERS = ['rust tests', 'desktop lint', 'desktop tests'];
+let browserTestsEnded;
+const afterBrowserTests = new Promise((resolve) => (browserTestsEnded = resolve));
 
 const results = [];
 
@@ -90,7 +96,11 @@ function run([name, [command, args, cwd], skip]) {
 
 await Promise.all(
   lanes.map(async (lane) => {
-    for (const check of lane) await run(check);
+    for (const check of lane) {
+      if (USES_CONTAINERS.includes(check[0])) await afterBrowserTests;
+      await run(check);
+      if (check[0] === 'browser tests') browserTestsEnded();
+    }
   }),
 );
 

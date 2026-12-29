@@ -14,6 +14,10 @@
 
 A check that cannot run on your machine is listed as `SKIPPED` with the reason. Skipped is not passed.
 
+If you run browser tests by hand, do not run the container tests at the same time: starting a container changes the
+network interfaces, the browser drops its requests (`ERR_NETWORK_CHANGED`) and a page can stay blank. `pnpm check` takes
+care of the order.
+
 Browser tests need a browser once: `pnpm --dir app exec playwright install chromium`. To use an installed Chrome
 instead, set `VYRON_BROWSER_CHANNEL=chrome`. Screenshots are saved in `app/test-results/`; look at them.
 

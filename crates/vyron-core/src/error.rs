@@ -45,6 +45,22 @@ pub enum ErrorCode {
     VaultCorrupt,
     /// The system keychain is missing, locked, or no longer holds the vault key.
     KeychainUnavailable,
+    /// The server did not answer, or the network is down.
+    Unreachable,
+    /// The server refused the login.
+    AuthFailed,
+    /// First contact: the user has to confirm the host key.
+    HostKeyUnknown,
+    /// The server shows another host key than the trusted one.
+    HostKeyChanged,
+    /// The connection was lost while something was running.
+    Disconnected,
+    /// `sudo` did not accept the password or the user may not use it.
+    SudoRefused,
+    /// The server is locked against changes in VYRON.
+    ServerReadOnly,
+    /// A command on the server failed.
+    Remote,
 }
 
 impl ErrorCode {
@@ -62,6 +78,14 @@ impl ErrorCode {
             Self::WrongPassword => "wrong_password",
             Self::VaultCorrupt => "vault_corrupt",
             Self::KeychainUnavailable => "keychain_unavailable",
+            Self::Unreachable => "unreachable",
+            Self::AuthFailed => "auth_failed",
+            Self::HostKeyUnknown => "host_key_unknown",
+            Self::HostKeyChanged => "host_key_changed",
+            Self::Disconnected => "disconnected",
+            Self::SudoRefused => "sudo_refused",
+            Self::ServerReadOnly => "server_read_only",
+            Self::Remote => "remote",
         }
     }
 }
@@ -170,6 +194,14 @@ mod tests {
             ErrorCode::WrongPassword,
             ErrorCode::VaultCorrupt,
             ErrorCode::KeychainUnavailable,
+            ErrorCode::Unreachable,
+            ErrorCode::AuthFailed,
+            ErrorCode::HostKeyUnknown,
+            ErrorCode::HostKeyChanged,
+            ErrorCode::Disconnected,
+            ErrorCode::SudoRefused,
+            ErrorCode::ServerReadOnly,
+            ErrorCode::Remote,
         ] {
             let json = serde_json::to_value(code).unwrap();
             assert_eq!(json, serde_json::Value::String(code.as_str().to_owned()));

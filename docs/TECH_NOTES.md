@@ -209,6 +209,15 @@ Docs: <https://docs.rs/russh/0.67.1>
 - Legacy algorithms are opted into through `config.preferred = Preferred { kex: ..., cipher: ..., ..Default::default() }`
   with `russh::kex::DH_G14_SHA1`, `DH_G1_SHA1`, `russh::cipher::AES_256_CBC`, `russh::mac::HMAC_SHA1`.
 
+Confirmed while building milestone 2:
+
+- An unknown host key makes `connect`/`connect_stream` return an error, so the key is noted in the handler first.
+- `Preferred::default()` includes `ssh-rsa` (SHA-1) host keys. VYRON removes it.
+- A server has several host keys. Ask for the type of the trusted key first, or an unchanged server looks changed.
+- Dropping the handler is the reliable sign that a connection ended.
+- **OpenSSH 9.8 and newer block an address for a while** (`PerSourcePenalties`) after failed logins and after connections
+  without a login. Looking at a host key and going away counts as one second; blocking starts at 15.
+
 ## 5. russh-sftp 4.0.0
 
 Docs: <https://docs.rs/russh-sftp/4.0.0>

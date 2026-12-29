@@ -21,6 +21,7 @@ RUN printf '%s\n' \
       'GatewayPorts no' \
       'MaxSessions 128' \
       'MaxStartups 200:30:400' \
+      'PerSourcePenalties no' \
       'Subsystem sftp internal-sftp' \
       > /etc/ssh/sshd_config
 

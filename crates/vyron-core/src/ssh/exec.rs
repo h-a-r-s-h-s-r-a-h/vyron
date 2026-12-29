@@ -1,0 +1,274 @@
+//! Running scripts on a server: the one mechanism every feature uses.
+
+use std::time::Duration;
+
+use russh::ChannelMsg;
+use tokio::sync::mpsc;
+use tokio::time::{Instant, sleep_until};
+use tokio_util::sync::CancellationToken;
+
+use super::connect::Connection;
+use super::script::{SUDO_REFUSED, Script};
+use crate::error::{Error, ErrorCode, Result};
+use crate::secret::Secret;
+
+/// How long a program gets to stop after Ctrl-C.
+const INTERRUPT_GRACE: Duration = Duration::from_secs(5);
+/// Most output kept by [`Connection::output`]; more is an error, not a slow computer.
+const MAX_OUTPUT: usize = 16 * 1024 * 1024;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Chunk<'a> {
+    Out(&'a [u8]),
+    Err(&'a [u8]),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Exit {
+    Code(i32),
+    /// Ended by a signal, for example `KILL`.
+    Signal(String),
+}
+
+impl Exit {
+    #[must_use]
+    pub fn is_success(&self) -> bool {
+        *self == Self::Code(0)
+    }
+}
+
+/// With which rights a script runs.
+#[derive(Debug, Clone, Default)]
+pub enum Elevation {
+    #[default]
+    None,
+    /// `sudo` that needs no password.
+    Sudo,
+    SudoPassword(Secret),
+}
+
+#[derive(Debug, Clone)]
+pub struct Output {
+    pub exit: Exit,
+    pub out: Vec<u8>,
+    pub err: Vec<u8>,
+}
+
+/// What the user does in a terminal.
+#[derive(Debug, Clone)]
+pub enum Input {
+    Bytes(Vec<u8>),
+    Resize { columns: u16, rows: u16 },
+}
+
+fn broken(error: impl std::fmt::Display) -> Error {
+    Error::new(ErrorCode::Disconnected, "The connection was lost.").with_detail(error.to_string())
+}
+
+fn cancelled() -> Error {
+    Error::new(ErrorCode::Cancelled, "Cancelled.")
+}
+
+impl Connection {
+    /// Runs a script through `sh -s`. The script travels on standard input, so nothing of it
+    /// appears in the list of processes. Output is passed on as it arrives.
+    ///
+    /// # Errors
+    /// `Cancelled`, `Timeout`, `Disconnected` or `SudoRefused`. A script that ends with
+    /// another status than 0 is not an error here.
+    pub async fn run(
+        &self,
+        script: &Script,
+        elevation: &Elevation,
+        limit: Option<Duration>,
+        cancel: &CancellationToken,
+        mut on_chunk: impl FnMut(Chunk<'_>) + Send,
+    ) -> Result<Exit> {
+        let elevated;
+        let (script, with_password) = match elevation {
+            Elevation::None => (script, false),
+            Elevation::Sudo => {
+                elevated = script.with_sudo()?;
+                (&elevated, false)
+            }
+            Elevation::SudoPassword(password) => {
+                elevated = script.with_sudo_password(password)?;
+                (&elevated, true)
+            }
+        };
+        let deadline = limit.map(|limit| Instant::now() + limit);
+        let channel = self.handle.channel_open_session().await.map_err(broken)?;
+        channel.exec(true, "sh -s").await.map_err(broken)?;
+        let (mut from_server, to_server) = channel.split();
+
+        let stdin = script.for_stdin();
+        // Reading and writing at once: a long script and long output could block each other.
+        let send = async {
+            to_server.data(&stdin[..]).await?;
+            to_server.eof().await
+        };
+        let receive = async {
+            let mut exit = None;
+            while let Some(message) = from_server.wait().await {
+                match message {
+                    ChannelMsg::Data { data } => on_chunk(Chunk::Out(&data)),
+                    ChannelMsg::ExtendedData { data, .. } => on_chunk(Chunk::Err(&data)),
+                    ChannelMsg::ExitStatus { exit_status } => {
+                        exit = Some(Exit::Code(i32::try_from(exit_status).unwrap_or(-1)));
+                    }
+                    ChannelMsg::ExitSignal { signal_name, .. } => {
+                        exit = Some(Exit::Signal(format!("{signal_name:?}")));
+                    }
+                    ChannelMsg::Failure => {
+                        return Err(broken("the server refused to run a command"));
+                    }
+                    _ => {}
+                }
+            }
+            exit.ok_or_else(|| broken("no exit status"))
+        };
+        let result = tokio::select! {
+            // A script that ends early closes its input; that write error means nothing.
+            (_, exit) = async { tokio::join!(send, receive) } => exit,
+            () = cancel.cancelled() => Err(cancelled()),
+            () = until(deadline) => Err(Error::new(ErrorCode::Timeout, "The server took too long.")),
+        };
+        if result.is_err() {
+            let _ = to_server.close().await;
+        }
+        match result {
+            Ok(Exit::Code(SUDO_REFUSED)) if with_password => Err(Error::new(
+                ErrorCode::SudoRefused,
+                "sudo did not accept the password.",
+            )
+            .with_hint("Check the sudo password, and that this user may use sudo.")),
+            other => other,
+        }
+    }
+
+    /// Runs a script and returns everything it printed. For our own short commands.
+    ///
+    /// # Errors
+    /// Those of [`Self::run`], and when the output is unreasonably large.
+    pub async fn output(
+        &self,
+        script: &Script,
+        elevation: &Elevation,
+        limit: Duration,
+        cancel: &CancellationToken,
+    ) -> Result<Output> {
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let too_much = CancellationToken::new();
+        let run = self.run(script, elevation, Some(limit), cancel, |chunk| {
+            let (buffer, data) = match chunk {
+                Chunk::Out(data) => (&mut out, data),
+                Chunk::Err(data) => (&mut err, data),
+            };
+            if buffer.len() + data.len() > MAX_OUTPUT {
+                too_much.cancel();
+            } else {
+                buffer.extend_from_slice(data);
+            }
+        });
+        let exit = tokio::select! {
+            exit = run => exit?,
+            () = too_much.cancelled() => {
+                return Err(Error::new(ErrorCode::Remote, "The command printed too much."));
+            }
+        };
+        Ok(Output { exit, out, err })
+    }
+
+    /// Runs a script in a terminal, through the login and interactive shell of the user, so
+    /// that tools of version managers are found. Cancelling presses Ctrl-C first.
+    ///
+    /// # Errors
+    /// `Cancelled`, `Timeout` or `Disconnected`.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "each is a separate choice of the caller"
+    )]
+    pub async fn run_in_terminal(
+        &self,
+        script: &Script,
+        shell: &str,
+        size: (u16, u16),
+        limit: Option<Duration>,
+        cancel: &CancellationToken,
+        mut input: mpsc::Receiver<Input>,
+        mut on_output: impl FnMut(&[u8]) + Send,
+    ) -> Result<Exit> {
+        let limit = limit.map(|limit| Instant::now() + limit);
+        let mut channel = self.handle.channel_open_session().await.map_err(broken)?;
+        channel
+            .request_pty(
+                false,
+                "xterm-256color",
+                size.0.into(),
+                size.1.into(),
+                0,
+                0,
+                &[],
+            )
+            .await
+            .map_err(broken)?;
+        channel
+            .exec(true, script.for_terminal(shell)?)
+            .await
+            .map_err(broken)?;
+
+        let mut exit = None;
+        let mut stopping: Option<(Instant, Error)> = None;
+        let mut input_open = true;
+        loop {
+            let grace = stopping.as_ref().map(|(until, _)| *until);
+            tokio::select! {
+                message = channel.wait() => match message {
+                    Some(ChannelMsg::Data { data } | ChannelMsg::ExtendedData { data, .. }) => on_output(&data),
+                    Some(ChannelMsg::ExitStatus { exit_status }) => {
+                        exit = Some(Exit::Code(i32::try_from(exit_status).unwrap_or(-1)));
+                    }
+                    Some(ChannelMsg::ExitSignal { signal_name, .. }) => {
+                        exit = Some(Exit::Signal(format!("{signal_name:?}")));
+                    }
+                    Some(ChannelMsg::Failure) => return Err(broken("the server refused to run a command")),
+                    Some(_) => {}
+                    None => break,
+                },
+                action = input.recv(), if input_open => match action {
+                    Some(Input::Bytes(bytes)) => channel.data(&bytes[..]).await.map_err(broken)?,
+                    Some(Input::Resize { columns, rows }) => {
+                        channel.window_change(columns.into(), rows.into(), 0, 0).await.map_err(broken)?;
+                    }
+                    None => input_open = false,
+                },
+                () = cancel.cancelled(), if stopping.is_none() => {
+                    stopping = Some((Instant::now() + INTERRUPT_GRACE, cancelled()));
+                    let _ = channel.data(&b"\x03"[..]).await;
+                }
+                () = until(limit), if stopping.is_none() => {
+                    let error = Error::new(ErrorCode::Timeout, "The command took too long and was stopped.");
+                    stopping = Some((Instant::now() + INTERRUPT_GRACE, error));
+                    let _ = channel.data(&b"\x03"[..]).await;
+                }
+                () = until(grace), if grace.is_some() => {
+                    // Closing the terminal hangs up on whatever still runs in it.
+                    let _ = channel.close().await;
+                    break;
+                }
+            }
+        }
+        match stopping {
+            Some((_, error)) => Err(error),
+            None => exit.ok_or_else(|| broken("no exit status")),
+        }
+    }
+}
+
+/// Waits for a moment, or for ever.
+async fn until(moment: Option<Instant>) {
+    match moment {
+        Some(moment) => sleep_until(moment).await,
+        None => std::future::pending().await,
+    }
+}

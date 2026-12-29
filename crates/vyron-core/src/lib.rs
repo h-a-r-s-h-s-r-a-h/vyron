@@ -10,6 +10,8 @@
 //! |---|---|---|
 //! | [`error`] | 0 | The one error type that crosses the boundary to the UI |
 //! | [`vault`] | 1 | The encrypted file that holds everything the user saves |
+//! | [`secret`] | 2 | Text that is wiped from memory and never printed |
+//! | [`ssh`] | 2 | Connecting, logging in, checking host keys, running scripts |
 //! | [`store`] | 1 | What is inside the vault: settings now, servers and the rest later |
 //!
 //! Rules that hold for every module in this crate:
@@ -20,6 +22,8 @@
 //! - Nothing here talks to a real server in tests: tests use the rig in `vyron-testkit`.
 
 pub mod error;
+pub mod secret;
+pub mod ssh;
 pub mod store;
 pub mod vault;
 
