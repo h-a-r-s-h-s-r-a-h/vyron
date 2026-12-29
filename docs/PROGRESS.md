@@ -1,0 +1,115 @@
+# Progress
+
+What is done, how it was verified, and what is **not** verified. Updated after every milestone.
+
+Rules for this file:
+
+- "Verified" means a test proved it or it was run and seen to work. The method is named.
+- Anything that could not be run on an operating system is "untested on <OS>", never "done".
+- Nothing is removed from the "not verified" lists until it has been checked.
+
+## Build machine
+
+All work so far was done on one machine: Linux x86-64 (Pop!_OS 26.04), 16 cores.
+
+| Tool | Version | Note |
+|---|---|---|
+| Rust (stable) | 1.99.0 | |
+| Node | 24.11.1 | |
+| pnpm | 11.22.0 | |
+| Docker | 29.10.2, Compose 5.8.1 | used only for containers labelled `vyron-test` |
+| Chrome | present | used headless to render the mark |
+| Desktop build libraries (WebKitGTK 4.1 and friends) | **missing** | installing them needs the owner's password |
+
+Consequences, stated once and referred to below:
+
+- **No macOS or Windows machine is available.** Everything is untested on macOS and untested on Windows until CI
+  runs there. CI workflows are written but have never run, because nothing is pushed without the owner asking.
+- **The desktop shell cannot be compiled directly on this machine** until the build libraries are installed
+  (`docs/guides/SETUP.md` has the command).
+
+## Summary
+
+| # | Milestone | State |
+|---|---|---|
+| R | Research and gap analysis | **Done** (29 Dec 2026) |
+| 0 | Scaffold | In progress |
+| 1 | Vault, settings, app lock | Not started |
+| 2 | Servers, connections, probe, activity log | Not started |
+| 3 | Files, editor, transfers, drag-and-drop | Not started |
+| 4 | Terminal and dock | Not started |
+| 5 | Git accounts, git panel, account popup | Not started |
+| 6 | Projects, commands, deploy, history, rollback | Not started |
+| 7 | Overview metrics, spikes, processes, ports, fleet home | Not started |
+| 8 | Docker | Not started |
+| 9 | Tunnels, database, backups | Not started |
+| 10 | Services, PM2, logs | Not started |
+| 11 | Web server, certificates, cron, firewall, packages, power, snippets | Not started |
+| 12 | Researched additions | Not started |
+| 13 | Polish | Not started |
+| 14 | Final gap check, packaging, release, user docs | Not started |
+
+---
+
+## Before milestone R: repository rules
+
+| Item | Verified how |
+|---|---|
+| Banned-words scan finds names in text and in binary files | Run on the supplied logo before cleaning: 25 hits, exit code 1 |
+| Scan passes on the cleaned tree | `node scripts/rule0-scan.mjs --tree`: clean, exit code 0 (re-run before every commit by the hook) |
+| Commit-message check rejects trailers | Four sample messages: two plain ones pass, a sign-off line and a `Refs:` trailer are both rejected |
+| Hooks are active in this clone | `git config --get core.hooksPath` prints `scripts/hooks` |
+| The spec file and the supplied logo are not tracked | Both names are in `.git/info/exclude`; `git status --ignored` lists the spec as ignored; the supplied logo was deleted at the owner's request after its copy was verified |
+| Logo copy is the same picture | SHA-256 over header and pixel data identical before and after metadata removal |
+| The mark matches the logo | Rendered at 2× in headless Chrome and compared with the same crop of the logo: mean absolute difference 6.2 of 255 per channel (the glow, left out on purpose, included) |
+
+Not verified:
+
+- The mark's rendering in WebKit (macOS, Linux webview) and WebView2 (Windows). Checked only in Chrome.
+- `--history` mode of the scan on a repository with commits (there were none yet when it was written). It is run after the first commits; the result is recorded under milestone 0.
+
+## Milestone R: research and gap analysis — done
+
+Deliverables:
+
+| Document | Contents |
+|---|---|
+| `docs/RESEARCH.md` | 148 candidates, each with the page it was seen on, effort, risk, a decision and a reason |
+| `docs/COMMAND_COVERAGE.md` | 176 rows covering 317 command forms, each mapped to a panel and action; 20 rows are "terminal only", each with the reason |
+| `docs/STACKS.md` | Deploy, restart, log and debug commands for 10 application stacks, 4 web servers and 4 data stores, from their official pages |
+| `docs/FEATURES_ADDED.md` | The 99 additions chosen for v1; those of milestones 2–4 are fully specified with "Accept" checks |
+| `docs/TECH_NOTES.md` | Current stable versions and APIs of every dependency, and 12 traps |
+| `docs/REMOTE_COMMANDS.md` | Rules for remote scripts and the GNU / BusyBox portability table |
+
+Decisions: 81 "Add in v1" found by research, 18 "Add in v1" that the brief expected, 2 already in the brief,
+39 "Roadmap", 8 "Reject". Counted by script from the tables.
+
+Verified:
+
+| Item | How |
+|---|---|
+| Every candidate has a decision and a source | Script over the tables: no row with an empty decision; every row has a link or names the document that carries the links |
+| Web sources were actually read | Each feature is attributed only to a page that was fetched during the research; pages that failed to load are listed in `docs/RESEARCH.md` section 11 |
+| No banned names in the research notes | Scan of the tree is clean |
+
+Not verified (carried forward):
+
+- **Nothing in the research was tried hands-on.** The other tools were studied through their documentation only.
+- **No remote command from the research has run on the rig yet.** Each is tested on Debian and Alpine in the milestone that uses it.
+- BusyBox differences were read from the BusyBox source, not yet observed on the Alpine rig server.
+- Library notes in `docs/TECH_NOTES.md` were read from documentation; nothing was compiled against them yet.
+- Vote counts and "latest version" figures are as of 29 December 2026.
+
+## Milestone 0: scaffold — in progress
+
+Nothing to report yet. This section is filled in when the milestone's checks have run.
+
+---
+
+## Unverified or unfinished (running list)
+
+1. Everything on macOS and Windows: untested.
+2. The desktop shell: not built yet on any system.
+3. CI workflows: not written yet; when written they will be unrun until the owner pushes.
+4. Code signing: no certificates (owner). Builds will be unsigned.
+5. All features of milestones 1–14: not started.

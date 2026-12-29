@@ -1,0 +1,74 @@
+# Remote commands
+
+Every command VYRON runs on a server is listed here, grouped by feature, in the exact form that is
+tested on the Debian and Alpine rig servers. Nothing runs on a server that is not in this file.
+
+**Status:** the rules and the portability table below were written during research (29 December 2026).
+The per-feature sections are added by the milestone that builds each feature. A command appears here only
+after it has run on both rig servers; anything still unverified is marked as such.
+
+## Rules for every remote script
+
+1. **POSIX `sh` only.** No bashisms: no arrays, no `[[ ]]`, no `local`, no `$'…'`, no process substitution,
+   no `pipefail`. Scripts are checked by running them under BusyBox `ash` on the Alpine rig server.
+2. **Sent on standard input.** The remote command line is literally `sh -s`. Nothing sensitive is ever part of a
+   process argument list.
+3. **One quoting function.** Every value that comes from the user or from the server (paths, names, branch names)
+   goes through `quote()` in `crates/vyron-core/src/quote.rs`: wrap in single quotes, replace each `'` with `'\''`.
+   Values containing a NUL byte are rejected.
+4. **`--` before path operands**, so a name starting with a dash is never read as an option.
+5. **Validate** branch names, unit names, container ids and ports against strict patterns before use.
+6. **Probe, then degrade.** A script checks for a tool with `command -v` and falls back, or reports that the tool is
+   missing so the panel can hide itself and say why.
+7. **Bounded output.** Listings are capped (`head -n`), and long streams are read in chunks.
+8. **Secrets** travel only as environment variables set inside the standard-input script, or on the standard input
+   of `sudo -S -p ''`. They are redacted from everything that is logged.
+9. **Project commands** run in a PTY through the user's login + interactive shell, because version managers put
+   tools on `PATH` only there.
+
+## Portability: GNU tools versus BusyBox
+
+Alpine ships BusyBox instead of the GNU tools, and OpenRC instead of systemd. These differences were read from the
+usage text in the BusyBox source tree (`https://raw.githubusercontent.com/mirror/busybox/master/<file>`) and are
+re-checked on the Alpine rig server as each script is written.
+
+| Tool | Safe everywhere | Do not use | What VYRON does instead |
+|---|---|---|---|
+| `ps` | `-o pid,ppid,user,comm,stat,rss,vsz,etime,time,nice` | `--sort`, `%cpu`, `%mem`, `etimes`, `args` on BusyBox | Try the full form; on failure fall back to the BusyBox columns and compute CPU % from `/proc/<pid>/stat` deltas |
+| `top` | `-b -n 1` | other flags | Used only as a last-resort fallback |
+| `df` | `-P -k -T -i` | - | - |
+| `du` | `-x -s -k -h -d N` | `--max-depth` | Always `-d N` |
+| `grep` | `-E -F -r -i -n -c -l -o -q -v -w -m -A -B -C` | `-P`, `--include`, `--exclude-dir`, `--line-buffered` | Use `rg` when present; else `find … -exec grep` with pruned folders |
+| `find` | `-xdev -maxdepth -mtime -mmin -newer -size -exec … + -print0` | `-printf`; `-size +100M` | Sizes always in `k` (`-size +102400k`); details via `stat -c` |
+| `sort` | `-n -r -u -k -t` | `-h`, `-V` (missing in small builds) | Sort numbers in kilobytes with `-n` |
+| `tail` | `-n -c -f` | `-F` (missing in small builds) | Try `-F`, fall back to `-f` |
+| `stat` | `-c FMT` | long options | Always `-c` |
+| `date` | `-u +%s`, `-d @epoch`, `-d 'YYYY-MM-DD hh:mm:ss'` | free text such as `yesterday` | Do date arithmetic on the laptop |
+| `free`, `dmesg`, `who`, `uptime` | no flags | `free -h`, `dmesg -T`, `who -b`, `uptime -s` | Read `/proc/meminfo`, `/proc/uptime`; format on the laptop |
+| `lsof` | nothing | every option | Read `/proc/<pid>/fd` directly |
+| `timeout` | `timeout SECS CMD` | - | Timeouts are enforced by VYRON on the laptop as well |
+
+Not available at all on a plain Alpine install: `ss` (use `netstat -tulpn`), `lsblk` and `findmnt` (read
+`/proc/mounts` and `/sys/block`), `vmstat` (read `/proc/vmstat`), `systemctl`, `journalctl`, `timedatectl`,
+`resolvectl` (use `rc-status`, `rc-service`, `rc-update`, `/var/log/messages` or `logread`, `/etc/resolv.conf`).
+
+Available as BusyBox applets and therefore safe to rely on after a `command -v` check: `iostat`, `mpstat`, `pstree`,
+`nproc`, `fallocate`, `flock`, `truncate`, `timeout`, `fuser`, `pgrep`, `pkill`, `netstat`, `logread`.
+
+## Per-feature commands
+
+*(Added by each milestone. Empty until milestone 2.)*
+
+| Feature | Section | Added in milestone |
+|---|---|---|
+| Capability probe | - | 2 |
+| Files, search, archives | - | 3 |
+| Terminal | - | 4 |
+| Git | - | 5 |
+| Projects and deploy | - | 6 |
+| Metrics, processes, ports | - | 7 |
+| Docker | - | 8 |
+| Database, tunnels | - | 9 |
+| Services, logs | - | 10 |
+| Web server, certificates, cron, firewall, packages, power | - | 11 |
+| Researched additions | - | 12 |

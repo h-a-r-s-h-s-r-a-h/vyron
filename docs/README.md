@@ -1,0 +1,74 @@
+# VYRON documentation
+
+Everything about how VYRON is built, tested and used lives in this folder. If you want to know how to do
+something, start with the table below.
+
+## How do I …
+
+| I want to … | Read |
+|---|---|
+| see what is done, what is verified and what is not | [PROGRESS.md](PROGRESS.md) |
+| understand why a commit was refused | [guides/RULE0.md](guides/RULE0.md) |
+| replace the logo, re-check the mark, rebuild icons | [guides/BRAND.md](guides/BRAND.md) |
+| know why something was decided | [DECISIONS.md](DECISIONS.md) |
+| know which library versions and APIs are in use | [TECH_NOTES.md](TECH_NOTES.md) |
+| find the button for a command I normally type | [COMMAND_COVERAGE.md](COMMAND_COVERAGE.md) |
+| see what VYRON runs on my server, exactly | [REMOTE_COMMANDS.md](REMOTE_COMMANDS.md) |
+| see what my stack (Laravel, Node, Django, …) gets | [STACKS.md](STACKS.md) |
+| see which extra features were added and how each is accepted | [FEATURES_ADDED.md](FEATURES_ADDED.md) |
+| see where an idea came from and why it was (not) added | [RESEARCH.md](RESEARCH.md) |
+
+## All documents
+
+### State of the project
+
+| Document | Contents |
+|---|---|
+| [PROGRESS.md](PROGRESS.md) | Every milestone: what is verified, how, and what is not verified yet |
+| [DECISIONS.md](DECISIONS.md) | Each decision not spelled out in the brief, with the reason; each dependency justified |
+
+### Research (milestone R)
+
+| Document | Contents |
+|---|---|
+| [RESEARCH.md](RESEARCH.md) | Every candidate feature, where it was seen, and the decision |
+| [COMMAND_COVERAGE.md](COMMAND_COVERAGE.md) | One row per command: the button that covers it, or why it stays in the terminal |
+| [STACKS.md](STACKS.md) | What each web stack needs at deploy, restart, log and debug time; the presets VYRON proposes |
+| [FEATURES_ADDED.md](FEATURES_ADDED.md) | Additions beyond the brief, each with "what to build" and "Accept" |
+| [TECH_NOTES.md](TECH_NOTES.md) | Verified versions and APIs of every library, and the traps |
+
+### Reference
+
+| Document | Contents |
+|---|---|
+| [REMOTE_COMMANDS.md](REMOTE_COMMANDS.md) | Rules for remote scripts, GNU versus BusyBox differences, and every command per feature |
+
+### Step-by-step guides
+
+| Guide | Contents |
+|---|---|
+| [guides/RULE0.md](guides/RULE0.md) | The banned-words scan and the commit hooks |
+| [guides/BRAND.md](guides/BRAND.md) | Logo, mark and icons |
+
+### Still to be written
+
+These are required and will be added by the milestone named. They are listed so nobody looks for them in vain.
+
+| Document | Added in |
+|---|---|
+| `guides/SETUP.md` (install toolchains and system packages) | milestone 0 |
+| `guides/DEVELOPMENT.md` (run, test, lint, commit) | milestone 0 |
+| `guides/TEST_RIG.md` (the throw-away test servers) | milestone 0 |
+| `ARCHITECTURE.md` | milestone 0, extended by every milestone |
+| `SECURITY.md` | milestone 1, extended by milestones 2, 5 and 9 |
+| `PERFORMANCE.md` | milestone 13 (measurements start in milestone 2) |
+| `guides/RELEASE.md` | milestone 14 |
+| `user/` (add a server, pull, deploy, …) | with each feature's milestone |
+
+## Rules for these documents
+
+1. A change to the code and the change to its documentation go in the same commit.
+2. Guides are written as numbered steps that can be followed without asking anyone.
+3. Nothing is described as working unless a test proved it or it was run and seen to work. Anything else is
+   marked "not verified" or "not built yet".
+4. Every new document gets a row in this index.

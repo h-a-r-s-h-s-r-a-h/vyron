@@ -1,0 +1,264 @@
+# Features added beyond the brief
+
+The build brief lists the minimum for v1. Research (`docs/RESEARCH.md`) found more that is worth having.
+Every such addition is specified here **before** it is coded, in the same form as the brief's own features:
+what to build, and an "Accept" check that proves it works.
+
+- **99 additions** were chosen on 29 December 2026: 81 found by research and 18 the brief already expected.
+- Additions never delay or weaken the brief's own features. When there is a conflict, the brief's feature comes first.
+- An addition that cannot pass its "Accept" check is moved to the README roadmap with the reason. Its row stays here, with status `roadmap`.
+
+## How an addition gets built (steps)
+
+1. At the start of a milestone, do the short gap check for that area and append any new rows to `docs/RESEARCH.md`.
+2. Fill in "What to build" and "Accept" for every row of that milestone below. Status becomes `specified`.
+3. Write the failing test that expresses "Accept", then the code.
+4. Add the exact remote commands to `docs/REMOTE_COMMANDS.md` and run them on both rig servers (Debian and Alpine).
+5. Update the feature's rows in `docs/COMMAND_COVERAGE.md` ("Built" = yes).
+6. Set the status here to `accepted` and record how it was verified in `docs/PROGRESS.md`.
+
+## Status values
+
+| Status | Meaning |
+|---|---|
+| `listed` | Chosen, not specified yet. Specified at the start of its milestone. |
+| `specified` | "What to build" and "Accept" are written. Not coded yet. |
+| `built` | Coded; "Accept" not yet demonstrated. |
+| `accepted` | "Accept" demonstrated by a test or a recorded manual check. |
+| `roadmap` | Did not qualify after all; moved to the README roadmap with the reason. |
+
+IDs are `A<milestone>-<number>`. "Also in" names another milestone that builds part of the feature.
+
+
+## Milestone 2: Servers and connections
+
+### A2-01 Reusable identities (one saved login used by many servers)
+
+- **Status:** `specified`
+- **What to build:** An **identity** is a saved login: label, username and one authentication method (password, private key with optional passphrase, or agent). A server either carries its own login or points at an identity. Editing an identity changes every server that uses it. Deleting one that is in use is refused and lists the servers.
+- **Accept:** Two rig servers share one identity; replacing the identity's key makes both log in with the new key without editing either server; deleting the identity while in use fails with the list of servers; the vault migration test covers a vault with and without identities.
+
+### A2-02 Read-only lock per server, enforced in the core
+
+- **Status:** `specified`
+- **What to build:** A per-server switch. While it is on, the core refuses every action classified as changing the server (write, delete, restart, pull, run command, edit crontab …) before anything is sent, with the typed error `server_read_only`. Reading (browse, view, metrics, logs) keeps working. Terminals are refused too, because a shell can change anything. Every core action declares whether it reads or changes.
+- **Accept:** With the lock on, a table-driven test calls every changing action of the core and each returns `server_read_only` with nothing written to the activity log as executed; browsing and metrics still work; the lock cannot be bypassed by calling the IPC command directly (shell-level test).
+
+### A2-03 Redacted connection diagnostics that can be copied
+
+- **Status:** `specified`
+- **What to build:** When a connection fails, the error dialog has **Copy diagnostics**: time, VYRON version, host and port, the stage that failed (DNS, TCP, key exchange, host key, authentication), algorithms offered by the server, authentication methods tried and those the server still accepts, and the error text. User names are kept; passwords, key material, tokens and passphrases never appear, and the host can be masked with one switch.
+- **Accept:** A failed login against the rig produces a report that names the failed stage and the remaining methods; a test greps the report for the password and the private key used and finds neither.
+
+### A2-04 Notes per server and per project
+
+- **Status:** `specified`
+- **What to build:** A plain-text notes field (rendered as text, never as HTML) on each server and each project, stored in the vault, searchable from the command palette.
+- **Accept:** Notes survive lock and unlock; a test confirms the note text is not readable in the vault file; a note containing HTML is shown as text.
+
+### A2-05 Import preview that marks duplicates
+
+- **Status:** `specified`
+- **What to build:** Importing from `~/.ssh/config` shows a checklist before anything is saved. Entries identical to an existing server (host, port, user) are marked and cannot be selected; entries with the same address but a different user are listed unselected.
+- **Accept:** Importing the same config twice adds nothing the second time; a fixture config with `Host`, `HostName`, `User`, `Port`, `IdentityFile`, `ProxyJump`, wildcards and `Include` parses into the expected entries.
+
+
+## Milestone 3: Files, editor, transfers
+
+### A3-01 Overwrite prompt shows size and time of both files
+
+- **Status:** `specified`
+- **What to build:** The overwrite dialog shows, for the existing and the incoming file, size and modification time, and marks which is newer. Choices: replace, skip, keep both, and **replace only if newer**; each can be applied to all remaining conflicts.
+- **Accept:** Uploading a folder that conflicts on three files with 'replace only if newer, apply to all' replaces exactly the older ones (checked on the rig).
+
+### A3-02 Optional checksum verification after a transfer
+
+- **Status:** `specified`
+- **What to build:** A per-transfer and default setting **Verify after transfer**: SHA-256 of the local file is compared with `sha256sum` on the server (falls back to `openssl dgst -sha256`, then reports 'cannot verify' when neither exists). A mismatch marks the transfer failed and removes the temporary file.
+- **Accept:** A file corrupted on purpose on the server during the test is reported as failed; verification works on both rig servers.
+
+### A3-03 Exclude patterns for folder transfers (`node_modules`, `.git`)
+
+- **Status:** `specified`
+- **What to build:** Folder uploads and downloads take a list of glob patterns to skip (default: `node_modules`, `.git`, `vendor`, `.DS_Store`; editable, can be emptied). The finished transfer says how many entries were skipped.
+- **Accept:** Uploading a fixture project skips exactly the matching folders and reports the count; with the list emptied everything is sent.
+
+### A3-04 Trash restore refuses to overwrite what now sits at that path
+
+- **Status:** `specified`
+- **What to build:** Restoring from `~/.vyron-trash` checks the original path first. If something exists there, the restore stops and offers: restore under a new name, or cancel. If an item cannot be moved to the trash (another file system, no permission) the user is told before anything is deleted.
+- **Accept:** Delete a file, create a new file at the same path, restore: the new file is untouched and the restored one gets the offered new name.
+
+### A3-05 Fetch a URL to the server; checksums
+
+Also in: milestone 12.
+
+- **Status:** `specified`
+- **What to build:** Files → **Fetch URL to this folder** downloads with `curl -fL` (fallback `wget`) on the server, with progress and cancel; the URL is validated as http or https and quoted. Files → Properties → **Checksums** shows SHA-256 and MD5 on demand.
+- **Accept:** Fetching from the rig's git server lands the expected bytes; a URL with shell metacharacters is fetched literally or rejected, never executed; checksums match those computed locally.
+
+
+## Milestone 4: Terminal
+
+### A4-01 Start-up command per server (for example attach to tmux when present)
+
+- **Status:** `specified`
+- **What to build:** A per-server **start-up command** that runs when a terminal opens (after the folder change). A ready-made choice: `command -v tmux >/dev/null && exec tmux new -A -s vyron`. VYRON never installs anything.
+- **Accept:** On the Debian rig server with tmux installed for the test, closing the app's terminal and reopening it shows the same running session; on a server without tmux a normal shell opens.
+
+### A4-02 Multi-line paste shown in an editable preview before it runs
+
+- **Status:** `specified`
+- **What to build:** Pasting text that contains a line break opens a small editor with the text, the line count and the target terminal(s). The user can edit, then **Paste**, or cancel. Bracketed paste is used when the shell supports it. A setting turns the preview off.
+- **Accept:** Component test: pasting two lines opens the preview and nothing reaches the terminal until confirmed; a single line pastes directly.
+
+### A4-03 Bell and "unseen output" marker on background terminal tabs, optional notification
+
+- **Status:** `specified`
+- **What to build:** A terminal tab that is not visible shows a dot when new output arrived and a bell icon when the bell rang. Optional system notification on bell, at most one per five seconds per tab, with a setting to leave the host name out.
+- **Accept:** Component test with a mocked stream: output to a hidden tab sets the dot, viewing the tab clears it; two bells within five seconds raise one notification.
+
+### A4-04 "cd terminal here" from the file panel
+
+- **Status:** `specified`
+- **What to build:** Folder context menu → **cd terminal here** types `cd -- '<quoted path>'` and Enter into the active terminal of that server (or opens one). Disabled while the terminal runs a full-screen program is not detectable, so the action asks for confirmation when the terminal is in the alternate screen.
+- **Accept:** On the rig: after the action `pwd` in that terminal prints the folder, including for a path with spaces and quotes.
+
+### A4-05 List detached tmux or screen sessions and attach
+
+- **Status:** `specified`
+- **What to build:** When `tmux` or `screen` exists on the server, the new-terminal menu lists detached sessions (`tmux ls`, `screen -ls`); choosing one opens a tab attached to it.
+- **Accept:** With a detached tmux session created by the test, it appears in the list and attaching shows its content; the menu entry is absent on a server without either tool.
+
+
+## Milestone 5: Git
+
+| ID | Feature | Also in | Status |
+|---|---|---|---|
+| A5-01 | Preview of incoming commits and files before a pull; "remote has new commits" badge | - | `listed` |
+| A5-02 | Deployed-version label that also works on a detached HEAD (`git describe`) | - | `listed` |
+| A5-03 | Compare two refs (deployed commit against a tag or branch) | - | `listed` |
+| A5-04 | Reflog view and "undo last pull" | - | `listed` |
+| A5-05 | Clean untracked files, with a dry-run preview first | - | `listed` |
+| A5-06 | Git: file history and blame, revert, deploy a tag or commit | 6 | `listed` |
+
+
+## Milestone 6: Projects and deploy
+
+| ID | Feature | Also in | Status |
+|---|---|---|---|
+| A6-01 | Roll back to any earlier successful run, not only the last | - | `listed` |
+| A6-02 | Health check with retries, timeout, start-up wait, expected status and expected text | - | `listed` |
+| A6-03 | A pipeline step may be marked "may fail" (warn, do not stop) | - | `listed` |
+| A6-04 | Keep the last N run logs per project, clear older ones | - | `listed` |
+| A6-05 | Maintenance mode commands in the Laravel preset (`artisan down` / `up`) | - | `listed` |
+| A6-06 | `.env` compared with `.env.example` | - | `listed` |
+| A6-07 | More project presets: WordPress, Rails with Puma, FastAPI, one generic systemd service | - | `listed` |
+| A6-08 | Graceful reload chosen per stack (`pm2 reload`, HUP for Gunicorn, Puma phased restart, `queue:restart`) | - | `listed` |
+| A6-09 | Maintenance-mode buttons for Laravel and WordPress | - | `listed` |
+
+
+## Milestone 7: Metrics, processes, alerts
+
+| ID | Feature | Also in | Status |
+|---|---|---|---|
+| A7-01 | CPU time split: iowait, steal, irq, blocked tasks | - | `listed` |
+| A7-02 | Pressure (stall) for CPU, memory and I/O | - | `listed` |
+| A7-03 | Out-of-memory kills: counter and victims | - | `listed` |
+| A7-04 | Hours-until-full forecast for disks and inodes | - | `listed` |
+| A7-05 | Disk busy time and wait; swap-in and swap-out rate; committed and dirty memory | - | `listed` |
+| A7-06 | Limit headroom: open files, process ids, connection tracking | - | `listed` |
+| A7-07 | Network health: TCP retransmits, listen-queue overflows, per-interface errors and drops | - | `listed` |
+| A7-08 | Zombie and uninterruptible process counts | - | `listed` |
+| A7-09 | Software RAID state | - | `listed` |
+| A7-10 | Spike capture also stores the nearby warning log lines | - | `listed` |
+| A7-11 | Alert rules with warn and critical levels, raise and clear thresholds, minimum duration, mute | - | `listed` |
+| A7-12 | Kill safety: check the process is still the same one, protect VYRON's own SSH session, signal picker, renice | - | `listed` |
+| A7-13 | Process detail: working folder, limits, open-file count, owning service, environment variable **names** | - | `listed` |
+| A7-14 | Fleet "needs attention" list: expiring certificates, failed units, security updates, reboot required | 11 | `listed` |
+
+
+## Milestone 8: Docker
+
+| ID | Feature | Also in | Status |
+|---|---|---|---|
+| A8-01 | One-click stack update: pull, recreate, prune the old image | - | `listed` |
+| A8-02 | Actions on one service inside a stack | - | `listed` |
+| A8-03 | Rebuild without cache, force recreate, guarded down-with-volumes | - | `listed` |
+| A8-04 | Validate a compose file before saving it | - | `listed` |
+| A8-05 | Logs for a time range | - | `listed` |
+| A8-06 | Volumes: used-by, size, create | - | `listed` |
+| A8-07 | Networks: create, remove, inspect, connect, disconnect | - | `listed` |
+| A8-08 | Prune unused images by age; view and prune the build cache | - | `listed` |
+| A8-09 | Restart policy and CPU/memory limits: show and change on a live container | - | `listed` |
+| A8-10 | Stack status that treats a one-shot container exiting 0 as fine | - | `listed` |
+| A8-11 | Alerts on the overview: unhealthy, restart loop, killed for memory | - | `listed` |
+| A8-12 | Memory shown in MB/GB next to percent | - | `listed` |
+| A8-13 | Docker: copy in and out, events, processes in a container, compose validation | - | `listed` |
+
+
+## Milestone 9: Tunnels and database
+
+| ID | Feature | Also in | Status |
+|---|---|---|---|
+| A9-01 | "Open in browser": tunnel a loopback-only web page or a container's published port to a free local port | - | `listed` |
+| A9-02 | Tunnels reconnect by themselves, and do not retry after an authentication failure | - | `listed` |
+| A9-03 | Database quick info for MySQL and PostgreSQL: alive, version, size per database, connections | - | `listed` |
+
+
+## Milestone 10: Services and logs
+
+| ID | Feature | Also in | Status |
+|---|---|---|---|
+| A10-01 | Show a unit's file and drop-ins | - | `listed` |
+| A10-02 | systemd timers | - | `listed` |
+| A10-03 | Supervisor | - | `listed` |
+| A10-04 | Search rotated and compressed logs | - | `listed` |
+| A10-05 | Empty a log file safely (`truncate -s 0`) | - | `listed` |
+| A10-06 | Services panel for OpenRC (Alpine) | - | `listed` |
+
+
+## Milestone 11: Web server, certificates, cron, firewall, packages, snippets
+
+| ID | Feature | Also in | Status |
+|---|---|---|---|
+| A11-01 | Restore the previous config automatically when the test fails after an edit | - | `listed` |
+| A11-02 | Certificate expiry surfaced on the fleet overview | - | `listed` |
+| A11-03 | Cron: disable a job without deleting it, run it now with output, next run times | - | `listed` |
+| A11-04 | Firewall: refuse to enable it while the current SSH port is not allowed, offer to allow it first | - | `listed` |
+| A11-05 | Pending updates listed with security updates first; automatic-update status | - | `listed` |
+| A11-06 | Per-server variables usable in snippets | - | `listed` |
+| A11-07 | Run a snippet on the selected files (paths passed in) | - | `listed` |
+| A11-08 | Copy the fully expanded command instead of running it | - | `listed` |
+| A11-09 | Caddy | - | `listed` |
+| A11-10 | Check the certificate a site actually serves; days-left without date arithmetic | - | `listed` |
+| A11-11 | Test-then-reload for PHP-FPM; "test SSH config" | 12 | `listed` |
+| A11-12 | Show the full merged web server config (`nginx -T`, `httpd -S`) | - | `listed` |
+| A11-13 | Services that need a restart after updates | - | `listed` |
+
+
+## Milestone 12: Researched additions
+
+| ID | Feature | Also in | Status |
+|---|---|---|---|
+| A12-01 | Access-log summary on demand: status mix, share of 5xx, top addresses and paths | - | `listed` |
+| A12-02 | fail2ban: jails, banned addresses, unban; refuses to ban your own address | - | `listed` |
+| A12-03 | Reclaim-space assistant: sizes first, then confirm each clean-up | - | `listed` |
+| A12-04 | Clock drift and time-sync state | - | `listed` |
+| A12-05 | Mandatory access control state and recent denials in the security check-up | - | `listed` |
+| A12-06 | Active login sessions with disconnect | - | `listed` |
+| A12-07 | Network tools run from the server (ping, traceroute, DNS, port check, HTTP check) | - | `listed` |
+| A12-08 | Disk analyser; mounts and block devices; swap view | - | `listed` |
+| A12-09 | Users and groups, `authorized_keys`, recent and failed logins | - | `listed` |
+| A12-10 | Runtime versions panel | - | `listed` |
+| A12-11 | Security check-up | - | `listed` |
+| A12-12 | Find and replace across files with preview | - | `listed` |
+| A12-13 | Compare two files | - | `listed` |
+| A12-14 | Server-to-server copy and `rsync` sync | - | `listed` |
+| A12-15 | Timezone and hostname | - | `listed` |
+| A12-16 | Read-only Redis and MongoDB info | - | `listed` |
+| A12-17 | Deleted files still held open ("df says full, du disagrees") | - | `listed` |
+| A12-18 | HTTP check with a timing breakdown (DNS, connect, TLS, first byte) | - | `listed` |
+| A12-19 | Account status: locked or expired | - | `listed` |
+| A12-20 | "Check fstab" before a reboot | - | `listed` |
+

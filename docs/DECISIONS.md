@@ -1,0 +1,36 @@
+# Decisions
+
+Every decision that is not spelled out in the build brief is recorded here: what was chosen,
+why, and what it replaces. Newest entries go at the bottom. Each new dependency is justified here too.
+
+Format: **D-number — title** (date). *Context*, *Decision*, *Reason*, and *Consequences* when there are any.
+
+---
+
+## D-001 — The banned-words scan is a dependency-free Node script (2026-12-29)
+
+- **Context:** The scan must run identically on Windows, macOS and Linux, locally and in CI, and must also read binary files (image metadata).
+- **Decision:** `scripts/rule0-scan.mjs`, plain Node with no packages. The word list lives outside the repository at `~/.config/vyron-dev/rule0-words.txt` (override with `VYRON_RULE0_WORDS`). Hooks live in `scripts/hooks/` and are switched on with `git config core.hooksPath scripts/hooks`.
+- **Reason:** `grep` word-boundary syntax differs between GNU and BSD; Node is already required for the UI, so nothing new has to be installed. Versioned hooks mean every clone gets the same checks after one command.
+- **Consequences:** A machine without the word list cannot commit until it is set up (see `docs/guides/RULE0.md`). CI skips the scan with a warning when the secret is absent.
+
+## D-002 — The committed logo has its metadata removed (2026-12-29)
+
+- **Context:** The supplied logo PNG contained one non-image chunk (about 21 KB of embedded metadata) that fails the banned-words scan.
+- **Decision:** `brand/vyron-logo.png` is the supplied image rewritten by `scripts/brand/strip-png-metadata.mjs`, which keeps only the chunks needed to draw the picture.
+- **Reason:** The rule covers metadata embedded in assets. The picture itself must not change.
+- **Verification:** SHA-256 over the image header and pixel data is identical before and after (`68c4632a…ef03fb71`); the scan failed on the original and passes on the committed file.
+- **Consequences:** `brand/vyron-logo.png` is now the only copy in the project. The originally supplied file was never tracked and was deleted from the working folder at the owner's request once this copy was verified; its name stays in `.git/info/exclude` so it cannot be added by accident.
+
+## D-003 — The mark is traced by hand from measurements (2026-12-29)
+
+- **Context:** The brief asks for a faithful vector trace of the mark (the V and the terminal frame, without the wordmark). No tracing tool is installed on the build machine, and automatic colour tracers turn the smooth gradients into bands.
+- **Decision:** `brand/vyron-mark.svg` is written by hand. Edge positions, corner radii and gradient stops were measured from the pixels of `brand/vyron-logo.png`; the SVG keeps the logo's pixel coordinates so it can be re-checked.
+- **Left out on purpose:** the soft outer glow of the raster logo. It is a blur effect, not a shape; it would blur the mark at small sizes. The app adds glow with CSS where the design calls for it.
+- **Verification:** rendered at 2x next to the same crop of the logo and compared by eye and by pixel difference (mean absolute difference 6.2 of 255 per channel, the glow included). Method in `docs/guides/BRAND.md`.
+
+## D-004 — Repository tooling scripts are Node `.mjs` files without dependencies (2026-12-29)
+
+- **Context:** Helper scripts (scan, brand tools, contrast check) must run on all three desktop systems.
+- **Decision:** Write them as Node ES modules that use only the standard library. No shell-only or Python-only tooling in the repository.
+- **Reason:** One runtime that every contributor and every CI runner already has.
