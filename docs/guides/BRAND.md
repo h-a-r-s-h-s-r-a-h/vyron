@@ -5,6 +5,7 @@ Everything in `brand/` and how to rebuild or re-check it.
 | File | What it is | Used for |
 |---|---|---|
 | `brand/vyron-logo.png` | The owner's logo, 1536×1024: mark above the wordmark on a near-black indigo background | Splash and unlock screen, About dialog, README header |
+| `brand/vyron-icon.svg`, `brand/vyron-icon-small.svg` | Generated app icon, large and small composition | Platform icons, favicon |
 | `brand/vyron-mark.svg` | Vector trace of the mark only (the folded V joined to the terminal frame with the `>_` prompt) | Sidebar mark, favicon, source of the app icon |
 
 Rules (from the brief):
@@ -88,12 +89,15 @@ Not checked: rendering in Safari/WebKit on macOS and in WebView2 on Windows.
 
 ## 3. App icon and platform icons
 
-**Status: not built yet.** This section is completed in milestone 0 when the desktop shell is scaffolded.
+```sh
+node scripts/brand/build-icon.mjs             # brand/vyron-icon*.svg and the favicon, from the mark
+node scripts/brand/build-platform-icons.mjs   # app/src-tauri/icons, every platform size
+```
 
-Planned steps (each is verified and this section rewritten when it works):
+Run both after any change to `brand/vyron-mark.svg`, then commit the results.
 
-1. `scripts/brand/build-icon.mjs` composes the mark, centred, on a dark rounded square and writes the icon sources.
-2. `pnpm tauri icon` (run from `app/`) generates every platform size into `app/src-tauri/icons/`.
-3. Small sizes are checked by eye. Finding so far, from a prototype render: at 16×16 the V shape and its colours
-   read clearly, but the terminal frame and the `>_` prompt are too small to make out. The small sizes will use a
-   tighter composition (less padding); the artwork itself is not changed.
+Sizes up to 48 px (`32x32.png` and the small entries of `icon.ico`) use `vyron-icon-small.svg`: the same artwork with less
+padding. `icon.icns` (macOS) uses the large composition for every size.
+
+Checked by eye at 256 to 16 px in Chrome on Linux. **At 16×16 the V and its colours read clearly, but the terminal frame
+and the `>_` prompt do not.** That is a limit of the artwork at that size; it was not redesigned.

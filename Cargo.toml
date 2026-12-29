@@ -1,9 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/vyron-core", "crates/vyron-testkit"]
+members = ["crates/vyron-core", "crates/vyron-testkit", "app/src-tauri"]
 # Plain `cargo build` / `cargo test` at the root work without any GUI system
-# libraries. The desktop shell (app/src-tauri) joins the workspace in milestone 0
-# and is built with `--workspace` or `-p vyron-app`.
+# libraries. The desktop shell (app/src-tauri) needs them and
+# is built with `--workspace` or `-p vyron-app`.
 default-members = ["crates/vyron-core", "crates/vyron-testkit"]
 
 [workspace.package]

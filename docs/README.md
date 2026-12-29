@@ -8,6 +8,8 @@ something, start with the table below.
 | I want to … | Read |
 |---|---|
 | see what is done, what is verified and what is not | [PROGRESS.md](PROGRESS.md) |
+| set up a machine to build VYRON | [guides/SETUP.md](guides/SETUP.md) |
+| run the checks, commit, add a command | [guides/DEVELOPMENT.md](guides/DEVELOPMENT.md) |
 | start, use or clean up the Docker test rig | [guides/TEST_RIG.md](guides/TEST_RIG.md) |
 | understand why a commit was refused | [guides/RULE0.md](guides/RULE0.md) |
 | replace the logo, re-check the mark, rebuild icons | [guides/BRAND.md](guides/BRAND.md) |
@@ -42,12 +44,15 @@ something, start with the table below.
 
 | Document | Contents |
 |---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How the parts fit together |
 | [REMOTE_COMMANDS.md](REMOTE_COMMANDS.md) | Rules for remote scripts, GNU versus BusyBox differences, and every command per feature |
 
 ### Step-by-step guides
 
 | Guide | Contents |
 |---|---|
+| [guides/SETUP.md](guides/SETUP.md) | Toolchains and system packages, or the build container |
+| [guides/DEVELOPMENT.md](guides/DEVELOPMENT.md) | Run, test, lint, commit |
 | [guides/TEST_RIG.md](guides/TEST_RIG.md) | The throw-away SSH, git and database servers used by the tests |
 | [guides/RULE0.md](guides/RULE0.md) | The banned-words scan and the commit hooks |
 | [guides/BRAND.md](guides/BRAND.md) | Logo, mark and icons |
@@ -58,9 +63,6 @@ These are required and will be added by the milestone named. They are listed so 
 
 | Document | Added in |
 |---|---|
-| `guides/SETUP.md` (install toolchains and system packages) | milestone 0 |
-| `guides/DEVELOPMENT.md` (run, test, lint, commit) | milestone 0 |
-| `ARCHITECTURE.md` | milestone 0, extended by every milestone |
 | `SECURITY.md` | milestone 1, extended by milestones 2, 5 and 9 |
 | `PERFORMANCE.md` | milestone 13 (measurements start in milestone 2) |
 | `guides/RELEASE.md` | milestone 14 |

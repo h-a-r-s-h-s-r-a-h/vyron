@@ -1,0 +1,77 @@
+//! The desktop shell. It only translates commands and streams; all logic is in `vyron-core`.
+
+mod commands;
+
+use tauri::{Builder, Manager, Runtime};
+
+/// Label of the one window that may call commands (see `capabilities/main.json`).
+const MAIN_WINDOW: &str = "main";
+
+fn with_commands<R: Runtime>(builder: Builder<R>) -> Builder<R> {
+    builder.invoke_handler(tauri::generate_handler![commands::app_info])
+}
+
+/// Starts the app and returns when it is closed.
+///
+/// # Errors
+/// Fails when the system webview or the window cannot be created.
+pub fn run() -> Result<(), Box<dyn std::error::Error>> {
+    // Single instance must be registered first: a second start only raises the first window.
+    let builder = Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_opener::init());
+    with_commands(builder).run(tauri::generate_context!())?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use tauri::test::{INVOKE_KEY, get_ipc_response, mock_builder};
+    use tauri::webview::InvokeRequest;
+    use tauri::{WebviewUrl, WebviewWindowBuilder};
+
+    /// Calls `app_info` from a window with the given label, under the real capabilities.
+    fn call_from(label: &str) -> Result<serde_json::Value, serde_json::Value> {
+        let app = super::with_commands(mock_builder())
+            .build(tauri::generate_context!(test = true))
+            .unwrap();
+        let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::default())
+            .build()
+            .unwrap();
+        let url = if cfg!(any(windows, target_os = "android")) {
+            "http://tauri.localhost"
+        } else {
+            "tauri://localhost"
+        };
+        let request = InvokeRequest {
+            cmd: "app_info".into(),
+            callback: tauri::ipc::CallbackFn(0),
+            error: tauri::ipc::CallbackFn(1),
+            url: url.parse().unwrap(),
+            body: tauri::ipc::InvokeBody::default(),
+            headers: Default::default(),
+            invoke_key: INVOKE_KEY.to_string(),
+        };
+        get_ipc_response(&window, request).map(|body| body.deserialize().unwrap())
+    }
+
+    #[test]
+    fn the_main_window_may_call_commands() {
+        let info = call_from("main").unwrap();
+        assert_eq!(info["name"], "VYRON");
+        assert_eq!(info["version"], vyron_core::VERSION);
+    }
+
+    #[test]
+    fn any_other_window_is_refused() {
+        assert!(call_from("adminer").is_err());
+    }
+}

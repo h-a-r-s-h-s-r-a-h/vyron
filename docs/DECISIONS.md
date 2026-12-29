@@ -34,3 +34,27 @@ Format: **D-number — title** (date). *Context*, *Decision*, *Reason*, and *Con
 - **Context:** Helper scripts (scan, brand tools, contrast check) must run on all three desktop systems.
 - **Decision:** Write them as Node ES modules that use only the standard library. No shell-only or Python-only tooling in the repository.
 - **Reason:** One runtime that every contributor and every CI runner already has.
+
+## D-005 — The test rig drives the `docker` command directly (2026-12-29)
+
+- **Decision:** `vyron-testkit` uses only the standard library and the `docker` command; no container library.
+- **Reason:** no extra dependencies, and holding the container's standard input gives clean-up even after a crash.
+
+## D-006 — The desktop shell can be built in a container (2026-12-29)
+
+- **Context:** the build machine lacks the GUI libraries and installing them needs the owner's password.
+- **Decision:** `scripts/desktop/` builds, tests and launches the Linux app in a container.
+- **Consequences:** packages built there need a recent glibc (Debian 13). Release packages are built on Ubuntu 22.04 by the release workflow.
+
+## D-007 — Interface tooling choices (2026-12-29)
+
+- TypeScript is pinned to 6.0.x: the lint tooling does not support 7 yet.
+- Component tests use happy-dom: current jsdom needs a newer Node than the one installed.
+- `pnpm` is the package manager. The updater plugin is not registered, because it fails at start-up without a public key.
+- Styles allow `'unsafe-inline'` in the security policy because the editor and terminal libraries insert style elements. Scripts do not.
+
+## D-008 — Extra colour tokens (2026-12-29)
+
+- **Context:** the brief's accent `#5B38FC` is too dark for text on the dark surfaces.
+- **Decision:** `--accent-text` for accent-coloured text, plus tinted status surfaces and the terminal palette. The brief's own tokens are unchanged.
+- **Verification:** `scripts/check-contrast.mjs`, 59 pairs at 4.5:1 or better.

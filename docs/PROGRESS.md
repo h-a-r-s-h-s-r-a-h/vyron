@@ -25,15 +25,14 @@ Consequences, stated once and referred to below:
 
 - **No macOS or Windows machine is available.** Everything is untested on macOS and untested on Windows until CI
   runs there. CI workflows are written but have never run, because nothing is pushed without the owner asking.
-- **The desktop shell cannot be compiled directly on this machine** until the build libraries are installed
-  (`docs/guides/SETUP.md` has the command).
+- **The desktop shell is built in a container** because the build libraries are not installed here (`docs/guides/SETUP.md`).
 
 ## Summary
 
 | # | Milestone | State |
 |---|---|---|
 | R | Research and gap analysis | **Done** (29 Dec 2026) |
-| 0 | Scaffold | In progress |
+| 0 | Scaffold | **Done on Linux**; macOS and Windows not run |
 | 1 | Vault, settings, app lock | Not started |
 | 2 | Servers, connections, probe, activity log | Not started |
 | 3 | Files, editor, transfers, drag-and-drop | Not started |
@@ -100,16 +99,43 @@ Not verified (carried forward):
 - Library notes in `docs/TECH_NOTES.md` were read from documentation; nothing was compiled against them yet.
 - Vote counts and "latest version" figures are as of 29 December 2026.
 
-## Milestone 0: scaffold — in progress
+## Milestone 0: scaffold — done on Linux
 
-Nothing to report yet. This section is filled in when the milestone's checks have run.
+Checked on 29 December 2026 with `pnpm check`: all 12 checks pass, none skipped.
+
+| Item | Verified how |
+|---|---|
+| Test rig | 9 smoke tests: both SSH servers, keys, host-key change, git accounts, MySQL, PostgreSQL, clean-up after a crash |
+| Release build of the desktop app | Built in a container; `.deb`, `.rpm` and `.AppImage` produced |
+| The app launches and reaches the core | Release binary started on a virtual screen; the About dialog showed "Version 0.1.0 for Linux", which comes from the core; screenshots reviewed |
+| Security policy in a release build | Same run: styles, fonts, images and the call to the core work with it on |
+| Only the main window may call commands | Two tests: `main` gets an answer, a window labelled `adminer` is refused |
+| Interface at 800, 1280, 1920 and 2560 px | Browser tests: nothing overflows, no page errors; screenshots at 800 and 1280 reviewed by eye |
+| Contrast | 59 colour pairs at 4.5:1 or better |
+| Scan of the history | Clean |
+
+Found and fixed on the way: an endless update loop in the command list, which the first version of the browser tests did
+not notice. They now fail on any page error (confirmed by putting the bug back: 6 of 6 failed).
+
+Not verified:
+
+- **The brief's own condition, "builds and launches on all three systems in CI", is not met.** The workflows are written and
+  parse, but have never run: nothing is pushed without the owner asking. The versions of the actions they use were not checked.
+- 150% and 200% scaling. Installing the packages. Single instance and remembered window position.
+
+Over budget (section 9 of the brief), to be handled in milestone 13:
+
+| Metric | Budget | Measured |
+|---|---|---|
+| Core process memory | 60 MB with 3 servers | 163 MB resident at start with no server (includes shared GUI libraries) |
+| Installer size | 25 MB | `.deb` and `.rpm` 4.3 MB; **`.AppImage` 91 MB** because it carries the whole web engine |
 
 ---
 
 ## Unverified or unfinished (running list)
 
 1. Everything on macOS and Windows: untested.
-2. The desktop shell: not built yet on any system.
-3. CI workflows: not written yet; when written they will be unrun until the owner pushes.
+2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
+3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
 5. All features of milestones 1–14: not started.
