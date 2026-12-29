@@ -7,16 +7,79 @@ import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 
 import type { AppInfo } from './app';
 import type { IpcErrorShape } from './errors';
+import type { Settings } from './settings';
+import type { VaultInfo, VaultStatus } from './vault';
 
 type Handler = (args: Record<string, unknown>) => unknown;
 
+const fail = (code: string, message: string): never => {
+  const error: IpcErrorShape = { code, message };
+  throw error;
+};
+
+// Tests choose the starting point in the address: ?vault=missing|locked|open&keychain=no
+const start = new URLSearchParams(location.search);
+const vault = {
+  status: (start.get('vault') ?? 'open') as VaultStatus,
+  password: start.get('vault') === 'locked' ? 'mock password' : null,
+} as { status: VaultStatus; password: string | null };
+
+let settings: Settings = {
+  terminal_font: 'JetBrains Mono',
+  terminal_font_size: 13,
+  scrollback: 10000,
+  editor_font_size: 13,
+  editor_word_wrap: false,
+  metrics_interval: 2,
+  fleet_interval: 15,
+  pull_mode: 'fast_forward',
+  use_trash: true,
+  confirmations: 'standard',
+  auto_lock_minutes: 15,
+  lock_on_sleep: true,
+};
+
+function checkPassword(given: unknown) {
+  if (vault.password !== null && given !== vault.password)
+    fail('wrong_password', 'The password is not correct.');
+}
+
 const handlers: Record<string, Handler> = {
+  vault_status: (): VaultInfo => ({ status: vault.status, app_lock: vault.password !== null }),
+  vault_create: ({ password }) => {
+    if (password === null && start.get('keychain') === 'no')
+      fail('keychain_unavailable', 'The system keychain is not available.');
+    vault.password = password as string | null;
+    vault.status = 'open';
+  },
+  vault_unlock: ({ password }) => {
+    checkPassword(password);
+    vault.status = 'open';
+    return start.get('recovered') === 'yes';
+  },
+  vault_lock: () => {
+    vault.status = 'locked';
+  },
+  vault_set_password: ({ current, password }) => {
+    checkPassword(current);
+    vault.password = password as string;
+  },
+  vault_remove_password: ({ current }) => {
+    checkPassword(current);
+    vault.password = null;
+  },
+  user_input: () => undefined,
+  settings_get: () => settings,
+  settings_set: (args) => {
+    settings = args['settings'] as Settings;
+  },
   app_info: (): AppInfo => ({ name: 'VYRON', version: '0.0.0-mock', os: 'linux' }),
 };
 
 export function installMockBackend(): void {
   mockWindows('main');
   mockIPC((command, args) => {
+    if (command.startsWith('plugin:event|')) return 0;
     const handler = handlers[command];
     if (!handler) {
       const error: IpcErrorShape = {

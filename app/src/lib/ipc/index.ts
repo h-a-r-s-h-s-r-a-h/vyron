@@ -3,3 +3,5 @@ export { appInfo } from './app';
 export type { AppInfo } from './app';
 export { IpcError, toIpcError } from './errors';
 export type { IpcErrorShape } from './errors';
+export * from './settings';
+export * from './vault';

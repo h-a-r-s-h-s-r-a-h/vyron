@@ -9,6 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev \
       libayatana-appindicator3-dev librsvg2-dev patchelf rpm xdg-utils cmake \
       xvfb xauth dbus dbus-x11 imagemagick x11-utils xdotool \
+      gnome-keyring libsecret-tools \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=rust /usr/local/cargo /usr/local/cargo
 COPY --from=rust /usr/local/rustup /usr/local/rustup

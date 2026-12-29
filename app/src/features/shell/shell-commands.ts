@@ -1,5 +1,7 @@
+import { toasts } from '$lib/design';
 import { commands, type Command } from '$lib/stores/commands.svelte';
 import { layout, type View } from '$lib/stores/layout.svelte';
+import { session } from '$lib/stores/session.svelte';
 import { ui } from '$lib/stores/ui.svelte';
 
 const go = (view: View) => () => layout.show(view);
@@ -64,6 +66,17 @@ const SHELL_COMMANDS: Command[] = [
     shortcut: 'mod+b',
     keywords: 'sidebar rail',
     run: () => layout.toggleRail(),
+  },
+  {
+    id: 'vault.lock',
+    title: 'Lock VYRON',
+    group: 'General',
+    shortcut: 'mod+shift+l',
+    keywords: 'password vault',
+    run: () => {
+      if (session.appLock) void session.lock();
+      else toasts.info('App lock is off.', { hint: 'Switch it on in Settings to lock VYRON.' });
+    },
   },
   {
     id: 'about.open',

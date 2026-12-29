@@ -1,6 +1,7 @@
 // Base components and helpers. Features import from here, never from the component files.
 export { default as Badge } from './components/Badge.svelte';
 export { default as Button } from './components/Button.svelte';
+export { default as Checkbox } from './components/Checkbox.svelte';
 export { default as ConfirmDialog } from './components/ConfirmDialog.svelte';
 export { default as Dialog } from './components/Dialog.svelte';
 export { default as EmptyState } from './components/EmptyState.svelte';

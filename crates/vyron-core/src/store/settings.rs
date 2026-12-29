@@ -28,6 +28,8 @@ pub enum Confirmations {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    /// Name of an installed font; the bundled one is used when it is missing.
+    pub terminal_font: String,
     pub terminal_font_size: u16,
     /// Lines kept per terminal.
     pub scrollback: u32,
@@ -48,6 +50,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            terminal_font: "JetBrains Mono".to_owned(),
             terminal_font_size: 13,
             scrollback: 10_000,
             editor_font_size: 13,
@@ -69,6 +72,14 @@ impl Settings {
     /// # Errors
     /// Names the first setting that is out of range.
     pub fn validate(&self) -> Result<()> {
+        // The name ends up in a style rule, so only characters of real font names are allowed.
+        let font = &self.terminal_font;
+        let allowed = |c: char| c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.');
+        if font.trim().is_empty() || font.chars().count() > 100 || !font.chars().all(allowed) {
+            return Err(Error::invalid_input(
+                "Terminal font must be the name of one font.",
+            ));
+        }
         let ranges = [
             (
                 "Terminal font size",
@@ -110,5 +121,12 @@ mod tests {
                 .message
                 .contains("Metrics interval")
         );
+        for font in ["", " ", "a; color: red", "a\", serif"] {
+            let bad = Settings {
+                terminal_font: font.to_owned(),
+                ..Settings::default()
+            };
+            assert!(bad.validate().is_err(), "{font:?}");
+        }
     }
 }

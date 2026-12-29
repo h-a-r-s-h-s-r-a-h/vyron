@@ -9,6 +9,17 @@
     "notification:default",
     "opener:default",
     "window-state:default",
-    "allow-app-info"
+    "allow-app-info",
+    "allow-vault-status",
+    "allow-vault-create",
+    "allow-vault-unlock",
+    "allow-vault-lock",
+    "allow-vault-set-password",
+    "allow-vault-remove-password",
+    "allow-vault-export",
+    "allow-vault-import",
+    "allow-user-input",
+    "allow-settings-get",
+    "allow-settings-set"
   ]
 }

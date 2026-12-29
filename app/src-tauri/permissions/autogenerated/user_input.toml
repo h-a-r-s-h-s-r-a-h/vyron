@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-user-input"
+description = "Enables the user_input command without any pre-configured scope."
+commands.allow = ["user_input"]
+
+[[permission]]
+identifier = "deny-user-input"
+description = "Denies the user_input command without any pre-configured scope."
+commands.deny = ["user_input"]

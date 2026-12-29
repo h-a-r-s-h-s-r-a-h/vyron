@@ -58,3 +58,17 @@ Format: **D-number — title** (date). *Context*, *Decision*, *Reason*, and *Con
 - **Context:** the brief's accent `#5B38FC` is too dark for text on the dark surfaces.
 - **Decision:** `--accent-text` for accent-coloured text, plus tinted status surfaces and the terminal palette. The brief's own tokens are unchanged.
 - **Verification:** `scripts/check-contrast.mjs`, 59 pairs at 4.5:1 or better.
+
+## D-009 — Vault format and dependencies (2026-12-29)
+
+- **Decision:** one header plus one encrypted block (`vault/crypto.rs`). The backup is always written with the current key.
+- **Reason:** with an older key, the previous master password would keep opening the backup.
+- **Alternatives considered:** a separate key file wrapped by the password (more files that must stay consistent).
+- **Dependencies added:** `argon2`, `chacha20poly1305` (named by the brief's design), `zeroize` (wipes keys), `getrandom`
+  (random numbers of the system), `keyring` (the three system keychains), `serde_json` (content format), `tempfile` (tests only).
+
+## D-010 — Sleep is noticed by a gap in the clock (2026-12-29)
+
+- **Decision:** a timer runs every 5 seconds; a gap of more than 30 seconds means the computer slept.
+- **Reason:** the same code works on all three systems, without a system-specific sleep notification.
+- **Consequences:** the lock happens just after waking, within 5 seconds, not before sleeping.

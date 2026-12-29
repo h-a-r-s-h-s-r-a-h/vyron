@@ -1,0 +1,59 @@
+# Security
+
+How VYRON protects what you save. Extended by every milestone that adds something to protect.
+
+## The vault
+
+Everything you save is in one encrypted file in the app data folder (Linux: `~/.local/share/app.vyron.desktop/`):
+
+| File | What it is |
+|---|---|
+| `vault.bin` | The vault |
+| `vault.bak` | The vault before the last change; used by itself when `vault.bin` is damaged, with a message |
+
+- Encryption: XChaCha20-Poly1305 with a new random nonce for every write. The header is authenticated too, so changing
+  any byte of the file makes it unreadable instead of silently different.
+- Both files are readable only by your user (mode 0600 on Linux and macOS).
+- Writing goes through a temporary file, a flush to disk and a rename, so a crash leaves the old or the new file.
+
+### Where the key is
+
+| Mode | Key | Protects against |
+|---|---|---|
+| System keychain (default) | 32 random bytes in the keychain of the operating system | Someone who copies the files or the disk |
+| App lock | Derived from your master password with Argon2id (64 MiB, 3 passes); stored nowhere | Also someone who uses your unlocked computer |
+
+Without a usable keychain, app lock is required. **A forgotten master password cannot be recovered.**
+
+Changing the password re-encrypts the backup as well; an old password opens neither file.
+
+### Locking
+
+VYRON locks after 15 minutes without input and after the computer slept (both adjustable in Settings), and with
+Ctrl+Shift+L. Locking removes the key and the content from the core, and the interface is closed.
+
+### Limits, stated plainly
+
+- While the vault is open its content is in memory. A program running as your user can read that memory.
+- The key is wiped from memory when the vault locks. Passwords typed into the interface are cleared from the form, but
+  the web engine may keep copies until it frees them.
+- Copies you make of `vault.bin` before a password change still open with the old password.
+
+## Export and import
+
+An export is the whole configuration, secrets included, encrypted the same way with a password you choose for it.
+Importing replaces the content of your vault; your own app lock stays as it is.
+
+## Who may call the core
+
+Only the window `main` ([ARCHITECTURE.md](ARCHITECTURE.md)).
+
+## How this is tested
+
+| Claim | Test |
+|---|---|
+| A wrong password never opens the vault | `only_the_right_password_opens_it` |
+| Nothing readable on disk | `nothing_readable_reaches_the_disk`; also `launch-check.sh` against the real app |
+| Any changed byte is noticed | `any_changed_byte_is_noticed` |
+| A damaged vault falls back to the backup | `a_damaged_vault_is_repaired_from_its_backup` |
+| The real Linux keychain keeps the key | `node scripts/desktop/run.mjs dbus-run-session scripts/desktop/keychain-check.sh` |

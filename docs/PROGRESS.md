@@ -33,7 +33,7 @@ Consequences, stated once and referred to below:
 |---|---|---|
 | R | Research and gap analysis | **Done** (29 Dec 2026) |
 | 0 | Scaffold | **Done on Linux**; macOS and Windows not run |
-| 1 | Vault, settings, app lock | Not started |
+| 1 | Vault, settings, app lock | **Done on Linux**; macOS and Windows not run |
 | 2 | Servers, connections, probe, activity log | Not started |
 | 3 | Files, editor, transfers, drag-and-drop | Not started |
 | 4 | Terminal and dock | Not started |
@@ -73,7 +73,7 @@ Deliverables:
 
 | Document | Contents |
 |---|---|
-| `docs/RESEARCH.md` | 148 candidates, each with the page it was seen on, effort, risk, a decision and a reason |
+| `docs/RESEARCH.md` | 150 candidates (132 decided one by one, 18 expected by the brief), each with the page it was seen on, effort, risk, a decision and a reason |
 | `docs/COMMAND_COVERAGE.md` | 176 rows covering 317 command forms, each mapped to a panel and action; 20 rows are "terminal only", each with the reason |
 | `docs/STACKS.md` | Deploy, restart, log and debug commands for 10 application stacks, 4 web servers and 4 data stores, from their official pages |
 | `docs/FEATURES_ADDED.md` | The 99 additions chosen for v1; those of milestones 2–4 are fully specified with "Accept" checks |
@@ -129,6 +129,32 @@ Over budget (section 9 of the brief), to be handled in milestone 13:
 |---|---|---|
 | Core process memory | 60 MB with 3 servers | 163 MB resident at start with no server (includes shared GUI libraries) |
 | Installer size | 25 MB | `.deb` and `.rpm` 4.3 MB; **`.AppImage` 91 MB** because it carries the whole web engine |
+
+## Milestone 1: vault, settings, app lock — done on Linux
+
+Checked on 29 December 2026. Guide: `docs/guides/VAULT.md`; details: `docs/SECURITY.md`.
+
+| Item | Verified how |
+|---|---|
+| Accept: a wrong password never opens the vault | Core test; also typed into the release app |
+| Accept: no readable secret in the files | Core test searches vault, backup and export; the launch check searches the whole home folder and the log |
+| Accept: a damaged vault falls back to the backup with a message | Core test with four kinds of damage; browser test for the message |
+| Old password opens nothing after a change | Core test, main file and backup |
+| Key in the real system keychain | Linux only, throw-away keychain; a second program saw the entry |
+| No keychain: a master password is required | Release app in a container without a keychain |
+| Create, restart, unlock in the real app | `scripts/desktop/launch-check.sh`, pictures reviewed |
+| Settings are saved at once, bad values refused | Core and browser tests |
+| Export and import | Core test. **The file pickers and the import dialog were not used in the real app** |
+
+Not verified:
+
+- Locking after idling and after sleep: the decision is tested with a simulated clock. The running app was not left idle
+  and no computer was put to sleep.
+- The keychains of macOS and Windows.
+- The font, scrollback, editor, git, trash, confirmation and interval settings are stored but nothing uses them until the
+  milestones that build those features.
+
+Deriving the key from a password takes about 130 ms on the development machine (release build).
 
 ---
 

@@ -8,6 +8,7 @@ something, start with the table below.
 | I want to … | Read |
 |---|---|
 | see what is done, what is verified and what is not | [PROGRESS.md](PROGRESS.md) |
+| set a master password, back up, move to another computer | [guides/VAULT.md](guides/VAULT.md) |
 | set up a machine to build VYRON | [guides/SETUP.md](guides/SETUP.md) |
 | run the checks, commit, add a command | [guides/DEVELOPMENT.md](guides/DEVELOPMENT.md) |
 | start, use or clean up the Docker test rig | [guides/TEST_RIG.md](guides/TEST_RIG.md) |
@@ -45,6 +46,7 @@ something, start with the table below.
 | Document | Contents |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the parts fit together |
+| [SECURITY.md](SECURITY.md) | How your data is protected, and the limits |
 | [REMOTE_COMMANDS.md](REMOTE_COMMANDS.md) | Rules for remote scripts, GNU versus BusyBox differences, and every command per feature |
 
 ### Step-by-step guides
@@ -63,7 +65,6 @@ These are required and will be added by the milestone named. They are listed so 
 
 | Document | Added in |
 |---|---|
-| `SECURITY.md` | milestone 1, extended by milestones 2, 5 and 9 |
 | `PERFORMANCE.md` | milestone 13 (measurements start in milestone 2) |
 | `guides/RELEASE.md` | milestone 14 |
 | `user/` (add a server, pull, deploy, …) | with each feature's milestone |

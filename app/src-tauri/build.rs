@@ -1,7 +1,20 @@
 //! Lists every command of the app. A command that is not listed here, or not granted to the
 //! main window in `capabilities/main.json`, cannot be called by any window.
 
-const COMMANDS: &[&str] = &["app_info"];
+const COMMANDS: &[&str] = &[
+    "app_info",
+    "vault_status",
+    "vault_create",
+    "vault_unlock",
+    "vault_lock",
+    "vault_set_password",
+    "vault_remove_password",
+    "vault_export",
+    "vault_import",
+    "user_input",
+    "settings_get",
+    "settings_set",
+];
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let manifest = tauri_build::AppManifest::new().commands(COMMANDS);

@@ -1,0 +1,19 @@
+import { call } from './call';
+
+export interface Settings {
+  terminal_font: string;
+  terminal_font_size: number;
+  scrollback: number;
+  editor_font_size: number;
+  editor_word_wrap: boolean;
+  metrics_interval: number;
+  fleet_interval: number;
+  pull_mode: 'fast_forward' | 'rebase';
+  use_trash: boolean;
+  confirmations: 'standard' | 'strict';
+  auto_lock_minutes: number;
+  lock_on_sleep: boolean;
+}
+
+export const settingsGet = () => call<Settings>('settings_get');
+export const settingsSet = (settings: Settings) => call<null>('settings_set', { settings });

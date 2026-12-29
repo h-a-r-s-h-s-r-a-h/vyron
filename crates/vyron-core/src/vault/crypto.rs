@@ -48,7 +48,7 @@ impl Cost {
         passes: 0,
         lanes: 0,
     };
-    /// About a tenth of a second to a third of a second on a laptop.
+    /// About 130 ms on the development machine (see `derivation_time`).
     pub(super) const STANDARD: Self = Self {
         memory_kib: 64 * 1024,
         passes: 3,
@@ -210,6 +210,18 @@ mod tests {
             seal(header, &key, b"x").unwrap(),
             seal(header, &key, b"x").unwrap()
         );
+    }
+
+    /// `cargo test --release -p vyron-core derivation_time -- --ignored --nocapture`
+    #[test]
+    #[ignore = "a measurement, not a check"]
+    fn derivation_time() {
+        let header = Header::new(Source::Master, Cost::STANDARD, [1; 16]);
+        for _ in 0..5 {
+            let start = std::time::Instant::now();
+            derive("a password", &header).unwrap();
+            println!("{} ms", start.elapsed().as_millis());
+        }
     }
 
     #[test]

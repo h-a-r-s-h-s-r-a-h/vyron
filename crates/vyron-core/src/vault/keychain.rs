@@ -78,3 +78,33 @@ impl KeyStore for OsKeychain {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Uses the real keychain, so it only runs where that is wanted:
+    /// `scripts/desktop/keychain-check.sh` runs it with a throw-away one.
+    #[test]
+    #[ignore = "writes to the keychain of the current user"]
+    fn the_real_keychain_keeps_a_key() {
+        let service = "app.vyron.test";
+        let key = Zeroizing::new([7_u8; 32]);
+        OsKeychain::new(service).delete().unwrap();
+        assert!(OsKeychain::new(service).load().unwrap().is_none());
+        OsKeychain::new(service).save(&key).unwrap();
+        assert_eq!(OsKeychain::new(service).load().unwrap().unwrap(), key);
+        // Another program sees it too, so it is not just kept in this process.
+        #[cfg(target_os = "linux")]
+        {
+            let found = std::process::Command::new("secret-tool")
+                .args(["search", "--all", "service", service])
+                .output()
+                .unwrap();
+            let text = [found.stdout, found.stderr].concat();
+            assert!(String::from_utf8_lossy(&text).contains(service));
+        }
+        OsKeychain::new(service).delete().unwrap();
+        assert!(OsKeychain::new(service).load().unwrap().is_none());
+    }
+}

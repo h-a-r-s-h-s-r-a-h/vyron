@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { Toaster } from '$lib/design';
   import { commands } from '$lib/stores/commands.svelte';
   import { layout } from '$lib/stores/layout.svelte';
 
   import AboutDialog from '../about/AboutDialog.svelte';
   import CommandPalette from '../palette/CommandPalette.svelte';
+  import SettingsView from '../settings/SettingsView.svelte';
   import Dock from './Dock.svelte';
   import ServerRail from './ServerRail.svelte';
   import { registerShellCommands } from './shell-commands';
@@ -30,6 +30,8 @@
       <main>
         {#if layout.view === 'home'}
           <Welcome />
+        {:else if layout.view === 'settings'}
+          <SettingsView />
         {:else}
           <ToolViews view={layout.view} />
         {/if}
@@ -41,7 +43,6 @@
 
 <CommandPalette />
 <AboutDialog />
-<Toaster />
 
 <style>
   .shell {

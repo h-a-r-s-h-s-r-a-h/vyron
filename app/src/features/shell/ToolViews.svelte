@@ -1,12 +1,11 @@
 <script lang="ts">
   import { Button, EmptyState } from '$lib/design';
   import type { View } from '$lib/stores/layout.svelte';
-  import { ui } from '$lib/stores/ui.svelte';
 
   import { notBuiltYet } from './pending';
 
   interface Props {
-    view: Exclude<View, 'home'>;
+    view: Exclude<View, 'home' | 'settings'>;
   }
 
   let { view }: Props = $props();
@@ -31,12 +30,6 @@
       detail: 'Every command VYRON runs on a server is listed here, with its result.',
       action: undefined,
     },
-    settings: {
-      title: 'Settings',
-      message: 'No settings yet.',
-      detail: 'Options for the terminal, the editor and the app lock appear here.',
-      action: undefined,
-    },
   } as const;
 
   const content = $derived(CONTENT[view]);
@@ -45,9 +38,6 @@
 <section class="view" aria-labelledby="view-title">
   <header>
     <h1 id="view-title">{content.title}</h1>
-    {#if view === 'settings'}
-      <Button onclick={() => (ui.aboutOpen = true)}>About VYRON</Button>
-    {/if}
   </header>
   <div class="body">
     <EmptyState message={content.message} detail={content.detail}>

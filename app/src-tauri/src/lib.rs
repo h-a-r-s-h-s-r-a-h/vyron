@@ -1,6 +1,7 @@
 //! The desktop shell. It only translates commands and streams; all logic is in `vyron-core`.
 
 mod commands;
+mod state;
 
 use tauri::{Builder, Manager, Runtime};
 
@@ -8,7 +9,20 @@ use tauri::{Builder, Manager, Runtime};
 const MAIN_WINDOW: &str = "main";
 
 fn with_commands<R: Runtime>(builder: Builder<R>) -> Builder<R> {
-    builder.invoke_handler(tauri::generate_handler![commands::app_info])
+    builder.invoke_handler(tauri::generate_handler![
+        commands::app_info,
+        commands::vault_status,
+        commands::vault_create,
+        commands::vault_unlock,
+        commands::vault_lock,
+        commands::vault_set_password,
+        commands::vault_remove_password,
+        commands::vault_export,
+        commands::vault_import,
+        commands::user_input,
+        commands::settings_get,
+        commands::settings_set,
+    ])
 }
 
 /// Starts the app and returns when it is closed.
@@ -27,7 +41,13 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_opener::init());
+        .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            let state = state::AppState::new(app.path().app_data_dir()?);
+            app.manage(state.clone());
+            state::watch_idle(app.handle().clone(), state)?;
+            Ok(())
+        });
     with_commands(builder).run(tauri::generate_context!())?;
     Ok(())
 }

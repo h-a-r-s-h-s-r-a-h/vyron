@@ -326,3 +326,10 @@ Counted by script on 29 December 2026, after the main pass. Recount after every 
 | Reject | 8 | README roadmap, section "Will not be built", with the reason |
 
 Additions per milestone: M2 5, M3 5, M4 5, M5 6, M6 9, M7 14, M8 13, M9 3, M10 6, M11 13, M12 20.
+
+## Gap checks
+
+### Milestone 1 (29 December 2026)
+
+Compared the brief's section 6.1 with what was built. One gap: the terminal font (not only its size) was missing; added.
+No new feature was taken in. No new outside sources were read for this check.

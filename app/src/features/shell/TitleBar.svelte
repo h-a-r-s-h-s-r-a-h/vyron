@@ -1,9 +1,11 @@
 <script lang="ts">
+  import Lock from '@lucide/svelte/icons/lock';
   import PanelLeft from '@lucide/svelte/icons/panel-left';
   import Search from '@lucide/svelte/icons/search';
 
   import { IconButton, Kbd, Mark, StatusDot } from '$lib/design';
   import { layout } from '$lib/stores/layout.svelte';
+  import { session } from '$lib/stores/session.svelte';
   import { ui } from '$lib/stores/ui.svelte';
 </script>
 
@@ -40,6 +42,11 @@
       <StatusDot state="disconnected" />
       <span class="status-text">No servers connected</span>
     </span>
+    {#if session.appLock}
+      <IconButton label="Lock VYRON" shortcut="mod+shift+l" onclick={() => session.lock()}>
+        <Lock size={16} />
+      </IconButton>
+    {/if}
   </div>
 </header>
 

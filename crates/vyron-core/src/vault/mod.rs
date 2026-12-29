@@ -8,10 +8,11 @@
 
 mod crypto;
 mod file;
+mod idle;
 mod keychain;
 
 use std::fmt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use zeroize::Zeroizing;
@@ -20,6 +21,7 @@ use crate::error::{Error, ErrorCode, Result};
 use crate::store::Data;
 use crypto::{Cost, Header, Source, VaultKey};
 
+pub use idle::{IdleLock, TICK};
 pub use keychain::{KeyStore, OsKeychain};
 
 /// Shortest master or export password accepted.
@@ -306,6 +308,23 @@ impl Vault {
         let header = Header::new(Source::Export, self.cost, crypto::random()?);
         let key = crypto::derive(password, &header)?;
         crypto::seal(header, &key, &to_json(self.data()?)?)
+    }
+
+    /// Writes [`Self::export`] to a file the user chose.
+    ///
+    /// # Errors
+    /// Those of [`Self::export`], or a file error.
+    pub fn export_to(&self, path: &Path, password: &str) -> Result<()> {
+        file::write_atomic(path, &self.export(password)?)
+    }
+
+    /// Reads a file the user chose and passes it to [`Self::import`].
+    ///
+    /// # Errors
+    /// Those of [`Self::import`], or a file error.
+    pub fn import_from(&mut self, path: &Path, password: &str) -> Result<()> {
+        let bytes = std::fs::read(path).map_err(|error| file::io_error("Reading", path, &error))?;
+        self.import(&bytes, password)
     }
 
     /// Replaces the content of the open vault with an exported file.
