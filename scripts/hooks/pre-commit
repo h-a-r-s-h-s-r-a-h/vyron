@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs before every commit. Installed with: git config core.hooksPath scripts/hooks
+# See docs/guides/RULE0.md and docs/guides/DEVELOPMENT.md.
+set -eu
+root=$(git rev-parse --show-toplevel)
+exec node "$root/scripts/rule0-scan.mjs" --staged

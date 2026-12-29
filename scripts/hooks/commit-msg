@@ -1,0 +1,6 @@
+#!/bin/sh
+# Checks the commit message: banned words and trailers are refused.
+# Installed with: git config core.hooksPath scripts/hooks
+set -eu
+root=$(git rev-parse --show-toplevel)
+exec node "$root/scripts/rule0-scan.mjs" --message "$1"

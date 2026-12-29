@@ -1,0 +1,29 @@
+# Rust
+/target/
+**/target/
+
+# Node
+node_modules/
+/app/dist/
+*.tsbuildinfo
+
+# Tauri generated files
+/app/src-tauri/gen/schemas/
+
+# Tests
+/app/test-results/
+/app/playwright-report/
+/app/e2e/.cache/
+coverage/
+
+# Local environment and editors
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
