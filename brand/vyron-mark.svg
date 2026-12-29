@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 294" role="img" aria-labelledby="vy-mark-title">
+  <title id="vy-mark-title">VYRON</title>
+  <!--
+    Vector trace of the VYRON mark (the folded V joined to the terminal frame).
+    Coordinates are the pixel coordinates of brand/vyron-logo.png (1536x1024);
+    the group below shifts them so the mark sits in a 680x294 box.
+    How it was measured and how to re-check it: docs/guides/BRAND.md
+  -->
+  <defs>
+    <linearGradient id="vy-left" gradientUnits="userSpaceOnUse" x1="430" y1="240" x2="614.5" y2="476.7">
+      <stop offset="0.028" stop-color="#B955FC"/>
+      <stop offset="0.129" stop-color="#B148FC"/>
+      <stop offset="0.249" stop-color="#9D35FC"/>
+      <stop offset="0.369" stop-color="#882DFD"/>
+      <stop offset="0.489" stop-color="#6B20F7"/>
+      <stop offset="0.609" stop-color="#5217E8"/>
+      <stop offset="0.729" stop-color="#3A12BE"/>
+      <stop offset="0.849" stop-color="#280D9D"/>
+      <stop offset="0.969" stop-color="#1B0B6D"/>
+    </linearGradient>
+    <linearGradient id="vy-front" gradientUnits="userSpaceOnUse" x1="601.5" y1="499" x2="912.8" y2="289">
+      <stop offset="0.04" stop-color="#6C25F9"/>
+      <stop offset="0.187" stop-color="#8A2FFB"/>
+      <stop offset="0.259" stop-color="#8B30FD"/>
+      <stop offset="0.32" stop-color="#7728FC"/>
+      <stop offset="0.379" stop-color="#6327FB"/>
+      <stop offset="0.44" stop-color="#552CFA"/>
+      <stop offset="0.499" stop-color="#4B36FB"/>
+      <stop offset="0.56" stop-color="#4844FD"/>
+      <stop offset="0.619" stop-color="#4557FC"/>
+      <stop offset="0.685" stop-color="#426CFC"/>
+      <stop offset="0.749" stop-color="#4481FE"/>
+      <stop offset="0.81" stop-color="#4A92FC"/>
+      <stop offset="0.869" stop-color="#55A4FD"/>
+      <stop offset="0.93" stop-color="#60B7FC"/>
+      <stop offset="0.989" stop-color="#72C9FE"/>
+    </linearGradient>
+    <linearGradient id="vy-back" gradientUnits="userSpaceOnUse" x1="610" y1="0" x2="820" y2="0">
+      <stop offset="0" stop-color="#6A25F8"/>
+      <stop offset="0.167" stop-color="#5923F6"/>
+      <stop offset="0.333" stop-color="#3F33F6"/>
+      <stop offset="0.533" stop-color="#354AFC"/>
+      <stop offset="0.762" stop-color="#3462FB"/>
+      <stop offset="1" stop-color="#3A72F7"/>
+    </linearGradient>
+    <linearGradient id="vy-back-shade" gradientUnits="userSpaceOnUse" x1="735" y1="403" x2="772.4" y2="484.9">
+      <stop offset="0" stop-color="#0A0C69" stop-opacity="0.78"/>
+      <stop offset="0.22" stop-color="#0A0C69" stop-opacity="0.52"/>
+      <stop offset="0.45" stop-color="#0A0C69" stop-opacity="0.32"/>
+      <stop offset="0.67" stop-color="#0A0C69" stop-opacity="0.14"/>
+      <stop offset="0.95" stop-color="#0A0C69" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vy-frame-top" gradientUnits="userSpaceOnUse" x1="680" y1="0" x2="1060" y2="0">
+      <stop offset="0" stop-color="#2A34FF" stop-opacity="0"/>
+      <stop offset="0.105" stop-color="#2A34FF" stop-opacity="0.2"/>
+      <stop offset="0.211" stop-color="#2A33FE" stop-opacity="0.39"/>
+      <stop offset="0.316" stop-color="#2F30FF" stop-opacity="0.62"/>
+      <stop offset="0.421" stop-color="#322BF9" stop-opacity="0.83"/>
+      <stop offset="0.526" stop-color="#3829F2"/>
+      <stop offset="0.632" stop-color="#452DFB"/>
+      <stop offset="0.737" stop-color="#5435FB"/>
+      <stop offset="0.842" stop-color="#663BFD"/>
+      <stop offset="0.947" stop-color="#8145FC"/>
+      <stop offset="1" stop-color="#9D52FC"/>
+    </linearGradient>
+    <linearGradient id="vy-frame-side" gradientUnits="userSpaceOnUse" x1="0" y1="219" x2="0" y2="432">
+      <stop offset="0" stop-color="#9B50FC"/>
+      <stop offset="0.075" stop-color="#A858FC"/>
+      <stop offset="0.146" stop-color="#9C51FC"/>
+      <stop offset="0.239" stop-color="#8745FC"/>
+      <stop offset="0.333" stop-color="#773EFC"/>
+      <stop offset="0.427" stop-color="#6539FD"/>
+      <stop offset="0.521" stop-color="#5937FC"/>
+      <stop offset="0.615" stop-color="#4933FB"/>
+      <stop offset="0.709" stop-color="#3D33F6"/>
+      <stop offset="0.803" stop-color="#3738F7"/>
+      <stop offset="0.897" stop-color="#2C3EF4"/>
+      <stop offset="0.944" stop-color="#2D47F7" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#2F50FA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vy-frame-bottom" gradientUnits="userSpaceOnUse" x1="762" y1="0" x2="1043" y2="0">
+      <stop offset="0" stop-color="#2955F5" stop-opacity="0"/>
+      <stop offset="0.064" stop-color="#2955F5" stop-opacity="0.1"/>
+      <stop offset="0.135" stop-color="#2955F5" stop-opacity="0.2"/>
+      <stop offset="0.206" stop-color="#2955F5" stop-opacity="0.32"/>
+      <stop offset="0.278" stop-color="#2955F5" stop-opacity="0.47"/>
+      <stop offset="0.349" stop-color="#2955F5" stop-opacity="0.6"/>
+      <stop offset="0.42" stop-color="#2955F5" stop-opacity="0.75"/>
+      <stop offset="0.491" stop-color="#2750EE" stop-opacity="0.9"/>
+      <stop offset="0.562" stop-color="#2753F2"/>
+      <stop offset="0.633" stop-color="#3067FC"/>
+      <stop offset="0.705" stop-color="#3476FC"/>
+      <stop offset="0.776" stop-color="#3B83FE"/>
+      <stop offset="0.847" stop-color="#3F8BFC"/>
+      <stop offset="0.89" stop-color="#3A76FD"/>
+      <stop offset="0.932" stop-color="#3157FA"/>
+      <stop offset="1" stop-color="#2C3EF4"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(-420 -212)">
+    <!-- terminal frame: top bar, bottom bar with its corner, then the right side on top -->
+    <rect x="680" y="218.7" width="382" height="13" fill="url(#vy-frame-top)"/>
+    <path fill="url(#vy-frame-bottom)" d="M1042.6 410L1034.9 434.8A90 90 0 0 1 948.8 498.5H762V456H972A50 50 0 0 0 1019.8 420.6L1023.1 410Z"/>
+    <path fill="url(#vy-frame-side)" d="M1060 218.7H1068.9A24 24 0 0 1 1091.8 249.7L1035.8 432H1016.3L1073.8 244.6A10 10 0 0 0 1064.3 231.7H1060Z"/>
+    <!-- prompt -->
+    <path fill="#F5F4FB" stroke="#F5F4FB" stroke-width="1.5" stroke-linejoin="round" d="M900.3 297.8H921.2L955.2 332L921.2 366.2H900.3L934.3 332Z"/>
+    <rect x="960" y="357" width="51" height="11.5" rx="2" fill="#F5F4FB"/>
+    <!-- left arm of the V -->
+    <path fill="url(#vy-left)" d="M426.7 239.5H530A57 57 0 0 1 577.1 264.1L659.6 382.8A13 13 0 0 0 680.9 382.7L690 386L612 498.9L601.5 499Z"/>
+    <!-- right arm: back of the ribbon, its shade, then the folded front -->
+    <path fill="url(#vy-back)" d="M601.5 499L756.4 271.9A50 50 0 0 1 797.8 250H896.7L739.6 479.8A44 44 0 0 1 703.1 499Z"/>
+    <path fill="url(#vy-back-shade)" d="M601.5 499L756.4 271.9A50 50 0 0 1 797.8 250H896.7L739.6 479.8A44 44 0 0 1 703.1 499Z"/>
+    <path fill="url(#vy-front)" d="M601.5 499L756.4 271.9A50 50 0 0 1 797.8 250H896.7L826.5 352.6C822 359.5 815 366 803 371.5L672 431.4C652 440.5 641 447 630 461C622 472 612 485 601.5 499Z"/>
+  </g>
+</svg>
