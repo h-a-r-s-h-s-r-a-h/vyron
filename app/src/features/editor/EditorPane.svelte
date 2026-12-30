@@ -7,6 +7,7 @@
   import { type FileVersion, serverCall } from '$lib/ipc';
   import { docker } from '$lib/stores/docker.svelte';
   import type { OpenDocument } from '$lib/stores/documents.svelte';
+  import { reloadWeb, WEB_NAMES } from '$lib/web';
   import { projects } from '$lib/stores/projects.svelte';
   import { report } from '$lib/stores/servers.svelte';
   import { preferences } from '$lib/stores/settings.svelte';
@@ -44,10 +45,10 @@
     }
   }
 
-  async function save(overwrite = false, checked = false) {
+  async function save(overwrite = false, checked = false, test = true) {
     complaint = checked ? undefined : await check();
     if (complaint) return;
-    if (await document.save(overwrite)) {
+    if (await document.save(overwrite, test)) {
       comparing = false;
       const project = projects.ofEnv(document.server, document.path);
       if (project)
@@ -56,7 +57,14 @@
           action: { label: 'Restart now', run: () => projects.restart(project) },
           duration: 15_000,
         });
-      else toasts.ok(`${document.name} saved.`);
+      else if (document.tested) {
+        const kind = document.tested;
+        toasts.ok(`${document.name} saved. The test found no mistake.`, {
+          hint: `${WEB_NAMES[kind]} uses it after a reload.`,
+          action: { label: 'Reload now', run: () => void reloadWeb(document.server, kind) },
+          duration: 15_000,
+        });
+      } else toasts.ok(`${document.name} saved.`);
     }
   }
 
@@ -133,6 +141,15 @@
         <span class="selectable">Not saved, because Docker does not accept it: {complaint}</span>
         <Button onclick={() => (complaint = undefined)}>Edit</Button>
         <Button variant="danger" onclick={() => save(false, true)}>Save anyway</Button>
+      </div>
+    {/if}
+    {#if document.refused}
+      <div class="warning" role="alert">
+        <span class="selectable">
+          The old content was put back. {document.refused}
+        </span>
+        <Button onclick={() => (document.refused = undefined)}>Edit</Button>
+        <Button variant="danger" onclick={() => save(false, true, false)}>Save anyway</Button>
       </div>
     {/if}
     {#if document.theirs && !comparing}

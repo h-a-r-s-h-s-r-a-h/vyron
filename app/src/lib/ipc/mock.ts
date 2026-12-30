@@ -14,6 +14,7 @@ import './mock-git';
 import { mockAlerts } from './mock-metrics';
 import './mock-projects';
 import './mock-services';
+import './mock-system';
 import { mockStreams } from './mock-streams';
 import type { Settings } from './settings';
 import type { VaultInfo, VaultStatus } from './vault';

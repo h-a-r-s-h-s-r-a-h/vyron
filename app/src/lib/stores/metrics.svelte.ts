@@ -22,9 +22,13 @@ import { preferences } from './settings.svelte';
 const KEEP = 30 * 60;
 
 /** Live values of the connected servers. Reading pauses while the window is hidden. */
+const FACTS_AGAIN = 6 * 60 * 60 * 1000;
+
 class Metrics {
   #samples = $state.raw<Record<string, Sample>>({});
   #points = $state.raw<Record<string, MetricPoint[]>>({});
+  /** Updates and certificates change slowly, but the app may stay open for weeks. */
+  #again = new Map<string, ReturnType<typeof setTimeout>>();
   #facts = $state.raw<Record<string, Facts>>({});
   #errors = $state.raw<Record<string, IpcError>>({});
   /** The server whose values are on screen; read more often than the others. */
@@ -109,6 +113,13 @@ class Metrics {
     try {
       const facts = await serverCall<Facts>(server, 'metrics', { do: 'facts' });
       this.#facts = { ...this.#facts, [server]: facts };
+      clearTimeout(this.#again.get(server));
+      this.#again.set(
+        server,
+        setTimeout(() => {
+          if (servers.status(server).state === 'connected') void this.loadFacts(server);
+        }, FACTS_AGAIN),
+      );
     } catch {
       // The Overview shows what is known.
     }

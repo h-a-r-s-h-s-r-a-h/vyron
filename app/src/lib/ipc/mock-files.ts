@@ -211,8 +211,18 @@ const files: Answers = {
     if (request['version'] !== null && request['version'] !== version(path))
       return mockFail('file_changed', 'The file was changed on the server after you opened it.');
     versions.unshift({ path, time: 1798600000, text: tree[path]?.text ?? '' });
+    if (request['test'] && path.startsWith('/etc/nginx/')) {
+      if ((request['text'] as string).includes('nonsense'))
+        return mockFail(
+          'test_failed',
+          'The configuration of nginx is not right.',
+          'The old content was put back.',
+        );
+      put(path, request['text'] as string);
+      return { version: version(path), tested: 'nginx' };
+    }
     put(path, request['text'] as string);
-    return version(path);
+    return { version: version(path), tested: null };
   },
   versions: ({ path }) =>
     versions.flatMap((saved, index) =>

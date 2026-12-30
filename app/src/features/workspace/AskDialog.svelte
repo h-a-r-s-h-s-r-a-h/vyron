@@ -21,7 +21,7 @@
   confirmLabel={question?.confirmLabel ?? ''}
   destructive={question?.destructive ?? false}
   {...question?.option ? { option: question.option } : {}}
-  {...question?.name && preferences.typedConfirmation(server) !== undefined
+  {...question?.name && (question.always || preferences.typedConfirmation(server) !== undefined)
     ? { requireText: question.name }
     : {}}
   onconfirm={(option) => {

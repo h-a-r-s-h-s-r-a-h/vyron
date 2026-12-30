@@ -12,6 +12,7 @@ import {
   type ProjectRun,
   type Question,
   type Server,
+  type Snippet,
   type Spike,
   serverCall,
   type Status,
@@ -44,6 +45,7 @@ export const newServer = (): ServerDraft => ({
   legacy_algorithms: false,
   notes: '',
   bookmarks: [],
+  variables: [],
 });
 
 /** Shows a failed action. `what` starts the sentence when the core gave no better one. */
@@ -60,6 +62,7 @@ class Servers {
   gitAccounts = $state<GitAccount[]>([]);
   gitChoices = $state<GitChoice[]>([]);
   projects = $state.raw<Project[]>([]);
+  snippets = $state.raw<Snippet[]>([]);
   /** The newest run of each project, also while it runs. */
   runs = $state.raw<Record<string, ProjectRun>>({});
   /** What is overloaded now. */
@@ -108,6 +111,7 @@ class Servers {
       this.gitAccounts = overview.git_accounts;
       this.gitChoices = overview.git_choices;
       this.projects = overview.projects;
+      this.snippets = overview.snippets;
       const running = Object.values(this.runs).filter((run) => run.state === 'running');
       this.runs = Object.fromEntries(
         [...overview.last_runs, ...running].map((run) => [run.project, run]),

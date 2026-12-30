@@ -15,6 +15,9 @@ export type ServerTab =
   | 'logs'
   | 'more';
 
+/** The parts of the tab “More”. */
+export type MoreView = 'web' | 'certificates' | 'cron' | 'firewall' | 'updates' | 'power';
+
 export type DockTab = 'terminal' | 'output' | 'transfers' | 'logs';
 
 /** The three layouts of the brief: full (1280 and wider), medium (1024-1279), narrow (800-1023). */
@@ -28,6 +31,7 @@ export const DOCK_MAX_SHARE = 0.7;
 class Layout {
   view = $state<View>('home');
   serverId = $state<string>();
+  more = $state<MoreView>('web');
   /** The tab last used on each server, so that switching between servers loses nothing. */
   #tabs = $state<Record<string, ServerTab>>({});
 

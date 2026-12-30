@@ -18,6 +18,7 @@ const facts: Facts = {
   security: 1,
   reboot: true,
   failed_units: ['nginx.service'],
+  certificates: [],
 };
 
 it('lists what needs somebody, and nothing about a server that is off', () => {
@@ -35,6 +36,7 @@ it('lists what needs somebody, and nothing about a server that is off', () => {
       security: 0,
       reboot: false,
       failed_units: [],
+      certificates: [],
     }),
   ).toEqual([]);
 });

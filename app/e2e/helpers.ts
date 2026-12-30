@@ -66,8 +66,8 @@ export async function openTab(page: Page, name: string): Promise<void> {
 }
 
 /** Opens the app with two saved servers and connects the first one. */
-export async function connected(page: Page, tab?: string): Promise<void> {
-  await page.goto('/?servers=demo');
+export async function connected(page: Page, tab?: string, query = ''): Promise<void> {
+  await page.goto(`/?servers=demo${query}`);
   await page.getByRole('main').getByRole('button', { name: 'web-eu', exact: true }).click();
   await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await page.getByRole('button', { name: 'Trust and connect' }).click();

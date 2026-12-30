@@ -7,6 +7,8 @@ export interface Question {
   option?: string;
   /** What has to be typed on a production server. */
   name?: string;
+  /** Has to be typed, whatever the settings say. */
+  always?: boolean;
   run: (option: boolean) => void;
 }
 export type Ask = (question: Question) => void;

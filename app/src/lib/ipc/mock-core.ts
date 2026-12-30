@@ -12,6 +12,7 @@ import type {
   Project,
   ProjectRun,
   Server,
+  Snippet,
   Status,
 } from './types';
 
@@ -59,6 +60,7 @@ const server = (fields: Partial<Server>): Server => ({
   legacy_algorithms: false,
   notes: '',
   bookmarks: [],
+  variables: [],
   ...fields,
 });
 
@@ -102,6 +104,8 @@ const gitChoices: GitChoice[] = [];
 export const rememberChoice = (choice: GitChoice) => void gitChoices.unshift(choice);
 
 /** Filled by `mock-projects`. */
+export const mockSnippets = { saved: [] as Snippet[] };
+
 export const mockProjects = {
   saved: [] as Project[],
   last: (): ProjectRun[] => [],
@@ -132,6 +136,10 @@ const probe: Probe = {
     'journalctl',
     'pm2',
     'supervisorctl',
+    'crontab',
+    'ufw',
+    'certbot',
+    'openssl',
     'nginx',
     'ss',
     'tar',
@@ -156,6 +164,7 @@ export const appRequests: Record<string, (request: Request) => unknown> = {
       git_accounts: gitAccounts,
       git_choices: gitChoices,
       projects: mockProjects.saved,
+      snippets: mockSnippets.saved,
       last_runs: mockProjects.last(),
       spikes: [],
     }),

@@ -20,6 +20,7 @@
   let tags = $state(server.tags.join(', '));
   let jump = $state(server.jump ?? '');
   let loginChoice = $state(server.login.kind === 'identity' ? server.login.id : 'own');
+  let variables = $state(server.variables.map((v) => `${v.name}=${v.value}`).join('\n'));
   let keyFile = $state<string | null>(null);
   let sudoPassword = $state('');
   const hadSudoPassword = server.sudo.kind === 'saved' && server.sudo.password === true;
@@ -63,6 +64,13 @@
           name: server.name.trim() || server.host.trim(),
           port: Number(port) || 0,
           keepalive_seconds: Number(keepalive) || 0,
+          variables: variables
+            .split('\n')
+            .filter((line) => line.trim())
+            .map((line) => {
+              const [name = '', ...value] = line.split('=');
+              return { name: name.trim(), value: value.join('=').trim() };
+            }),
           tags: tags
             .split(',')
             .map((tag) => tag.trim())
@@ -218,6 +226,14 @@
       </div>
     </details>
 
+    <TextArea
+      label="Variables for snippets"
+      mono
+      rows={2}
+      placeholder="app=/srv/shop"
+      bind:value={variables}
+      hint={'One name=value on each line. A snippet uses it as {{name}}. Not for passwords.'}
+    />
     <TextArea label="Notes" bind:value={server.notes} rows={3} />
   </form>
   {#if failure}

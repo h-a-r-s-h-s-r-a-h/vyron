@@ -43,6 +43,8 @@ export interface Server {
   legacy_algorithms: boolean;
   notes: string;
   bookmarks: string[];
+  /** Values for the placeholders of snippets. */
+  variables: Variable[];
 }
 
 export interface Identity {
@@ -286,6 +288,7 @@ export interface Overview {
   git_accounts: GitAccount[];
   git_choices: GitChoice[];
   projects: Project[];
+  snippets: Snippet[];
   last_runs: ProjectRun[];
   spikes: Spike[];
   states: Record<string, Status>;
@@ -510,6 +513,7 @@ export interface Facts {
   security: number | null;
   reboot: boolean;
   failed_units: string[];
+  certificates: { name: string; expires: number }[];
 }
 
 export interface Spike {
@@ -788,4 +792,113 @@ export interface LogFile {
   size: number;
   changed: number;
   readable: boolean;
+}
+
+/** See `web/mod.rs`. */
+export type WebKind = 'nginx' | 'apache' | 'caddy' | 'php' | 'ssh';
+
+export interface WebSite {
+  path: string;
+  enabled: boolean;
+  switchable: boolean;
+  names: string[];
+  listens: string[];
+}
+
+export interface WebServer {
+  kind: WebKind;
+  version: string;
+  sites: WebSite[];
+  files: string[];
+  certificates: string[];
+}
+
+export interface Certificate {
+  path: string;
+  names: string[];
+  issuer: string;
+  /** Seconds since 1970. */
+  expires: number | null;
+  certbot: boolean;
+  problem: string;
+}
+
+/** See `cron/mod.rs`. */
+export interface CronJob {
+  line: number;
+  schedule: string;
+  user: string;
+  command: string;
+  enabled: boolean;
+  words: string;
+  next: string[];
+}
+
+export interface Crontab {
+  text: string;
+  jobs: CronJob[];
+  now: string;
+  zone: string;
+  files: { path: string; jobs: CronJob[] }[];
+}
+
+/** See `firewall/mod.rs`. */
+export type FirewallVerdict = 'allow' | 'deny' | 'reject' | 'limit';
+
+export interface FirewallRule {
+  id: string;
+  verdict: FirewallVerdict;
+  incoming: boolean;
+  port: string;
+  protocol: string;
+  from: string;
+  to: string;
+  comment: string;
+  opens: string[];
+}
+
+export interface FirewallStatus {
+  tool: 'ufw' | 'firewalld';
+  active: boolean;
+  default: string;
+  rules: FirewallRule[];
+  login: { from: string | null; port: number };
+  admitted: boolean;
+  raw: string;
+}
+
+/** See `packages/mod.rs`. */
+export interface PackageUpdate {
+  name: string;
+  from: string;
+  to: string;
+  security: boolean;
+}
+
+export interface Updates {
+  manager: string;
+  read: number | null;
+  packages: PackageUpdate[];
+  knows_security: boolean;
+  automatic: boolean | null;
+  reboot: boolean;
+  restarts: string[];
+  command: string;
+}
+
+/** See `store/snippet.rs`. */
+export interface Variable {
+  name: string;
+  value: string;
+}
+
+export interface Snippet {
+  id: string;
+  name: string;
+  script: string;
+  description: string;
+  /** Only for this server; null for all. */
+  server: string | null;
+  folder: string;
+  root: boolean;
 }

@@ -38,6 +38,7 @@
   import { projects } from '$lib/stores/projects.svelte';
   import { report, servers } from '$lib/stores/servers.svelte';
   import { preferences } from '$lib/stores/settings.svelte';
+  import { snippets } from '$lib/stores/snippets.svelte';
   import { terminals } from '$lib/stores/terminals.svelte';
   import { transfers } from '$lib/stores/transfers.svelte';
   import { isTyped } from '$lib/terminal-focus';
@@ -246,6 +247,11 @@
     }
     items.push(
       { label: 'Download', run: () => void download(paths) },
+      {
+        label: 'Run a snippet on it',
+        disabled: server.read_only,
+        run: () => snippets.ask({ server: server.id, files: paths }),
+      },
       {
         label: 'Copy',
         separator: true,

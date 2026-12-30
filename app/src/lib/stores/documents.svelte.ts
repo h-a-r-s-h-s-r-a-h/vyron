@@ -1,6 +1,6 @@
 import type { EditorState } from '@codemirror/state';
 
-import { type FileDocument, serverCall, toIpcError } from '$lib/ipc';
+import { type FileDocument, serverCall, toIpcError, type WebKind } from '$lib/ipc';
 import { baseName } from '$lib/paths';
 
 import { report } from './servers.svelte';
@@ -15,6 +15,10 @@ export class OpenDocument {
   /** As it is on the server. The editor compares with it to know whether there are changes. */
   saved = $state.raw<FileDocument>();
   dirty = $state(false);
+  /** Why the program a configuration belongs to does not accept it. */
+  refused = $state<string>();
+  /** The program that accepted it, but has not read it yet. */
+  tested: WebKind | undefined;
   saving = $state(false);
   failure = $state<string>();
   /** There is no such file yet. */
@@ -97,26 +101,38 @@ export class OpenDocument {
   pending: string | undefined;
 
   /** Returns whether it was saved. `overwrite` ignores changes made by others. */
-  async save(overwrite = false): Promise<boolean> {
+  async save(overwrite = false, test = true): Promise<boolean> {
     if (!this.saved || this.readOnly || this.saving) return false;
     this.saving = true;
+    this.refused = undefined;
     const text = this.text();
     try {
-      const version = await serverCall<string>(this.server, 'files', {
-        do: 'write',
-        path: this.path,
-        text,
-        version: overwrite ? null : this.saved.version,
-        root: this.root,
-      });
-      this.saved = { ...this.saved, text, version };
+      const saved = await serverCall<{ version: string; tested: WebKind | null }>(
+        this.server,
+        'files',
+        {
+          do: 'write',
+          path: this.path,
+          text,
+          version: overwrite ? null : this.saved.version,
+          root: this.root,
+          test,
+        },
+      );
+      this.saved = { ...this.saved, text, version: saved.version };
+      this.tested = saved.tested ?? undefined;
       this.theirs = undefined;
       // More may have been typed while it was saving.
       this.dirty = this.text() !== text;
       return true;
     } catch (thrown) {
-      if (toIpcError(thrown).code === 'file_changed') await this.#showTheirs();
-      else report(thrown);
+      const error = toIpcError(thrown);
+      if (error.code === 'file_changed') await this.#showTheirs();
+      else if (error.code === 'test_failed') {
+        this.refused = `${error.message} ${error.detail ?? ''}`;
+        // Putting the old content back made a new version of it.
+        this.saved = { ...this.saved, version: (await this.#read()).version };
+      } else report(thrown);
       return false;
     } finally {
       this.saving = false;

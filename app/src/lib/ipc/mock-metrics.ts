@@ -149,6 +149,7 @@ const facts: Facts = {
   security: 3,
   reboot: true,
   failed_units: ['backup.service'],
+  certificates: [{ name: 'shop.example.com', expires: Date.now() / 1000 + 9.5 * 86_400 }],
 };
 
 let programs: Process[] = [];

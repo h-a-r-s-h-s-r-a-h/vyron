@@ -7,6 +7,7 @@ import DatabaseTab from '../databases/DatabaseTab.svelte';
 import DockerTab from '../docker/DockerTab.svelte';
 import FilesTab from '../files/FilesTab.svelte';
 import LogsTab from '../logs/LogsTab.svelte';
+import MoreTab from '../more/MoreTab.svelte';
 import ProcessesTab from '../processes/ProcessesTab.svelte';
 import ProjectsTab from '../projects/ProjectsTab.svelte';
 import ServicesTab from '../services/ServicesTab.svelte';
@@ -56,4 +57,11 @@ export const TABS: WorkspaceTab[] = [
   { id: 'logs', label: 'Logs', view: LogsTab },
   { id: 'database', label: 'Database', view: DatabaseTab },
   { id: 'tunnels', label: 'Tunnels', view: TunnelsTab },
+  {
+    id: 'more',
+    label: 'More',
+    view: MoreTab,
+    missing: (probe) =>
+      probe.system === 'Linux' ? undefined : 'These tools are only for Linux servers.',
+  },
 ];

@@ -1,5 +1,6 @@
 import type { Facts, Sample, Server, Spike, Status } from '$lib/ipc';
 import { fullIn, spikeTitle } from '$lib/metrics';
+import { daysLeft, expiryText, WARN_DAYS } from '$lib/web';
 import type { ServerTab } from '$lib/stores/layout.svelte';
 
 export interface Attention {
@@ -33,14 +34,19 @@ export function attention(
     if (mount.hours_left !== null && mount.hours_left < SOON_HOURS)
       add(`Disk ${mount.path}: ${fullIn(mount.hours_left).toLowerCase()}`);
   for (const problem of containers) add(problem, true, 'docker');
+  for (const { name, expires } of facts?.certificates ?? []) {
+    const days = daysLeft(expires);
+    if (days < WARN_DAYS) add(`Certificate of ${name}: ${expiryText(expires)}`, days < 3, 'more');
+  }
   const failed = facts?.failed_units ?? [];
   if (failed.length)
     add(
       `${failed.length === 1 ? 'A service' : `${failed.length} services`} failed: ${failed.join(', ')}`,
       true,
+      'services',
     );
   if (facts?.security)
-    add(`${facts.security} security ${facts.security === 1 ? 'update' : 'updates'}`);
-  if (facts?.reboot) add('Restart needed to finish updates');
+    add(`${facts.security} security ${facts.security === 1 ? 'update' : 'updates'}`, false, 'more');
+  if (facts?.reboot) add('Restart needed to finish updates', false, 'more');
   return found;
 }

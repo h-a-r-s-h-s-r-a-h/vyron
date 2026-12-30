@@ -9,6 +9,7 @@
   import { serverCall } from '$lib/ipc';
   import { layout } from '$lib/stores/layout.svelte';
   import { report, servers } from '$lib/stores/servers.svelte';
+  import { snippets } from '$lib/stores/snippets.svelte';
   import { preferences } from '$lib/stores/settings.svelte';
   import { panes } from '$lib/stores/terminal-layout';
   import type { TerminalSession } from '$lib/stores/terminal-session.svelte';
@@ -58,6 +59,12 @@
       label: `New terminal on ${server.name}`,
       run: () => void terminals.open(server.id),
     }));
+    if (target)
+      items.push({
+        label: 'Run a snippet',
+        disabled: target.read_only,
+        run: () => snippets.ask({ server: target.id }),
+      });
     items.push({
       label: 'Type into several terminals',
       separator: true,

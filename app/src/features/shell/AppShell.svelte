@@ -10,6 +10,7 @@
   import { projects } from '$lib/stores/projects.svelte';
   import { servers } from '$lib/stores/servers.svelte';
   import { preferences } from '$lib/stores/settings.svelte';
+  import { snippets } from '$lib/stores/snippets.svelte';
   import { transfers } from '$lib/stores/transfers.svelte';
   import { tunnels } from '$lib/stores/tunnels.svelte';
 
@@ -28,7 +29,9 @@
   import ServerRail from './ServerRail.svelte';
   import { registerServerCommands, registerShellCommands } from './shell-commands';
   import TitleBar from './TitleBar.svelte';
-  import ToolViews from './ToolViews.svelte';
+  import RunDialog from '../snippets/RunDialog.svelte';
+  import SnippetDialog from '../snippets/SnippetDialog.svelte';
+  import SnippetsView from '../snippets/SnippetsView.svelte';
   import Welcome from './Welcome.svelte';
 
   $effect(() => registerShellCommands());
@@ -78,7 +81,7 @@
         {:else if layout.view === 'settings'}
           <SettingsView />
         {:else}
-          <ToolViews view="snippets" />
+          <SnippetsView />
         {/if}
       </main>
       <Dock />
@@ -89,6 +92,8 @@
 <ServerDialogs />
 <GitDialogs />
 <ProjectDialogs />
+{#if snippets.asking}<RunDialog asked={snippets.asking} />{/if}
+{#if snippets.editing}<SnippetDialog snippet={snippets.editing} />{/if}
 {#each transfers.conflicts.slice(0, 1) as conflict (conflict.id)}<ConflictDialog
     {conflict}
   />{/each}
