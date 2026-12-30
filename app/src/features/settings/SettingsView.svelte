@@ -217,6 +217,7 @@
             bind:checked={settings.verify_transfers}
             onchange={store}
           />
+          {@render number('Saved output', 'keep_run_output', 1, 500, 'runs per project')}
           <TextField
             label="Leave out of folder transfers"
             hint="Names separated by commas. * and ? stand for any characters."

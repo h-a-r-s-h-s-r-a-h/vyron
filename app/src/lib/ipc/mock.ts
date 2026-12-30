@@ -9,6 +9,7 @@ import type { AppInfo } from './app';
 import type { IpcErrorShape } from './errors';
 import { mockCore, mockListen } from './mock-core';
 import './mock-git';
+import './mock-projects';
 import { mockStreams } from './mock-streams';
 import type { Settings } from './settings';
 import type { VaultInfo, VaultStatus } from './vault';
@@ -40,6 +41,7 @@ let settings: Settings = {
   fleet_interval: 15,
   pull_mode: 'fast_forward',
   check_git_accounts: true,
+  keep_run_output: 50,
   use_trash: true,
   confirmations: 'standard',
   auto_lock_minutes: 15,

@@ -8,6 +8,8 @@ import {
   onCoreEvent,
   type Overview,
   type Probe,
+  type Project,
+  type ProjectRun,
   type Question,
   type Server,
   serverCall,
@@ -55,6 +57,9 @@ class Servers {
   identities = $state<Identity[]>([]);
   gitAccounts = $state<GitAccount[]>([]);
   gitChoices = $state<GitChoice[]>([]);
+  projects = $state.raw<Project[]>([]);
+  /** The newest run of each project, also while it runs. */
+  runs = $state.raw<Record<string, ProjectRun>>({});
   loaded = $state(false);
   #states = $state<Record<string, Status>>({});
   #probes = $state<Record<string, Probe>>({});
@@ -98,6 +103,11 @@ class Servers {
       this.identities = overview.identities;
       this.gitAccounts = overview.git_accounts;
       this.gitChoices = overview.git_choices;
+      this.projects = overview.projects;
+      const running = Object.values(this.runs).filter((run) => run.state === 'running');
+      this.runs = Object.fromEntries(
+        [...overview.last_runs, ...running].map((run) => [run.project, run]),
+      );
       this.#states = overview.states;
       this.loaded = true;
       // After unlocking, connections may be open whose probe event was missed.
@@ -135,6 +145,9 @@ class Servers {
         break;
       case 'question_closed':
         this.questions = this.questions.filter((question) => question.id !== event.id);
+        break;
+      case 'run':
+        this.runs = { ...this.runs, [event.run.project]: event.run };
         break;
       case 'servers_changed':
         void this.load();

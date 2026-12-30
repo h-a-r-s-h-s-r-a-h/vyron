@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { Button, Dialog, TextField } from '$lib/design';
+  import { Button, Dialog, TextField, toasts } from '$lib/design';
   import type { GitRemote } from '$lib/ipc';
   import { joinPath } from '$lib/paths';
   import { files } from '$lib/stores/files.svelte';
+  import { projects } from '$lib/stores/projects.svelte';
   import { git } from '$lib/stores/git.svelte';
 
   interface Props {
@@ -45,7 +46,13 @@
       remote: remote(),
       branch: null,
       request: { do: 'clone', url: address, name },
-      done: () => void files.pane(target).open(path),
+      done: () => {
+        void files.pane(target).open(path);
+        toasts.info(`Do you deploy ${name} from here?`, {
+          action: { label: 'Create project', run: () => void projects.propose(target, path) },
+          duration: 15_000,
+        });
+      },
     });
     close();
   }

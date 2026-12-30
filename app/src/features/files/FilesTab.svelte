@@ -35,6 +35,7 @@
   import type { TerminalSession } from '$lib/stores/terminal-session.svelte';
   import { files, type FilesDialog, isBookmarked } from '$lib/stores/files.svelte';
   import { git } from '$lib/stores/git.svelte';
+  import { projects } from '$lib/stores/projects.svelte';
   import { report, servers } from '$lib/stores/servers.svelte';
   import { preferences } from '$lib/stores/settings.svelte';
   import { terminals } from '$lib/stores/terminals.svelte';
@@ -219,6 +220,10 @@
         disabled: server.read_only || !hasGit,
         run: () => (git.cloning = { server: server.id, folder }),
       },
+      {
+        label: 'Create a project from this folder',
+        run: () => void projects.propose(server.id, folder),
+      },
       { label: 'Search here', shortcut: 'mod+f', run: () => void here('search') },
       { label: 'Copy path', run: () => void copyText(folder) },
       { label: 'Properties', run: () => show({ kind: 'properties', path: folder }) },
@@ -256,7 +261,11 @@
         disabled: !pane.clipboard,
         run: () => void pane.paste(path),
       });
-    if (one && entry.kind === 'folder') items.push(...terminalItems(path));
+    if (one && entry.kind === 'folder')
+      items.push(...terminalItems(path), {
+        label: 'Create a project from this folder',
+        run: () => void projects.propose(server.id, path),
+      });
     items.push({ label: 'Copy path', run: () => void copyText(paths.join('\n')) });
     if (one && repo.status && isWithin(path, repo.status.root) && path !== repo.status.root) {
       const file = path.slice(repo.status.root.length + 1);

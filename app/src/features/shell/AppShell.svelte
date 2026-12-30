@@ -4,6 +4,7 @@
   import { commands } from '$lib/stores/commands.svelte';
   import { layout } from '$lib/stores/layout.svelte';
   import { files } from '$lib/stores/files.svelte';
+  import { projects } from '$lib/stores/projects.svelte';
   import { servers } from '$lib/stores/servers.svelte';
   import { preferences } from '$lib/stores/settings.svelte';
   import { transfers } from '$lib/stores/transfers.svelte';
@@ -14,6 +15,7 @@
   import GitDialogs from '../git/GitDialogs.svelte';
   import HomeView from '../home/HomeView.svelte';
   import CommandPalette from '../palette/CommandPalette.svelte';
+  import ProjectDialogs from '../projects/ProjectDialogs.svelte';
   import ServerDialogs from '../servers/ServerDialogs.svelte';
   import SettingsView from '../settings/SettingsView.svelte';
   import ConflictDialog from '../transfers/ConflictDialog.svelte';
@@ -29,6 +31,7 @@
   $effect(() => registerServerCommands());
   $effect(() => servers.start());
   $effect(() => transfers.start());
+  $effect(() => projects.registerCommands());
   $effect(() => void preferences.load());
 
   /** Files with changes that closing the window would lose. */
@@ -77,6 +80,7 @@
 
 <ServerDialogs />
 <GitDialogs />
+<ProjectDialogs />
 {#each transfers.conflicts.slice(0, 1) as conflict (conflict.id)}<ConflictDialog
     {conflict}
   />{/each}

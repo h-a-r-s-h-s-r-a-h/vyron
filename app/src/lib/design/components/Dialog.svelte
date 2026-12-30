@@ -120,5 +120,8 @@
       height: calc(100vh - var(--s-4));
       max-height: none;
     }
+    .body {
+      flex: 1;
+    }
   }
 </style>

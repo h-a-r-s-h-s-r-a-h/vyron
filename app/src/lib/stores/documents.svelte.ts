@@ -17,6 +17,8 @@ export class OpenDocument {
   dirty = $state(false);
   saving = $state(false);
   failure = $state<string>();
+  /** There is no such file yet. */
+  missing = $state(false);
   /** The content on the server when somebody else changed the file. */
   theirs = $state<FileDocument>();
   maskValues = $state(false);
@@ -54,11 +56,27 @@ export class OpenDocument {
   /** Reads the file again and forgets local changes. */
   async load(): Promise<void> {
     this.failure = undefined;
+    this.missing = false;
     try {
       this.#replace(await this.#read());
     } catch (thrown) {
       const error = toIpcError(thrown);
+      this.missing = error.code === 'not_found';
       this.failure = [error.message, error.hint].filter(Boolean).join(' ');
+    }
+  }
+
+  /** Makes the file, for example an env file that a project needs. */
+  async create(): Promise<void> {
+    try {
+      await serverCall(this.server, 'files', {
+        do: 'create_file',
+        path: this.path,
+        root: this.root,
+      });
+      await this.load();
+    } catch (thrown) {
+      report(thrown);
     }
   }
 

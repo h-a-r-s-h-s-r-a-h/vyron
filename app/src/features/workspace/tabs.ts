@@ -4,6 +4,7 @@ import type { Probe, Server } from '$lib/ipc';
 import type { ServerTab } from '$lib/stores/layout.svelte';
 
 import FilesTab from '../files/FilesTab.svelte';
+import ProjectsTab from '../projects/ProjectsTab.svelte';
 import OverviewTab from './OverviewTab.svelte';
 
 export interface WorkspaceTab {
@@ -18,4 +19,5 @@ export interface WorkspaceTab {
 export const TABS: WorkspaceTab[] = [
   { id: 'overview', label: 'Overview', view: OverviewTab },
   { id: 'files', label: 'Files', view: FilesTab },
+  { id: 'projects', label: 'Projects', view: ProjectsTab },
 ];

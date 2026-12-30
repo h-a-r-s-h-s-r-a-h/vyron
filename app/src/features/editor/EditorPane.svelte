@@ -5,6 +5,7 @@
   import { formatBytes, formatTime } from '$lib/format';
   import { type FileVersion, serverCall } from '$lib/ipc';
   import type { OpenDocument } from '$lib/stores/documents.svelte';
+  import { projects } from '$lib/stores/projects.svelte';
   import { report } from '$lib/stores/servers.svelte';
   import { preferences } from '$lib/stores/settings.svelte';
 
@@ -26,7 +27,14 @@
   async function save(overwrite = false) {
     if (await document.save(overwrite)) {
       comparing = false;
-      toasts.ok(`${document.name} saved.`);
+      const project = projects.ofEnv(document.server, document.path);
+      if (project)
+        toasts.ok(`${document.name} saved.`, {
+          hint: `${project.name} uses the new values after a restart.`,
+          action: { label: 'Restart now', run: () => projects.restart(project) },
+          duration: 15_000,
+        });
+      else toasts.ok(`${document.name} saved.`);
     }
   }
 
@@ -57,7 +65,12 @@
 
 {#if document.failure}
   <ErrorState message={document.failure}>
-    {#snippet action()}<Button onclick={() => document.load()}>Try again</Button>{/snippet}
+    {#snippet action()}
+      {#if document.missing}
+        <Button variant="primary" onclick={() => document.create()}>Create the file</Button>
+      {/if}
+      <Button onclick={() => document.load()}>Try again</Button>
+    {/snippet}
   </ErrorState>
 {:else if document.saved?.binary}
   <EmptyState

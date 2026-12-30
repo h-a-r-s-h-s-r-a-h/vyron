@@ -27,7 +27,11 @@ export function overflowing(page: Page): Promise<string[]> {
     if (document.documentElement.scrollWidth > window.innerWidth) bad.push('document');
     for (const element of document.querySelectorAll('#app *')) {
       const box = element.getBoundingClientRect();
-      if (box.width === 0 || element.closest('.visually-hidden, [data-scroll-x]')) continue;
+      if (
+        box.width === 0 ||
+        element.closest('.visually-hidden, [data-scroll-x], .xterm-char-measure-element')
+      )
+        continue;
       if (box.right > window.innerWidth + 1 || box.left < -1)
         bad.push(`${element.tagName}.${element.className}`);
     }

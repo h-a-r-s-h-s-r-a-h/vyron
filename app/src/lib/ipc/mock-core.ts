@@ -9,6 +9,8 @@ import type {
   GitChoice,
   Identity,
   Probe,
+  Project,
+  ProjectRun,
   Server,
   Status,
 } from './types';
@@ -98,6 +100,12 @@ let gitAccounts: GitAccount[] =
 const gitChoices: GitChoice[] = [];
 export const rememberChoice = (choice: GitChoice) => void gitChoices.unshift(choice);
 
+/** Filled by `mock-projects`. */
+export const mockProjects = {
+  saved: [] as Project[],
+  last: (): ProjectRun[] => [],
+};
+
 const states: Record<string, Status> = {};
 const trusted = new Set<string>();
 
@@ -136,7 +144,7 @@ function setStatus(id: string, status: Partial<Status> & Pick<Status, 'state'>):
   emit({ event: 'status', server: id, status: states[id] });
 }
 
-const appRequests: Record<string, (request: Request) => unknown> = {
+export const appRequests: Record<string, (request: Request) => unknown> = {
   overview: () =>
     structuredClone({
       servers,
@@ -144,6 +152,8 @@ const appRequests: Record<string, (request: Request) => unknown> = {
       states,
       git_accounts: gitAccounts,
       git_choices: gitChoices,
+      projects: mockProjects.saved,
+      last_runs: mockProjects.last(),
     }),
   save_git_account: ({ account, check }) => {
     const edited = account as GitAccount;

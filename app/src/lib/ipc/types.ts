@@ -192,11 +192,98 @@ export interface GitDifference {
   files: string;
 }
 
+/** A button of a project; see `store/project.rs`. */
+export interface ProjectCommand {
+  id: string;
+  name: string;
+  script: string;
+  icon: string;
+  color: string;
+  confirm: boolean;
+  folder: string;
+  timeout_seconds: number;
+  pull_first: boolean;
+  follow: boolean;
+}
+
+export type ProjectStep = { may_fail: boolean } & (
+  { kind: 'pull' } | { kind: 'command'; id: string } | { kind: 'health' }
+);
+
+export interface ProjectHealth {
+  url: string;
+  status: number;
+  text: string;
+  wait_seconds: number;
+  timeout_seconds: number;
+  attempts: number;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  server: string;
+  path: string;
+  account: string | null;
+  ask_account: boolean;
+  branch: string;
+  env_files: string[];
+  health: ProjectHealth | null;
+  commands: ProjectCommand[];
+  restart: string;
+  pipeline: ProjectStep[];
+}
+
+export interface ProjectProposal {
+  stack: string;
+  project: Project;
+}
+
+export type ProjectRunState = 'waiting' | 'running' | 'done' | 'warned' | 'failed' | 'cancelled';
+
+export interface ProjectRunStep {
+  name: string;
+  state: ProjectRunState;
+  millis: number;
+  exit: number | null;
+  message: string | null;
+}
+
+export interface ProjectRun {
+  id: number;
+  project: string;
+  server: string;
+  kind: 'deploy' | 'command' | 'rollback';
+  title: string;
+  user: string;
+  time: number;
+  millis: number;
+  state: ProjectRunState;
+  before: string | null;
+  after: string | null;
+  steps: ProjectRunStep[];
+  has_output: boolean;
+}
+
+export interface ProjectHistory {
+  runs: ProjectRun[];
+  /** The commit a rollback goes to. */
+  rollback: string | null;
+}
+
+export interface EnvComparison {
+  example: string | null;
+  missing: string[];
+  extra: string[];
+}
+
 export interface Overview {
   servers: Server[];
   identities: Identity[];
   git_accounts: GitAccount[];
   git_choices: GitChoice[];
+  projects: Project[];
+  last_runs: ProjectRun[];
   states: Record<string, Status>;
 }
 
@@ -312,5 +399,6 @@ export type CoreEvent =
   | { event: 'question_closed'; id: number }
   | { event: 'servers_changed' }
   | { event: 'transfer'; transfer: Transfer }
+  | { event: 'run'; run: ProjectRun }
   | { event: 'conflict'; conflict: Conflict }
   | { event: 'conflict_closed'; id: number };

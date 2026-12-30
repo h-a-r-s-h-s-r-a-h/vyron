@@ -37,6 +37,8 @@ export interface NetworkAction {
   request: GitRequest;
   repo?: Repo;
   done?: () => void;
+  /** Does the work instead of git, for example a deploy that pulls. */
+  start?: (account: string | null) => void;
 }
 
 /** Moving a branch to another commit, which loses what is not committed. */
@@ -207,6 +209,11 @@ class Git {
   }
 
   ask(action: NetworkAction): void {
+    const project = this.#project(action);
+    if (project && !project.ask_account) {
+      void this.run(action, project.account);
+      return;
+    }
     this.asking = action;
   }
 
@@ -214,12 +221,23 @@ class Git {
     this.view = { repo, view, ...(file === undefined ? {} : { file }) };
   }
 
-  /** The account to offer first: the last one used here, else one that fits. */
+  #project(action: NetworkAction) {
+    return servers.projects.find(
+      (project) => project.server === action.server && project.path === action.path,
+    );
+  }
+
+  /**
+   * The account to offer first: the one of the project,
+   * else the last one used here, else one that fits.
+   */
   preferred(action: NetworkAction): string | null {
     const last = servers.gitChoices.find(
       (choice) => choice.server === action.server && choice.path === action.path,
     );
     const fits = servers.gitAccounts.filter((account) => !unusable(account, action.remote));
+    const own = this.#project(action)?.account;
+    if (own && fits.some((account) => account.id === own)) return own;
     if (last && (last.account === null || fits.some((account) => account.id === last.account)))
       return last.account;
     return fits[0]?.id ?? null;
@@ -228,6 +246,10 @@ class Git {
   /** Runs the action with the chosen account; `null` is the server's own login. */
   async run(action: NetworkAction, account: string | null): Promise<void> {
     this.asking = undefined;
+    if (action.start) {
+      action.start(account);
+      return;
+    }
     const { repo, server, title, name, path } = action;
     const before = repo?.status?.head?.hash;
     const run = await runs.start(server, `${title} ${name}`, {
