@@ -1,4 +1,6 @@
-//! Uploads and downloads against real servers.
+//! Uploads and downloads against real servers. The servers of the test rig need Linux, and the
+//! folders that are sent have links and rights of Unix.
+#![cfg(unix)]
 #![allow(clippy::unwrap_used, clippy::expect_used, reason = "tests")]
 
 mod common;

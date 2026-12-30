@@ -293,13 +293,17 @@ impl Script {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
     use std::io::Write as _;
+    #[cfg(unix)]
     use std::process::{Command, Stdio};
 
+    #[cfg(unix)]
     use proptest::prelude::*;
 
     use super::*;
 
+    #[cfg(unix)]
     fn run_locally(script: &Script) -> std::process::Output {
         let mut child = Command::new("sh")
             .arg("-s")
