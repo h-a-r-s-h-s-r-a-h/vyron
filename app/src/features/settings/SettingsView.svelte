@@ -155,6 +155,21 @@
           />
           {@render number('Font size', 'terminal_font_size', 8, 32, 'pixels')}
           {@render number('Scrollback', 'scrollback', 500, 200000, 'lines per terminal')}
+          <Checkbox
+            label="Show several lines before they are pasted"
+            bind:checked={settings.paste_preview}
+            onchange={store}
+          />
+          <Checkbox
+            label="Notify when a terminal in the background rings"
+            bind:checked={settings.bell_notifications}
+            onchange={store}
+          />
+          <Checkbox
+            label="Name the server in notifications"
+            bind:checked={settings.notification_names}
+            onchange={store}
+          />
         </section>
 
         <section>

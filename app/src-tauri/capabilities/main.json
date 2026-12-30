@@ -22,6 +22,11 @@
     "allow-user-input",
     "allow-settings-get",
     "allow-settings-set",
-    "allow-core-call"
+    "allow-core-call",
+    "allow-stream-open",
+    "allow-stream-input",
+    "allow-stream-resize",
+    "allow-stream-shown",
+    "allow-stream-close"
   ]
 }

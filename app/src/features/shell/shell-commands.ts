@@ -2,6 +2,7 @@ import { toasts } from '$lib/design';
 import { commands, type Command } from '$lib/stores/commands.svelte';
 import { layout, type View } from '$lib/stores/layout.svelte';
 import { servers } from '$lib/stores/servers.svelte';
+import { terminals } from '$lib/stores/terminals.svelte';
 import { session } from '$lib/stores/session.svelte';
 import { ui } from '$lib/stores/ui.svelte';
 
@@ -100,6 +101,15 @@ export function registerServerCommands(): () => void {
       keywords: [server.host, server.group, ...server.tags, server.notes].join(' '),
       run: () => layout.openServer(server.id),
     })),
+    ...servers.connected
+      .filter((server) => !server.read_only)
+      .map((server) => ({
+        id: `terminal.${server.id}`,
+        title: `New terminal on ${server.name}`,
+        group: 'Terminal',
+        keywords: 'shell console ssh',
+        run: () => void terminals.open(server.id),
+      })),
     { id: 'server.add', title: 'Add server', group: 'Servers', run: () => servers.add() },
     {
       id: 'server.import',

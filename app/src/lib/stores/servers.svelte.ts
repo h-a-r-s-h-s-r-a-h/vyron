@@ -32,6 +32,7 @@ export const newServer = (): ServerDraft => ({
   jump: null,
   sudo: { kind: 'ask' },
   shell: '',
+  terminal_command: '',
   container_command: '',
   keepalive_seconds: 15,
   legacy_algorithms: false,

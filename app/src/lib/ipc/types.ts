@@ -36,6 +36,7 @@ export interface Server {
   jump: string | null;
   sudo: Sudo;
   shell: string;
+  terminal_command: string;
   container_command: string;
   keepalive_seconds: number;
   legacy_algorithms: boolean;

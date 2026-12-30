@@ -8,19 +8,23 @@
 
   import { EmptyState, IconButton, Tabs, type TabItem } from '$lib/design';
   import { DOCK_MAX_SHARE, DOCK_MIN_HEIGHT, layout, type DockTab } from '$lib/stores/layout.svelte';
+  import { terminals } from '$lib/stores/terminals.svelte';
   import { transfers } from '$lib/stores/transfers.svelte';
 
+  import TerminalPanel from '../terminal/TerminalPanel.svelte';
   import TransfersPanel from '../transfers/TransfersPanel.svelte';
 
   const TABS: TabItem<DockTab>[] = $derived([
-    { id: 'terminal', label: 'Terminal', icon: SquareTerminal },
+    { id: 'terminal', label: 'Terminal', icon: SquareTerminal, count: terminals.all.length },
     { id: 'output', label: 'Output', icon: TextCursorInput },
     { id: 'transfers', label: 'Transfers', icon: ArrowDownUp, count: transfers.active },
     { id: 'logs', label: 'Logs', icon: ScrollText },
   ]);
 
-  const EMPTY: Record<Exclude<DockTab, 'transfers'>, { message: string; detail: string }> = {
-    terminal: { message: 'No terminal is open.', detail: 'Open one from any folder on a server.' },
+  const EMPTY: Record<
+    Exclude<DockTab, 'transfers' | 'terminal'>,
+    { message: string; detail: string }
+  > = {
     output: {
       message: 'No command has run yet.',
       detail: 'Output of project commands and deploys appears here.',
@@ -106,6 +110,8 @@
       >
         {#if tab.id === 'transfers'}
           <TransfersPanel />
+        {:else if tab.id === 'terminal'}
+          <TerminalPanel />
         {:else}
           <EmptyState message={EMPTY[tab.id].message} detail={EMPTY[tab.id].detail} />
         {/if}

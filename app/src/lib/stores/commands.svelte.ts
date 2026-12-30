@@ -5,6 +5,7 @@
 import { untrack } from 'svelte';
 
 import { matchesShortcut } from '$lib/design';
+import { isTyped } from '$lib/terminal-focus';
 
 export interface Command {
   /** Stable name, e.g. "view.accounts". */
@@ -44,6 +45,7 @@ class Commands {
 
   /** Runs the command whose shortcut matches the key event. Returns whether one ran. */
   handleKey(event: KeyboardEvent): boolean {
+    if (isTyped(event)) return false;
     const command = this.#items.find(
       (item) => item.shortcut && matchesShortcut(event, item.shortcut),
     );

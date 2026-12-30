@@ -8,6 +8,7 @@ import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import type { AppInfo } from './app';
 import type { IpcErrorShape } from './errors';
 import { mockCore, mockListen } from './mock-core';
+import { mockStreams } from './mock-streams';
 import type { Settings } from './settings';
 import type { VaultInfo, VaultStatus } from './vault';
 
@@ -29,6 +30,9 @@ let settings: Settings = {
   terminal_font: 'JetBrains Mono',
   terminal_font_size: 13,
   scrollback: 10000,
+  paste_preview: true,
+  bell_notifications: false,
+  notification_names: true,
   editor_font_size: 13,
   editor_word_wrap: false,
   metrics_interval: 2,
@@ -85,6 +89,8 @@ handlers['core_call'] = (args) =>
     args['server'] as string | null,
     args['request'] as { do: string },
   );
+
+Object.assign(handlers, mockStreams);
 
 export function installMockBackend(): void {
   mockWindows('main');

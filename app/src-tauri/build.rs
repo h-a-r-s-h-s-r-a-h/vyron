@@ -15,6 +15,11 @@ const COMMANDS: &[&str] = &[
     "settings_get",
     "settings_set",
     "core_call",
+    "stream_open",
+    "stream_input",
+    "stream_resize",
+    "stream_shown",
+    "stream_close",
 ];
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

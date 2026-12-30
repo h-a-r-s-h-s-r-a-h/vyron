@@ -23,6 +23,11 @@ fn with_commands<R: Runtime>(builder: Builder<R>) -> Builder<R> {
         commands::settings_get,
         commands::settings_set,
         commands::core_call,
+        commands::stream_open,
+        commands::stream_input,
+        commands::stream_resize,
+        commands::stream_shown,
+        commands::stream_close,
     ])
 }
 

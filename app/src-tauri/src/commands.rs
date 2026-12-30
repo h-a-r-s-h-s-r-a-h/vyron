@@ -5,7 +5,8 @@ use std::path::PathBuf;
 use serde::Serialize;
 use serde_json::Value;
 use tauri::State;
-use vyron_core::core::Core;
+use tauri::ipc::{Channel, InvokeResponseBody};
+use vyron_core::core::{Core, StreamMessage};
 use vyron_core::store::Settings;
 use vyron_core::vault::{Status, Vault};
 use vyron_core::{Error, Result};
@@ -155,4 +156,46 @@ pub async fn core_call(
     request: Value,
 ) -> Result<Value> {
     state.call(&area, server.as_deref(), request).await
+}
+
+/// Opens a terminal or another stream. Output arrives as bytes, the end as one JSON object.
+#[tauri::command]
+pub async fn stream_open(
+    state: State<'_, Core>,
+    server: String,
+    request: Value,
+    channel: Channel<InvokeResponseBody>,
+) -> Result<u64> {
+    state.open_stream(&server, request, move |message| {
+        // Sending fails only when the window is gone.
+        let _ = channel.send(match message {
+            StreamMessage::Output(bytes) => InvokeResponseBody::Raw(bytes),
+            StreamMessage::End(end) => InvokeResponseBody::Json(
+                serde_json::to_string(&end).unwrap_or_else(|_| "{}".into()),
+            ),
+        });
+    })
+}
+
+/// Not `async`, so that inputs keep their order.
+#[tauri::command]
+pub fn stream_input(state: State<'_, Core>, id: u64, text: String) -> Result<()> {
+    state.stream_input(id, text.into_bytes())
+}
+
+#[tauri::command]
+pub fn stream_resize(state: State<'_, Core>, id: u64, columns: u16, rows: u16) {
+    state.stream_resize(id, columns, rows);
+}
+
+/// The interface has shown this many bytes, so more may come.
+#[tauri::command]
+pub fn stream_shown(state: State<'_, Core>, id: u64, bytes: usize) {
+    state.stream_shown(id, bytes);
+}
+
+#[tauri::command]
+pub async fn stream_close(state: State<'_, Core>, id: u64) -> Result<()> {
+    state.stream_close(id);
+    Ok(())
 }

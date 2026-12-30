@@ -30,10 +30,13 @@
   } from '$lib/ipc';
   import { baseName, joinPath, parentOf } from '$lib/paths';
   import type { OpenDocument } from '$lib/stores/documents.svelte';
+  import type { TerminalSession } from '$lib/stores/terminal-session.svelte';
   import { files, type FilesDialog, isBookmarked } from '$lib/stores/files.svelte';
   import { report, servers } from '$lib/stores/servers.svelte';
   import { preferences } from '$lib/stores/settings.svelte';
+  import { terminals } from '$lib/stores/terminals.svelte';
   import { transfers } from '$lib/stores/transfers.svelte';
+  import { isTyped } from '$lib/terminal-focus';
 
   import EditorPane from '../editor/EditorPane.svelte';
   import { dropFolderAt } from './drag';
@@ -61,6 +64,7 @@
 
   let menu = $state<{ at: { x: number; y: number }; items: MenuItem[] }>();
   let closing = $state.raw<OpenDocument>();
+  let goingTo = $state.raw<{ session: TerminalSession; folder: string }>();
   let pathBar = $state<PathBar>();
   const dialog = $derived(pane.dialog);
   const closeDialog = () => (pane.dialog = undefined);
@@ -152,6 +156,29 @@
     await pane.run({ do: 'delete', paths, permanent: true }, ...paths.map(parentOf));
   }
 
+  /** Terminals of this folder. */
+  function terminalItems(folder: string): MenuItem[] {
+    const last = terminals.lastOn(server.id);
+    return [
+      {
+        label: 'Open terminal here',
+        separator: true,
+        disabled: server.read_only,
+        run: () => void terminals.open(server.id, { kind: 'terminal', folder }),
+      },
+      {
+        label: 'Go here in the terminal',
+        disabled: !last,
+        run: () => {
+          if (!last) return;
+          // In vim or htop the command would be typed as keys.
+          if (last.fullScreen) goingTo = { session: last, folder };
+          else void terminals.changeFolder(last, folder);
+        },
+      },
+    ];
+  }
+
   /** What can be done in a folder. */
   function folderItems(folder: string): MenuItem[] {
     const here = async (kind: 'new_file' | 'new_folder' | 'new_link' | 'fetch' | 'search') => {
@@ -172,6 +199,7 @@
         disabled: !pane.clipboard,
         run: () => void pane.paste(folder),
       },
+      ...terminalItems(folder),
       { label: 'Search here', shortcut: 'mod+f', run: () => void here('search') },
       { label: 'Copy path', run: () => void copyText(folder) },
       { label: 'Properties', run: () => show({ kind: 'properties', path: folder }) },
@@ -209,6 +237,7 @@
         disabled: !pane.clipboard,
         run: () => void pane.paste(path),
       });
+    if (one && entry.kind === 'folder') items.push(...terminalItems(path));
     items.push({ label: 'Copy path', run: () => void copyText(paths.join('\n')) });
     items.push({
       label: 'Create an archive',
@@ -256,6 +285,7 @@
   }
 
   function onKeydown(event: KeyboardEvent) {
+    if (isTyped(event)) return;
     const mod = event.ctrlKey || event.metaKey;
     if (mod && event.key === 'l') void pathBar?.edit();
     else if (event.key === 'F5') void pane.refresh();
@@ -555,6 +585,18 @@
   oncancel={() => (closing = undefined)}
 />
 
+<ConfirmDialog
+  open={goingTo !== undefined}
+  title="Type into a full-screen program?"
+  message="A program such as an editor fills the terminal. The cd command would be typed into it."
+  confirmLabel="Type it anyway"
+  onconfirm={() => {
+    if (goingTo) void terminals.changeFolder(goingTo.session, goingTo.folder);
+    goingTo = undefined;
+  }}
+  oncancel={() => (goingTo = undefined)}
+/>
+
 <style>
   .files {
     container: filestab / inline-size;
@@ -620,7 +662,7 @@
   }
   .document button {
     height: 100%;
-    padding: 0 0 0 var(--s-3);
+    padding: 0 var(--s-1) 0 var(--s-3);
     border: 0;
     background: none;
     color: inherit;

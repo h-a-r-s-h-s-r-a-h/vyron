@@ -4,6 +4,9 @@ export interface Settings {
   terminal_font: string;
   terminal_font_size: number;
   scrollback: number;
+  paste_preview: boolean;
+  bell_notifications: boolean;
+  notification_names: boolean;
   editor_font_size: number;
   editor_word_wrap: boolean;
   metrics_interval: number;

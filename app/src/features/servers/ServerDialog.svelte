@@ -27,6 +27,7 @@
   let busy = $state(false);
   let failure = $state<IpcError>();
 
+  const TMUX = 'command -v tmux >/dev/null && exec tmux new -A -s vyron';
   const COLORS = ['', 'violet', 'indigo', 'blue', 'sky'] as const;
   const SUDO: { value: Sudo['kind']; label: string }[] = [
     { value: 'ask', label: 'Ask for the password when needed' },
@@ -186,6 +187,15 @@
           bind:value={server.shell}
           placeholder="bash"
         />
+        <div class="start">
+          <TextField
+            label="Command for new terminals"
+            mono
+            bind:value={server.terminal_command}
+            hint="Runs before the shell."
+          />
+          <Button onclick={() => (server.terminal_command = TMUX)}>Use tmux if present</Button>
+        </div>
         <Select
           label="Container command"
           bind:value={server.container_command}
@@ -223,6 +233,14 @@
 </Dialog>
 
 <style>
+  .start {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-2);
+  }
+  .start > :global(:first-child) {
+    width: 100%;
+  }
   form {
     display: grid;
     gap: var(--s-5);
