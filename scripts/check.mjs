@@ -42,7 +42,14 @@ const lanes = [
   ],
   [
     ['rust lint', cargo('clippy', '--all-targets', '--', '-D', 'warnings')],
-    ['rust tests', cargo('test')],
+    ['rust test build', cargo('test', '--no-run')],
+    // Separate programs with containers of their own, so they can run side by side.
+    {
+      together: [
+        ['rust tests', cargo('test', '-p', 'vyron-core')],
+        ['test servers', cargo('test', '-p', 'vyron-testkit')],
+      ],
+    },
   ],
   [
     ['browser tests', pnpm('e2e'), isQuick],
@@ -62,7 +69,7 @@ const lanes = [
 
 // Starting a container adds a network interface, and the browser then drops the requests it is
 // making (ERR_NETWORK_CHANGED). So checks that use containers wait for the browser tests.
-const USES_CONTAINERS = ['rust tests', 'desktop lint', 'desktop tests'];
+const USES_CONTAINERS = ['rust tests', 'test servers', 'desktop lint', 'desktop tests'];
 let browserTestsEnded;
 const afterBrowserTests = new Promise((resolve) => (browserTestsEnded = resolve));
 
@@ -94,18 +101,22 @@ function run([name, [command, args, cwd], skip]) {
   });
 }
 
+const together = (step) => step.together ?? [step];
+
+async function runInTurn(check) {
+  if (USES_CONTAINERS.includes(check[0])) await afterBrowserTests;
+  await run(check);
+  if (check[0] === 'browser tests') browserTestsEnded();
+}
+
 await Promise.all(
   lanes.map(async (lane) => {
-    for (const check of lane) {
-      if (USES_CONTAINERS.includes(check[0])) await afterBrowserTests;
-      await run(check);
-      if (check[0] === 'browser tests') browserTestsEnded();
-    }
+    for (const step of lane) await Promise.all(together(step).map(runInTurn));
   }),
 );
 
 console.log('\n=== summary');
-const order = lanes.flat().map(([name]) => name);
+const order = lanes.flat().flatMap(together).map(([name]) => name);
 results.sort((a, b) => order.indexOf(a[1]) - order.indexOf(b[1]));
 for (const [state, name, note] of results) console.log(`${state.padEnd(8)} ${name.padEnd(16)} ${note}`);
 process.exit(results.length === order.length && results.every(([state]) => state !== 'FAILED') ? 0 : 1);
