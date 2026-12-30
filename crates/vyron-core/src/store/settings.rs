@@ -33,6 +33,12 @@ pub struct Settings {
     pub terminal_font_size: u16,
     /// Lines kept per terminal.
     pub scrollback: u32,
+    /// Show pasted text with several lines before it is sent.
+    pub paste_preview: bool,
+    /// Tell when a terminal in the background rings.
+    pub bell_notifications: bool,
+    /// Name the server in notifications of the system, which others may see.
+    pub notification_names: bool,
     pub editor_font_size: u16,
     pub editor_word_wrap: bool,
     /// Seconds between samples while the Overview is visible.
@@ -57,6 +63,9 @@ impl Default for Settings {
             terminal_font: "JetBrains Mono".to_owned(),
             terminal_font_size: 13,
             scrollback: 10_000,
+            paste_preview: true,
+            bell_notifications: false,
+            notification_names: true,
             editor_font_size: 13,
             editor_word_wrap: false,
             metrics_interval: 2,

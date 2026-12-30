@@ -81,6 +81,9 @@ pub struct Server {
     /// Shell for project commands; empty chooses bash when it exists.
     #[serde(default)]
     pub shell: String,
+    /// Runs when a terminal opens, before the shell.
+    #[serde(default)]
+    pub terminal_command: String,
     /// `docker`, `sudo docker` or `podman`; empty finds out by itself.
     #[serde(default)]
     pub container_command: String,

@@ -7,7 +7,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       openssh-server sudo git procps psmisc iproute2 iputils-ping \
       tar gzip zip unzip rsync curl ca-certificates file \
-      less nano vim-tiny htop ripgrep cron putty-tools docker-cli \
+      less nano vim-tiny htop tmux screen ripgrep cron putty-tools docker-cli \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /run/sshd
 

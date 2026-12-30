@@ -9,6 +9,7 @@ use std::fmt;
 
 use zeroize::Zeroizing;
 
+use super::exec::Shell;
 use crate::error::{Error, Result};
 use crate::secret::Secret;
 
@@ -199,12 +200,15 @@ impl Script {
             .script(&reader)
     }
 
-    /// The command line for a terminal: the user's shell as login and interactive shell, so
-    /// that version managers have put their tools on `PATH`.
+    /// The command line for a terminal.
     ///
     /// # Errors
     /// When the script or shell contains a NUL character.
-    pub(super) fn for_terminal(&self, shell: &str) -> Result<Vec<u8>> {
+    pub(super) fn for_terminal(&self, shell: Shell<'_>) -> Result<Vec<u8>> {
+        let shell = match shell {
+            Shell::Plain => return Ok(Self::new("exec sh -c ").script(self)?.0.to_vec()),
+            Shell::Login(shell) => shell,
+        };
         let start = if shell.is_empty() {
             Self::new("if command -v bash >/dev/null 2>&1; then exec bash -lic ")
                 .script(self)?

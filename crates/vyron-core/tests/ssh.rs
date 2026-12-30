@@ -12,7 +12,7 @@ use vyron_core::error::{Error, ErrorCode};
 use vyron_core::secret::Secret;
 use vyron_core::ssh::{
     Chunk, ConnectFailure, Connection, Elevation, Exit, Input, Prompt, Questions, Report, Script,
-    Stage, Target, connect,
+    Shell, Stage, Target, TerminalRun, connect,
 };
 use vyron_core::store::{Auth, TrustedKey};
 use vyron_testkit::{Account, KeyKind, SshServer, accounts, require_rig};
@@ -683,6 +683,32 @@ async fn slow_scripts_time_out_and_can_be_cancelled() {
     );
 }
 
+async fn in_terminal(
+    connection: &Connection,
+    script: &Script,
+    shell: &str,
+    cancel: &CancellationToken,
+    input: mpsc::UnboundedReceiver<Input>,
+    mut on_output: impl FnMut(&[u8]),
+) -> vyron_core::Result<Exit> {
+    let (output, mut from_server) = mpsc::channel(16);
+    let run = connection.run_in_terminal(TerminalRun {
+        script,
+        shell: Shell::Login(shell),
+        size: (80, 24),
+        limit: Some(LIMIT),
+        cancel,
+        input,
+        output,
+    });
+    let show = async {
+        while let Some(bytes) = from_server.recv().await {
+            on_output(&bytes);
+        }
+    };
+    tokio::join!(run, show).0
+}
+
 #[tokio::test]
 async fn project_commands_find_tools_of_version_managers() {
     require_rig!();
@@ -698,19 +724,17 @@ async fn project_commands_find_tools_of_version_managers() {
         "the tool must be missing without the login shell"
     );
     for shell in ["", "bash"] {
-        let (_keep, input) = mpsc::channel(1);
-        let exit = connection
-            .run_in_terminal(
-                &script,
-                shell,
-                (80, 24),
-                Some(LIMIT),
-                &CancellationToken::new(),
-                input,
-                |_| {},
-            )
-            .await
-            .unwrap();
+        let (_keep, input) = mpsc::unbounded_channel();
+        let exit = in_terminal(
+            &connection,
+            &script,
+            shell,
+            &CancellationToken::new(),
+            input,
+            |_| {},
+        )
+        .await
+        .unwrap();
         assert_eq!(exit, Exit::Code(0));
     }
 }
@@ -720,46 +744,40 @@ async fn terminals_take_input_and_stop_on_cancel() {
     require_rig!();
     for server in [&*DEBIAN, &*ALPINE] {
         let connection = log_in(server, accounts::VYRON).await;
-        let (send, input) = mpsc::channel(4);
+        let (send, input) = mpsc::unbounded_channel();
         send.send(Input::Resize {
             columns: 100,
             rows: 30,
         })
-        .await
         .unwrap();
-        send.send(Input::Bytes(b"it's me\n".to_vec()))
-            .await
-            .unwrap();
+        send.send(Input::Bytes(b"it's me\n".to_vec())).unwrap();
         let mut seen = Vec::new();
         let script = Script::written_by_user("read -r name; echo \"hello $name\"; exit 3");
-        let exit = connection
-            .run_in_terminal(
-                &script,
-                "",
-                (80, 24),
-                Some(LIMIT),
-                &CancellationToken::new(),
-                input,
-                |bytes| {
-                    seen.extend_from_slice(bytes);
-                },
-            )
-            .await
-            .unwrap();
+        let exit = in_terminal(
+            &connection,
+            &script,
+            "",
+            &CancellationToken::new(),
+            input,
+            |bytes| {
+                seen.extend_from_slice(bytes);
+            },
+        )
+        .await
+        .unwrap();
         assert_eq!(exit, Exit::Code(3));
         assert!(String::from_utf8_lossy(&seen).contains("hello it's me"));
 
         let cancel = CancellationToken::new();
         let later = cancel.clone();
-        let (_keep, input) = mpsc::channel(1);
+        let (_keep, input) = mpsc::unbounded_channel();
         let script = Script::written_by_user("echo started; sleep 4321");
-        let result = connection
-            .run_in_terminal(&script, "", (80, 24), None, &cancel, input, |bytes| {
-                if String::from_utf8_lossy(bytes).contains("started") {
-                    later.cancel();
-                }
-            })
-            .await;
+        let result = in_terminal(&connection, &script, "", &cancel, input, |bytes| {
+            if String::from_utf8_lossy(bytes).contains("started") {
+                later.cancel();
+            }
+        })
+        .await;
         assert_eq!(result.unwrap_err().code, ErrorCode::Cancelled);
         gone(server, "[s]leep 4321").await;
     }
@@ -770,16 +788,15 @@ async fn stops_what_ignores_the_interrupt(server: &SshServer) {
     let connection = log_in(server, accounts::VYRON).await;
     let cancel = CancellationToken::new();
     let later = cancel.clone();
-    let (_keep, input) = mpsc::channel(1);
+    let (_keep, input) = mpsc::unbounded_channel();
     let script = Script::written_by_user("trap '' INT; echo started; sleep 5432");
     let started = Instant::now();
-    let result = connection
-        .run_in_terminal(&script, "", (80, 24), None, &cancel, input, |bytes| {
-            if String::from_utf8_lossy(bytes).contains("started") {
-                later.cancel();
-            }
-        })
-        .await;
+    let result = in_terminal(&connection, &script, "", &cancel, input, |bytes| {
+        if String::from_utf8_lossy(bytes).contains("started") {
+            later.cancel();
+        }
+    })
+    .await;
     assert_eq!(result.unwrap_err().code, ErrorCode::Cancelled);
     assert!(
         started.elapsed() >= Duration::from_secs(5),

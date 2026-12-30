@@ -273,6 +273,7 @@ impl super::Core {
                 jump: None,
                 sudo: Sudo::Ask,
                 shell: String::new(),
+                terminal_command: String::new(),
                 container_command: String::new(),
                 keepalive_seconds: 15,
                 legacy_algorithms: false,

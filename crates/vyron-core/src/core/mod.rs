@@ -9,6 +9,7 @@ mod app;
 mod job;
 mod session;
 mod sshconfig;
+mod stream;
 #[cfg(test)]
 mod tests;
 
@@ -35,6 +36,7 @@ use crate::vault::{IdleLock, KeyStore, Status as VaultStatus, Vault};
 pub use job::Job;
 pub(crate) use job::failure;
 pub use session::{Session, State, Status};
+pub use stream::{End, StreamMessage};
 
 /// How long a question to the user stays open.
 const QUESTION_TIMEOUT: Duration = Duration::from_secs(300);
@@ -76,6 +78,7 @@ pub(crate) struct Inner {
     questions: Mutex<HashMap<u64, oneshot::Sender<Option<Vec<Secret>>>>>,
     next_id: AtomicU64,
     pub(crate) transfers: Transfers,
+    streams: Mutex<HashMap<u64, stream::Stream>>,
     /// Kept while the vault is locked, because running commands still write to the log.
     redactor: Mutex<Redactor>,
     listener: Listener,
@@ -133,6 +136,7 @@ impl Core {
             questions: Mutex::default(),
             next_id: AtomicU64::new(1),
             transfers: Transfers::default(),
+            streams: Mutex::default(),
             redactor: Mutex::default(),
             listener: Box::new(listener),
         })))
@@ -287,6 +291,7 @@ impl Core {
             "server" => dispatch::<session::Request>(&session, request).await,
             "files" => dispatch::<crate::files::Request>(&session, request).await,
             "transfers" => dispatch::<crate::transfer::Request>(&session, request).await,
+            "terminals" => dispatch::<stream::Request>(&session, request).await,
             _ => Err(Error::invalid_input("VYRON has no such area.")),
         }
     }

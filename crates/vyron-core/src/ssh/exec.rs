@@ -58,7 +58,37 @@ pub struct Output {
 #[derive(Debug, Clone)]
 pub enum Input {
     Bytes(Vec<u8>),
-    Resize { columns: u16, rows: u16 },
+    Resize {
+        columns: u16,
+        rows: u16,
+    },
+    /// Closes the terminal.
+    HangUp,
+}
+
+/// Which shell runs a script in a terminal.
+#[derive(Debug, Clone, Copy)]
+pub enum Shell<'a> {
+    /// Only `sh`.
+    Plain,
+    /// The login and interactive shell, so that tools of version managers are found. Empty
+    /// means bash where it exists.
+    Login(&'a str),
+}
+
+/// A script for [`Connection::run_in_terminal`].
+#[derive(Debug)]
+pub struct TerminalRun<'a> {
+    pub script: &'a Script,
+    pub shell: Shell<'a>,
+    /// Columns and rows.
+    pub size: (u16, u16),
+    pub limit: Option<Duration>,
+    /// Presses Ctrl-C first.
+    pub cancel: &'a CancellationToken,
+    pub input: mpsc::UnboundedReceiver<Input>,
+    /// While this is full, nothing more is read.
+    pub output: mpsc::Sender<Vec<u8>>,
 }
 
 fn broken(error: impl std::fmt::Display) -> Error {
@@ -179,27 +209,22 @@ impl Connection {
         Ok(Output { exit, out, err })
     }
 
-    /// Runs a script in a terminal, through the login and interactive shell of the user, so
-    /// that tools of version managers are found. Cancelling presses Ctrl-C first.
+    /// Runs a script in a terminal.
     ///
     /// # Errors
     /// `Cancelled`, `Timeout` or `Disconnected`.
-    #[allow(
-        clippy::too_many_arguments,
-        reason = "each is a separate choice of the caller"
-    )]
-    pub async fn run_in_terminal(
-        &self,
-        script: &Script,
-        shell: &str,
-        size: (u16, u16),
-        limit: Option<Duration>,
-        cancel: &CancellationToken,
-        mut input: mpsc::Receiver<Input>,
-        mut on_output: impl FnMut(&[u8]) + Send,
-    ) -> Result<Exit> {
+    pub async fn run_in_terminal(&self, run: TerminalRun<'_>) -> Result<Exit> {
+        let TerminalRun {
+            script,
+            shell,
+            size,
+            limit,
+            cancel,
+            mut input,
+            output,
+        } = run;
         let limit = limit.map(|limit| Instant::now() + limit);
-        let mut channel = self.handle.channel_open_session().await.map_err(broken)?;
+        let channel = self.handle.channel_open_session().await.map_err(broken)?;
         channel
             .request_pty(
                 false,
@@ -216,51 +241,76 @@ impl Connection {
             .exec(true, script.for_terminal(shell)?)
             .await
             .map_err(broken)?;
+        let (mut from_server, to_server) = channel.split();
 
-        let mut exit = None;
-        let mut stopping: Option<(Instant, Error)> = None;
-        let mut input_open = true;
-        loop {
-            let grace = stopping.as_ref().map(|(until, _)| *until);
-            tokio::select! {
-                message = channel.wait() => match message {
-                    Some(ChannelMsg::Data { data } | ChannelMsg::ExtendedData { data, .. }) => on_output(&data),
-                    Some(ChannelMsg::ExitStatus { exit_status }) => {
+        // Beside reading: a large paste waits for the program, which may wait for its output
+        // to be read.
+        let write = async {
+            while let Some(action) = input.recv().await {
+                match action {
+                    Input::Bytes(bytes) => to_server.data(&bytes[..]).await?,
+                    Input::Resize { columns, rows } => {
+                        to_server
+                            .window_change(columns.into(), rows.into(), 0, 0)
+                            .await?;
+                    }
+                    Input::HangUp => to_server.close().await?,
+                }
+            }
+            Ok::<_, russh::Error>(())
+        };
+        let read = async {
+            let mut exit = None;
+            while let Some(message) = from_server.wait().await {
+                match message {
+                    ChannelMsg::Data { data } | ChannelMsg::ExtendedData { data, .. } => {
+                        // Without a reader the program still runs to its end.
+                        let _ = output.send(data.to_vec()).await;
+                    }
+                    ChannelMsg::ExitStatus { exit_status } => {
                         exit = Some(Exit::Code(i32::try_from(exit_status).unwrap_or(-1)));
                     }
-                    Some(ChannelMsg::ExitSignal { signal_name, .. }) => {
+                    ChannelMsg::ExitSignal { signal_name, .. } => {
                         exit = Some(Exit::Signal(format!("{signal_name:?}")));
                     }
-                    Some(ChannelMsg::Failure) => return Err(broken("the server refused to run a command")),
-                    Some(_) => {}
-                    None => break,
-                },
-                action = input.recv(), if input_open => match action {
-                    Some(Input::Bytes(bytes)) => channel.data(&bytes[..]).await.map_err(broken)?,
-                    Some(Input::Resize { columns, rows }) => {
-                        channel.window_change(columns.into(), rows.into(), 0, 0).await.map_err(broken)?;
+                    ChannelMsg::Failure => {
+                        return Err(broken("the server refused to run a command"));
                     }
-                    None => input_open = false,
-                },
-                () = cancel.cancelled(), if stopping.is_none() => {
-                    stopping = Some((Instant::now() + INTERRUPT_GRACE, cancelled()));
-                    let _ = channel.data(&b"\x03"[..]).await;
+                    _ => {}
                 }
+            }
+            exit.ok_or_else(|| broken("no exit status"))
+        };
+        tokio::pin!(write, read);
+
+        let mut stopping: Option<(Instant, Error)> = None;
+        let mut writing = true;
+        loop {
+            let grace = stopping.as_ref().map(|(until, _)| *until);
+            let stop = tokio::select! {
+                result = &mut read => {
+                    return match stopping {
+                        Some((_, error)) => Err(error),
+                        None => result,
+                    };
+                }
+                // When writing fails, the reading side tells why.
+                _ = &mut write, if writing => {
+                    writing = false;
+                    continue;
+                }
+                () = cancel.cancelled(), if stopping.is_none() => cancelled(),
                 () = until(limit), if stopping.is_none() => {
-                    let error = Error::new(ErrorCode::Timeout, "The command took too long and was stopped.");
-                    stopping = Some((Instant::now() + INTERRUPT_GRACE, error));
-                    let _ = channel.data(&b"\x03"[..]).await;
+                    Error::new(ErrorCode::Timeout, "The command took too long and was stopped.")
                 }
                 () = until(grace), if grace.is_some() => {
                     // Closing the terminal hangs up on whatever still runs in it.
-                    let _ = channel.close().await;
-                    break;
+                    let _ = to_server.close().await;
+                    return Err(stopping.map_or_else(cancelled, |(_, error)| error));
                 }
-            }
-        }
-        match stopping {
-            Some((_, error)) => Err(error),
-            None => exit.ok_or_else(|| broken("no exit status")),
+            };
+            stopping = Some((Instant::now() + INTERRUPT_GRACE, stop));
+            let _ = to_server.data(&b"\x03"[..]).await;
         }
     }
 }
