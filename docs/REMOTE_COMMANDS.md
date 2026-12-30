@@ -64,11 +64,11 @@ Available as BusyBox applets and therefore safe to rely on after a `command -v` 
 | Files | `files/scripts.rs`: `mv`, `cp -a`, `rm -rf`, `ln -s`, `chmod`, `chown -h`, `stat`, `du -sk`, `find`, `rg` or `grep`, `tar`, `zip`, `cksum`, `sha256sum`. Listing and transfers use SFTP | 3 |
 | Terminal | `core/stream.rs`: `cd -- <folder>`, the start command of the server, then `exec "$SHELL" -l`, in a PTY | 4 |
 | Terminal sessions | `core/stream.rs`: `tmux list-sessions`, `screen -ls`; joined with `tmux attach-session`, `screen -x` | 4 |
+| Git, looking | `git/read.rs`: `git status --porcelain=v2`, `for-each-ref`, `log`, `diff`, `show`, `blame`, `stash list`, `reflog`, `describe` | 5 |
+| Git, changing | `git/mod.rs`: `checkout`, `branch`, `stash`, `clean`, `reset --hard`, `revert`, `commit`, `remote set-url`, `config --global --add safe.directory` | 5 |
+| Git, network | `git/mod.rs` with the account from `git/account.rs`: `pull`, `fetch --all --prune --tags`, `push`, `clone`, `submodule update` | 5 |
 | Fetch a web address | `transfer/mod.rs`: `curl -fsSL --proto '=http,https'`, else `wget -q` | 3 |
 | Install a login key | `core/session.rs`: appends one line to `~/.ssh/authorized_keys`, sets modes 700 and 600 | 2 |
-| Files, search, archives | - | 3 |
-| Terminal | - | 4 |
-| Git | - | 5 |
 | Projects and deploy | - | 6 |
 | Metrics, processes, ports | - | 7 |
 | Docker | - | 8 |

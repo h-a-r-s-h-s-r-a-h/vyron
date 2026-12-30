@@ -44,6 +44,19 @@ Ctrl+Shift+L. Locking removes the key and the content from the core, and the int
 An export is the whole configuration, secrets included, encrypted the same way with a password you choose for it.
 Importing replaces the content of your vault; your own app lock stays as it is.
 
+## Git accounts
+
+A token or key is used for one command and never stored on a server:
+
+- It travels inside the script on standard input, never as an argument.
+- A token exists only in the environment of that one git command. The credential helpers of the server are switched off for it.
+- A key is written to a folder in memory that only your user can read, and removed when the command ends. If a server has
+  neither `$XDG_RUNTIME_DIR` nor `/dev/shm`, `/tmp` is used.
+- The activity log records the command and the name of the account.
+
+Limit: while the command runs, `root` on the server could read the token or key. Hooks of the repository run with it too. Use
+tokens that can only read.
+
 ## Who may call the core
 
 Only the window `main` ([ARCHITECTURE.md](ARCHITECTURE.md)).

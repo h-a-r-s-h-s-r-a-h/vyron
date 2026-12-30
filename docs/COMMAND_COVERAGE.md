@@ -192,23 +192,23 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `git status`, `git diff` | Git bar; Git → Status (changed files with diff) | 5 | |
-| `git fetch --prune` | Git bar: Fetch (account popup) | 5 | |
-| `git pull` (`--ff-only`, `--rebase`, `--autostash`) | Git bar: Pull (account popup) | 5 | |
-| `git log HEAD..@{u}`, `git diff --stat HEAD..@{u}` | Git: Incoming changes preview | 5 | |
-| `git switch`, `git checkout`, `git branch`, `git branch -d` | Git: Switch branch (searchable), create, delete | 5 | |
-| `git stash`, `git stash pop`, `git restore` | Git → Status: stash, pop, discard | 5 | |
-| `git log`, `git log -- <file>`, `git blame` | Git → Log; file history and blame from the file's menu | 5 | |
-| `git tag`, `git checkout <tag>`, `git describe` | Git → Tags; deployed-version label | 5 | |
-| `git reset --hard origin/<branch>` | Git → more → Reset to remote (typed confirmation) | 5 | |
-| `git reflog`, `git reset --hard HEAD@{1}` | Git → more → Reflog; Undo last pull | 5 | |
-| `git revert` | Git → Log → Revert commit | 5 | |
-| `git clean -nd`, `git clean -fd` | Git → Status → Clean untracked (preview first) | 5 | |
-| `git clone` | Files: Clone a repository here (account popup) | 5 | |
-| `git submodule update --init --recursive` | Git → more → Update submodules | 5 | |
-| `git remote get-url`, `set-url` | Git → more → Remote URL | 5 | |
-| `git commit`, `git push` | Git → more → Commit, Push | 5 | |
-| `git config --global --add safe.directory` | Offered as a one-click fix for the "dubious ownership" error | 5 | |
+| `git status`, `git diff` | Git bar; Git → Status (changed files with diff) | 5 | yes |
+| `git fetch --prune` | Git bar: Fetch (account popup) | 5 | yes |
+| `git pull` (`--ff-only`, `--rebase`, `--autostash`) | Git bar: Pull (account popup) | 5 | yes |
+| `git log HEAD..@{u}`, `git diff --stat HEAD..@{u}` | Git: Incoming changes preview | 5 | yes |
+| `git switch`, `git checkout`, `git branch`, `git branch -d` | Git: Switch branch (searchable), create, delete | 5 | yes |
+| `git stash`, `git stash pop`, `git restore` | Git → Status: stash, pop, discard | 5 | yes |
+| `git log`, `git log -- <file>`, `git blame` | Git → Log; file history and blame from the file's menu | 5 | yes |
+| `git tag`, `git checkout <tag>`, `git describe` | Git → Tags; deployed-version label | 5 | yes |
+| `git reset --hard origin/<branch>` | Git → more → Reset to remote (typed confirmation) | 5 | yes |
+| `git reflog`, `git reset --hard HEAD@{1}` | Git → more → Reflog; Undo last pull | 5 | yes |
+| `git revert` | Git → Log → Revert commit | 5 | yes |
+| `git clean -nd`, `git clean -fd` | Git → Status → Clean untracked (preview first) | 5 | yes |
+| `git clone` | Files: Clone a repository here (account popup) | 5 | yes |
+| `git submodule update --init --recursive` | Git → more → Update submodules | 5 | yes |
+| `git remote get-url`, `set-url` | Git → more → Remote URL | 5 | yes |
+| `git commit`, `git push` | Git → more → Commit, Push | 5 | yes |
+| `git config --global --add safe.directory` | Offered as a one-click fix for the "dubious ownership" error | 5 | yes |
 | `git cherry-pick`, `git worktree`, `git bisect`, `git rebase -i` | Terminal only: development work, rare on servers that only pull | - | |
 
 ## Web server and certificates

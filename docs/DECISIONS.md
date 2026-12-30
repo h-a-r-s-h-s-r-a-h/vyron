@@ -162,3 +162,22 @@ Named by the brief, with SQLite built in, for `history.sqlite`.
 
 - `@xterm/xterm` with its fit, search, web-links, webgl and unicode11 add-ons, as the brief names them. They load with the
   first terminal. When a graphics driver is missing, the normal drawing is used.
+
+## D-027 — Credentials for one git command (2026-12-30)
+
+- **Token:** as the brief describes, with three additions. The helper answers only for the host of the account. The rewrite
+  uses the real start of the remote address, so other users and ports work as well. Git's background maintenance is off for
+  that command, because it would keep the token in its environment afterwards.
+- **Key:** a folder in memory that is removed by a trap. Agent forwarding was considered: it would put the agent within reach of
+  every process of that user while git runs, and needs `AllowAgentForwarding` on the server.
+- **A key's passphrase** is used in VYRON; the server gets the opened key for the length of the command.
+- **A password inside the remote address** is not overridden silently. VYRON refuses and offers to remove it.
+
+## D-028 — `reqwest` (2026-12-30)
+
+Only to ask a git host who a token belongs to. Redirects are not followed, so the token cannot travel to another host.
+TLS uses the certificates of the operating system.
+
+## D-029 — "What now" after a failure goes through the account list again (2026-12-30)
+
+- **Reason:** the brief asks for the account at every network action. The last account is already chosen, so it costs one key.

@@ -37,7 +37,7 @@ Consequences, stated once and referred to below:
 | 2 | Servers, connections, probe, activity log | **Done on Linux**; macOS and Windows not run |
 | 3 | Files, editor, transfers, drag-and-drop | **Done on Linux** except dropping from a real desktop (untested); macOS and Windows not run |
 | 4 | Terminal and dock | **Done on Linux**; drawing by a graphics driver and macOS/Windows not run |
-| 5 | Git accounts, git panel, account popup | Not started |
+| 5 | Git accounts, git panel, account popup | **Done on Linux**; checking a token with a real host and macOS/Windows not run |
 | 6 | Projects, commands, deploy, history, rollback | Not started |
 | 7 | Overview metrics, spikes, processes, ports, fleet home | Not started |
 | 8 | Docker | Not started |
@@ -214,6 +214,25 @@ Not verified: typing with an input method (IME), system notifications, copy and 
 Known limit: after a lost connection a terminal opens in its last folder with bash and fish; with other shells it opens in
 the folder it started in.
 
+## Milestone 5: git — done on Linux
+
+Checked on 30 December 2026. Guide: `docs/guides/GIT.md`.
+
+| Item | Verified how |
+|---|---|
+| Accept: pull with a token when the remote is in SSH form and in HTTPS form | `tests/git.rs` on Debian and Alpine, against a git server with HTTPS and private repositories |
+| Accept: two accounts work only for their own repositories | `tests/git.rs`: four clones, two succeed and two are refused |
+| Accept: no trace of the token | `tests/git.rs`: while pulling and pushing, the arguments of all processes are recorded; afterwards all files in the home folders, `/etc`, `/tmp`, `/run`, `/dev/shm` and `/var` are searched, with a credential store switched on. Nothing found on both servers |
+| Accept: switching to a branch that exists only on the remote | `tests/git.rs` |
+| A key account: the key lies in memory, readable only by its owner, and is gone afterwards | `tests/git.rs` with a protected key, on both servers |
+| Stash, discard, clean, commit, revert, reset, rebase, conflict, abort, reflog, blame, trust | `tests/git.rs`; the first group on both servers |
+| Popup with two keys, fixes for failures, all views at four sizes | `e2e/git.spec.ts` with a pretend repository; pictures reviewed |
+
+Found on the way: Alpine has no `ssh` program by default, which looked like a refused account. It has its own message now.
+
+Not verified: asking GitHub, GitLab, Bitbucket or Gitea who a token belongs to (tested only against a pretend host), pictures
+of accounts, submodules with real content, very large repositories.
+
 ---
 
 ## Unverified or unfinished (running list)
@@ -222,4 +241,4 @@ the folder it started in.
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. Milestones 5–14: see the table above.
+5. Milestones 6–14: see the table above.

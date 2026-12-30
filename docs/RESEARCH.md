@@ -347,3 +347,7 @@ a trash that never overwrites (A3-01 to A3-05) are what users of other tools mis
 ### Milestone 4, 30 December 2026
 
 No new candidate. Joining existing `tmux` and `screen` sessions was already in the command list and is built.
+
+### Milestone 5, 30 December 2026
+
+No new candidate. The six additions A5-01 to A5-06 cover what was found in other git tools for servers.

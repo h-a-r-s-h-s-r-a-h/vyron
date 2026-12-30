@@ -133,14 +133,43 @@ Also in: milestone 12.
 
 ## Milestone 5: Git
 
-| ID | Feature | Also in | Status |
-|---|---|---|---|
-| A5-01 | Preview of incoming commits and files before a pull; "remote has new commits" badge | - | `listed` |
-| A5-02 | Deployed-version label that also works on a detached HEAD (`git describe`) | - | `listed` |
-| A5-03 | Compare two refs (deployed commit against a tag or branch) | - | `listed` |
-| A5-04 | Reflog view and "undo last pull" | - | `listed` |
-| A5-05 | Clean untracked files, with a dry-run preview first | - | `listed` |
-| A5-06 | Git: file history and blame, revert, deploy a tag or commit | 6 | `listed` |
+### A5-01 Preview of incoming commits; mark for new commits
+
+- **Status:** `accepted`
+- **What to build:** the git bar shows how many commits the remote has that the server does not have, as of the last fetch. It opens the list of commits and changed files, with **Pull**.
+- **Accept:** on the rig, after a fetch the preview lists exactly the new commit and its file, and the pull brings it.
+
+### A5-02 Label of the deployed version
+
+- **Status:** `accepted`
+- **What to build:** the bar shows `git describe --tags`, also when no branch is checked out.
+- **Accept:** on the rig, a checked-out tag is shown by its name.
+
+### A5-03 Compare two versions
+
+- **Status:** `accepted`
+- **What to build:** **Compare versions** takes any two branches, tags or commits and lists commits and files between them.
+- **Accept:** on the rig, `v1.0.0` against `main` lists the one commit between them.
+
+### A5-04 Reflog and undoing a pull
+
+- **Status:** `accepted`
+- **What to build:** the reflog with **Reset to this**; **Undo the last pull** goes back to the state before it. Both need the branch name typed.
+- **Accept:** on the rig, after the reset the file has its content from before the pull. Undo is refused when the last change was not a pull.
+
+### A5-05 Delete untracked files with a preview
+
+- **Status:** `accepted`
+- **What to build:** **Delete new files** lists what would be deleted first. Ignored files are never touched.
+- **Accept:** on the rig, the preview names exactly the new file and only that file is deleted.
+
+### A5-06 File history, line authors, revert, checking out a version
+
+Also in: milestone 6.
+
+- **Status:** `accepted`
+- **What to build:** in the menu of a file: **Git history** and **Who changed each line**. In the history: **Revert this commit** and **Check out this version**.
+- **Accept:** on the rig, the history of a file lists only its commits, the author view shows the last commit of a line, and a revert creates a commit.
 
 
 ## Milestone 6: Projects and deploy
