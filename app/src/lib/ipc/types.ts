@@ -229,6 +229,8 @@ export interface Project {
   ask_account: boolean;
   branch: string;
   env_files: string[];
+  /** Relative to the folder, or full paths. A folder stands for its newest file. */
+  logs: string[];
   health: ProjectHealth | null;
   commands: ProjectCommand[];
   restart: string;
@@ -729,4 +731,61 @@ export interface DatabaseInfo {
   connections: number;
   most_connections: number;
   databases: { name: string; bytes: number | null }[];
+}
+
+/** See `services/mod.rs`. */
+export type ServiceManager = 'systemd' | 'openrc' | 'sysv' | 'supervisor' | 'pm2';
+export type ServiceState = 'running' | 'done' | 'stopped' | 'failed' | 'changing' | 'unknown';
+export type ServiceAction =
+  | 'start'
+  | 'stop'
+  | 'restart'
+  | 'reload'
+  | 'enable'
+  | 'disable'
+  | 'delete'
+  | 'reset'
+  | 'refresh'
+  | 'save';
+
+export interface Service {
+  id: string;
+  name: string;
+  description: string;
+  state: ServiceState;
+  /** The word of the manager itself. */
+  said: string;
+  enabled: boolean | null;
+  /** Started by something else, so it is neither on nor off. */
+  fixed: boolean;
+  memory: number | null;
+  cpu: number | null;
+  restarts: number;
+  /** Seconds it has been running. */
+  age: number | null;
+  pid: number | null;
+  logs: string[];
+}
+
+export interface ServiceDetail {
+  status: string;
+  files: { path: string; text: string }[];
+}
+
+export interface Timer {
+  id: string;
+  description: string;
+  active: boolean;
+  enabled: boolean | null;
+  unit: string;
+  when: string;
+  next: string;
+  last: string;
+}
+
+export interface LogFile {
+  path: string;
+  size: number;
+  changed: number;
+  readable: boolean;
 }

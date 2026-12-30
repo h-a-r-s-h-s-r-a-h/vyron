@@ -26,6 +26,7 @@ const site = (server: string, path: string): Project => ({
   ask_account: true,
   branch: 'main',
   env_files: ['.env'],
+  logs: ['storage/logs'],
   health: null,
   commands: [
     button('c1', 'Install', 'composer install --no-dev --optimize-autoloader', 'package'),

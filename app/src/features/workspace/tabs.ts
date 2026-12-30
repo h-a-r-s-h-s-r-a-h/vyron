@@ -6,8 +6,10 @@ import type { ServerTab } from '$lib/stores/layout.svelte';
 import DatabaseTab from '../databases/DatabaseTab.svelte';
 import DockerTab from '../docker/DockerTab.svelte';
 import FilesTab from '../files/FilesTab.svelte';
+import LogsTab from '../logs/LogsTab.svelte';
 import ProcessesTab from '../processes/ProcessesTab.svelte';
 import ProjectsTab from '../projects/ProjectsTab.svelte';
+import ServicesTab from '../services/ServicesTab.svelte';
 import TunnelsTab from '../tunnels/TunnelsTab.svelte';
 import OverviewTab from './OverviewTab.svelte';
 
@@ -40,6 +42,18 @@ export const TABS: WorkspaceTab[] = [
         ? undefined
         : 'Docker and Podman are not installed on this server.',
   },
+  {
+    id: 'services',
+    label: 'Services',
+    view: ServicesTab,
+    missing: (probe) =>
+      ['systemd', 'rc-service', 'service', 'supervisorctl', 'pm2'].some((tool) =>
+        probe.tools.includes(tool),
+      )
+        ? undefined
+        : 'This server has no manager of services that VYRON knows.',
+  },
+  { id: 'logs', label: 'Logs', view: LogsTab },
   { id: 'database', label: 'Database', view: DatabaseTab },
   { id: 'tunnels', label: 'Tunnels', view: TunnelsTab },
 ];

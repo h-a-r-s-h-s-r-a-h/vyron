@@ -33,6 +33,7 @@
   let stack = $state('0');
   let project = $state(untrack(() => copy(0)));
   let envFiles = $state(untrack(() => project.env_files.join(', ')));
+  let logFiles = $state(untrack(() => project.logs.join(', ')));
   const isNew = untrack(() => !project.id);
 
   const NO_HEALTH: ProjectHealth = {
@@ -128,6 +129,12 @@
       });
   }
 
+  const listOf = (text: string) =>
+    text
+      .split(',')
+      .map((file) => file.trim())
+      .filter(Boolean);
+
   async function save() {
     busy = true;
     failure = undefined;
@@ -137,10 +144,8 @@
         do: 'save_project',
         project: {
           ...$state.snapshot(project),
-          env_files: envFiles
-            .split(',')
-            .map((file) => file.trim())
-            .filter(Boolean),
+          env_files: listOf(envFiles),
+          logs: listOf(logFiles),
           health: health.url.trim()
             ? {
                 ...$state.snapshot(health),
@@ -196,6 +201,12 @@
         hint="A deploy stops when another branch is checked out."
       />
       <TextField label="Env files" mono bind:value={envFiles} hint="Separate with commas." />
+      <TextField
+        label="Log files"
+        mono
+        bind:value={logFiles}
+        hint="Separate with commas. Of a folder, the newest file is shown."
+      />
       <Select
         label="Git account"
         value={project.account ?? ''}

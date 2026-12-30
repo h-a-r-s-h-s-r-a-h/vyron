@@ -131,6 +131,7 @@ const probe: Probe = {
     'systemctl',
     'journalctl',
     'pm2',
+    'supervisorctl',
     'nginx',
     'ss',
     'tar',

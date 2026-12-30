@@ -4,6 +4,7 @@
   import { Button, Checkbox, Select, TextField } from '$lib/design';
   import { highlight, type LogLine, matcher } from '$lib/log-lines';
   import type { Log } from '$lib/stores/logs.svelte';
+  import { servers } from '$lib/stores/servers.svelte';
 
   interface Props {
     log: Log;
@@ -117,6 +118,12 @@
       <TextField label="Until" placeholder="now" bind:value={log.until} />
       <Button type="submit">Show</Button>
     </form>
+  {/if}
+  {#if log.refused && servers.get(log.source.server)?.sudo.kind !== 'none'}
+    <p class="bar">
+      This user cannot read all of it.
+      <Button onclick={() => log.useSudo()}>Read it with sudo</Button>
+    </p>
   {/if}
   <div
     bind:this={list}

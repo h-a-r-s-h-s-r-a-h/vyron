@@ -23,6 +23,8 @@ export interface LogSource {
   /** Options this source knows. */
   times?: boolean;
   timestamps?: boolean;
+  /** The same can be read as root. */
+  sudo?: boolean;
   /** Writes the whole log to a file of this computer. */
   save?: { area: string; request: { do: string; [field: string]: unknown } };
 }
@@ -44,6 +46,7 @@ export class Log {
   since = $state('');
   until = $state('');
   timestamps = $state(false);
+  root = $state(false);
 
   #stream: Stream | undefined;
   #turn = 0;
@@ -51,6 +54,7 @@ export class Log {
   #frame: number | undefined;
 
   constructor(readonly source: LogSource) {
+    this.root = source.request['root'] === true;
     void this.follow();
   }
 
@@ -82,6 +86,7 @@ export class Log {
           follow: !this.until,
           ...(this.since ? { since: this.since } : {}),
           ...(this.until ? { until: this.until } : {}),
+          ...(this.root ? { root: true } : {}),
           ...(this.timestamps ? { timestamps: true } : {}),
         },
         (bytes) => {
@@ -95,6 +100,23 @@ export class Log {
     } catch (thrown) {
       over(toIpcError(thrown));
     }
+  }
+
+  /** This user may not read it, or sees only a part. */
+  get refused(): boolean {
+    if (!this.source.sudo || this.root) return false;
+    return this.lines
+      .slice(0, 20)
+      .some(({ text }) =>
+        /permission denied|not seeing messages from other users|insufficient permissions/i.test(
+          text,
+        ),
+      );
+  }
+
+  useSudo(): void {
+    this.root = true;
+    void this.follow();
   }
 
   #add(lines: LogLine[]): void {
@@ -140,13 +162,18 @@ export class Log {
   }
 
   async save(): Promise<void> {
-    const { save, server, title } = this.source;
+    const { source, root } = this;
+    const { save, server, title } = source;
     if (!save) return;
     const name = `${title.replace(/[^\w.-]+/g, '-')}.log`;
     try {
       const to = await pickSavePath('Save the whole log', name);
       if (!to) return;
-      await serverCall(server, save.area, { ...save.request, to });
+      await serverCall(server, save.area, {
+        ...save.request,
+        ...(save.area === 'logs' ? { log: { ...source.request, root } } : {}),
+        to,
+      });
       toasts.ok('The log was saved.');
     } catch (thrown) {
       report(thrown);
@@ -177,6 +204,47 @@ class Logs {
     this.list = [...this.list, log];
     this.#current = log.key;
     return log;
+  }
+
+  /** Follows files. Several of them are mixed, each part with its name. */
+  file(server: string, paths: string[], title = paths[0] ?? '', root = false): void {
+    this.#open(server, title, { what: 'file', paths, ...(root ? { root } : {}) });
+  }
+
+  journal(
+    server: string,
+    title: string,
+    choice: { unit?: string; level?: string; boot?: boolean } = {},
+    root = false,
+  ): void {
+    this.#open(server, title, { what: 'journal', ...choice, ...(root ? { root } : {}) }, true);
+  }
+
+  kernel = (server: string) => this.#open(server, 'Kernel', { what: 'kernel' }, true);
+
+  /** A program of Supervisor. */
+  program = (server: string, name: string, root: boolean) =>
+    this.#open(server, name, { what: 'supervisor', name, ...(root ? { root } : {}) });
+
+  /** Looks through a file and its older versions. */
+  older(server: string, path: string, words: string, root = false): void {
+    this.open({
+      server,
+      title: `“${words}” in ${path.split('/').pop() ?? path}`,
+      request: { kind: 'log', what: 'search', path, words, ...(root ? { root } : {}) },
+      sudo: true,
+    });
+  }
+
+  #open(server: string, title: string, what: Record<string, unknown>, times = false): void {
+    this.open({
+      server,
+      title,
+      request: { kind: 'log', ...what },
+      sudo: true,
+      times,
+      save: { area: 'logs', request: { do: 'save' } },
+    });
   }
 
   show(log: Log): void {

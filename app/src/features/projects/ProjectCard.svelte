@@ -8,7 +8,8 @@
   import { type EnvComparison, type GitStatus, type Project, serverCall } from '$lib/ipc';
   import { files } from '$lib/stores/files.svelte';
   import { layout } from '$lib/stores/layout.svelte';
-  import { projects, shortCommit } from '$lib/stores/projects.svelte';
+  import { logs } from '$lib/stores/logs.svelte';
+  import { placeOf, projects, shortCommit } from '$lib/stores/projects.svelte';
   import { report, servers } from '$lib/stores/servers.svelte';
   import { terminals } from '$lib/stores/terminals.svelte';
 
@@ -93,6 +94,10 @@
     ...project.env_files.slice(1).map((file) => ({
       label: `Edit ${file}`,
       run: () => void projects.editEnv(project, file),
+    })),
+    ...project.logs.map((file) => ({
+      label: `Follow ${file}`,
+      run: () => logs.file(project.server, [placeOf(project, file)], `${project.name}: ${file}`),
     })),
     { label: 'Edit project', separator: true, run: () => projects.edit(project) },
     {
