@@ -18,15 +18,15 @@ jobs:
           - { os: macos-latest, args: '--target universal-apple-darwin --bundles dmg' }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Linux build libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev \
             libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -34,16 +34,29 @@ jobs:
       - if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --dir app tauri build ${{ matrix.args }}
+      - name: Build
+        env:
+          # Only needed for updates of the app; see docs/guides/RELEASE.md.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm --dir app tauri build ${{ matrix.args }}
+      - name: Check that the whole app is signed the same way
+        if: runner.os == 'macOS'
+        run: |
+          dmg=$(find target -name '*.dmg' | head -n 1)
+          hdiutil attach "$dmg" -mountpoint /tmp/vyron -nobrowse
+          codesign --verify --deep --strict /tmp/vyron/VYRON.app
+          hdiutil detach /tmp/vyron
       - name: Collect installers
         shell: bash
         run: |
           mkdir -p out
           find target -path '*/release/bundle/*' -type f \
-            \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' \) \
+            \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' \
+               -o -name '*.app.tar.gz' -o -name '*.sig' \) \
             -exec cp {} out/ \;
           ls -l out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: installers-${{ runner.os }}
           path: out/
@@ -53,10 +66,17 @@ jobs:
     needs: build
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: out
           merge-multiple: true
+      - name: Describe the update for installed apps
+        run: |
+          if ls out/*.sig >/dev/null 2>&1; then
+            node scripts/latest-json.mjs out "${GITHUB_REF_NAME#v}" \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          fi
       - run: cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Create a draft release
         env:
