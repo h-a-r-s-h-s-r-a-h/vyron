@@ -22,7 +22,7 @@ pub(crate) use verify::owner;
 use crate::core::{Session, json};
 use crate::error::{Error, ErrorCode, Result};
 use crate::files::{RemotePath, check_name};
-use crate::ssh::{Chunk, Exit, Script};
+use crate::ssh::{Chunk, Exit, Output, Script};
 use crate::store::{GitAccount, GitChoice};
 
 /// Output kept to explain a failure.
@@ -242,14 +242,18 @@ pub(crate) async fn run_network(
     Err(explain(action.title(), &session.core.redact(&said)))
 }
 
-async fn run(session: &Session, action: &str, script: Script) -> Result<Vec<u8>> {
-    let output = session.job(action, script).output().await?;
+fn finished(session: &Session, action: &str, output: Output) -> Result<Vec<u8>> {
     if output.exit.is_success() {
         return Ok(output.out);
     }
     let said = [output.err, output.out].concat();
     let said = String::from_utf8_lossy(&said);
     Err(explain(action, &session.core.redact(&said)))
+}
+
+async fn run(session: &Session, action: &str, script: Script) -> Result<Vec<u8>> {
+    let output = session.job(action, script).output().await?;
+    finished(session, action, output)
 }
 
 async fn text(session: &Session, action: &str, script: Script) -> Result<String> {
@@ -259,8 +263,17 @@ async fn text(session: &Session, action: &str, script: Script) -> Result<String>
 
 pub(crate) async fn status(session: &Session, path: &RemotePath) -> Result<read::Status> {
     let script = read::status_script(path)?;
-    let bytes = run(session, "Look at the repository", script).await?;
-    Ok(read::parse_status(&bytes))
+    // The interface looks again after every change and in every folder.
+    let output = session
+        .job("Look at the repository", script)
+        .repeated()
+        .output()
+        .await?;
+    Ok(read::parse_status(&finished(
+        session,
+        "Look at the repository",
+        output,
+    )?))
 }
 
 /// A name of a commit, branch or tag that git cannot mistake for an option.
