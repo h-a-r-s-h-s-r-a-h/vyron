@@ -25,14 +25,17 @@
     void import('./setup').then((loaded) => (tools = loaded));
   });
 
+  const loaded = $derived(document.saved !== undefined);
+
   // One editor per document and revision; the state survives while it is not on screen.
+  // Saving changes `document.saved` and must not make a new one: typing goes on.
   $effect(() => {
     const { revision } = document;
-    if (!host || !tools || !document.saved) return;
+    if (!host || !tools || !loaded) return;
     const parent = host;
     const { createEditor, textOf } = tools;
-    const { saved } = document;
     const created = untrack(() => {
+      const saved = document.saved ?? { text: '' };
       const { pending } = document;
       const editor = createEditor(
         parent,
