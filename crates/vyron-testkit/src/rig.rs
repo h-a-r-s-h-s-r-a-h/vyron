@@ -12,8 +12,8 @@ use std::time::{Duration, Instant};
 
 use crate::docker::{self, ExecOutput, LABEL, NETWORK, RigError};
 
-const START_TIMEOUT: Duration = Duration::from_secs(40);
-const DATABASE_TIMEOUT: Duration = Duration::from_secs(120);
+/// Long, because all tests together keep Docker busy.
+const START_TIMEOUT: Duration = Duration::from_secs(120);
 const POLL: Duration = Duration::from_millis(100);
 
 /// Whether the rig can run on this machine (a Docker daemon answers).
@@ -326,9 +326,11 @@ impl SshServer {
             }
         }
         if flavor == Flavor::Systemd {
-            // systemd manages the groups of its own container only, without other rights.
+            // systemd manages the groups of its own container only, and firewalls its network.
             options.extend(
                 [
+                    "--cap-add",
+                    "NET_ADMIN",
                     "--security-opt",
                     "writable-cgroups=true",
                     "--cgroupns",
@@ -810,7 +812,7 @@ pub fn mysql() -> Result<Database, RigError> {
         sh_quote(Database::PASSWORD),
         Database::USER
     );
-    container.wait_until("MySQL", DATABASE_TIMEOUT, || {
+    container.wait_until("MySQL", START_TIMEOUT, || {
         container
             .exec(None, &probe)
             .is_ok_and(|output| output.success())
@@ -851,7 +853,7 @@ pub fn postgres() -> Result<Database, RigError> {
         Database::USER,
         Database::NAME
     );
-    container.wait_until("PostgreSQL", DATABASE_TIMEOUT, || {
+    container.wait_until("PostgreSQL", START_TIMEOUT, || {
         container
             .exec(None, &probe)
             .is_ok_and(|output| output.success())

@@ -22,6 +22,8 @@ const works = (command, args) => spawnSync(command, args, { stdio: 'ignore', she
 const node = (...args) => [process.execPath, args, root];
 const pnpm = (...args) => ['pnpm', args, app];
 const cargo = (...args) => ['cargo', args, root];
+/** Compiling uses every core; the browser tests beside it measure time and go first. */
+const compile = (...args) => (shell ? cargo(...args) : ['nice', ['-n', '10', 'cargo', ...args], root]);
 
 // Where the desktop shell can be compiled: here, in the build container, or nowhere.
 const guiHere = process.platform !== 'linux' || works('pkg-config', ['--exists', 'webkit2gtk-4.1']);
@@ -49,8 +51,8 @@ const lanes = [
     ['rust format', cargo('fmt', '--all', '--check')],
   ],
   [
-    ['rust lint', cargo('clippy', '--all-targets', '--', '-D', 'warnings')],
-    ['rust test build', cargo('test', '--no-run')],
+    ['rust lint', compile('clippy', '--all-targets', '--', '-D', 'warnings')],
+    ['rust test build', compile('test', '--no-run')],
     // Separate programs with containers of their own, so they can run side by side.
     {
       together: [

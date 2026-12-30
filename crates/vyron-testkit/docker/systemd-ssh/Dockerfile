@@ -7,10 +7,10 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       systemd systemd-sysv dbus openssh-server sudo procps iproute2 curl ca-certificates gzip openssl \
-      nginx apache2 certbot cron ufw iptables supervisor nodejs npm \
+      nginx apache2 caddy php-fpm certbot cron ufw firewalld polkitd iptables needrestart supervisor nodejs npm \
  && npm install -g pm2 \
  && rm -rf /var/lib/apt/lists/* /root/.npm \
- && systemctl disable apache2 ufw \
+ && systemctl disable apache2 caddy ufw firewalld \
  && systemctl mask systemd-udevd.service systemd-modules-load.service systemd-sysctl.service \
       sys-kernel-config.mount sys-kernel-debug.mount sys-kernel-tracing.mount dev-hugepages.mount dev-mqueue.mount
 
@@ -30,6 +30,9 @@ RUN printf '[Unit]\nDescription=Writes a line every second\n[Service]\nExecStart
  && printf '[Unit]\nDescription=Every night\n[Timer]\nOnCalendar=*-*-* 03:00:00\nOnBootSec=5min\n[Install]\nWantedBy=timers.target\n' > /etc/systemd/system/nightly.timer \
  && printf '[program:queue]\ncommand=/bin/sh -c "while :; do echo working; sleep 1; done"\n' > /etc/supervisor/conf.d/queue.conf \
  && systemctl enable ticker.service broken.service nightly.timer
+
+# firewalld asks polkit, whose own unit needs rights that this container does not have.
+RUN printf '[Service]\nType=dbus\nBusName=org.freedesktop.PolicyKit1\nExecStart=/usr/lib/polkit-1/polkitd --no-debug\n' > /etc/systemd/system/polkit.service
 
 COPY entrypoint.sh /usr/local/bin/rig-entrypoint
 RUN chmod +x /usr/local/bin/rig-entrypoint

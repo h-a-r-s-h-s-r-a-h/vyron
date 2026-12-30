@@ -337,8 +337,11 @@ async fn logs() {
     let log = app.watch(&id, follow).unwrap();
     log.wait_for("tick").await;
     let before = log.said().matches("tick").count();
-    tokio::time::sleep(Duration::from_millis(2500)).await;
-    assert!(log.said().matches("tick").count() > before);
+    let until = Instant::now() + Duration::from_secs(20);
+    while log.said().matches("tick").count() <= before {
+        assert!(Instant::now() < until, "the journal does not go on");
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
     app.core.stream_close(log.id);
     let errors =
         json!({ "what": "journal", "level": "error", "boot": true, "since": "1h", "root": true });
