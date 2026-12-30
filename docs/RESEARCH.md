@@ -361,3 +361,8 @@ roadmap: they change the layout of the server.
 
 Compared with the monitors listed above. No new candidate. Not taken over: the history of days, which needs a program on the
 server.
+
+### Milestone 8, 30 December 2026
+
+Compared with the Docker tools listed above. No new candidate. Not taken over: editing a container by creating it again, because
+a compose file is the better place for that.

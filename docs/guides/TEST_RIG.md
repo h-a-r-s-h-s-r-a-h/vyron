@@ -12,6 +12,7 @@ Code: `crates/vyron-testkit/`. Image definitions: `crates/vyron-testkit/docker/`
 |---|---|---|
 | Debian SSH server | `vyron_testkit::debian()` | GNU tools, bash, `sudo`, git, PAM (keyboard-interactive logins), PuTTY key tools, Docker CLI |
 | Alpine SSH server | `vyron_testkit::alpine()` | BusyBox tools, no bash, no systemd: proves every remote script is portable |
+| Docker server | `vyron_testkit::docker_server()` | SSH server with its own Docker engine, Podman and a local registry. Runs privileged; the engine of your computer is never used |
 | Git over HTTPS | `vyron_testkit::git_http()` | Private repositories with two different users, for the account popup and token tests |
 | MySQL 8.4 | `vyron_testkit::mysql()` | Database feature |
 | PostgreSQL 18 | `vyron_testkit::postgres()` | Database feature |

@@ -219,3 +219,26 @@ TLS uses the certificates of the operating system.
 ## D-037 — A spike is an alert (2026-12-30)
 
 - **Decision:** one mechanism with the limits of the brief (90%, three samples, disks at once) as its defaults.
+
+## D-038 — The test engine runs inside a container (2026-12-30)
+
+- **Brief:** the test server uses the Docker engine of the host.
+- **Decision:** a privileged container with its own engine.
+- **Reason:** the tests delete and prune. On the engine of the host that could reach containers of the developer.
+
+## D-039 — Sudo for Docker is chosen, not assumed (2026-12-30)
+
+- **Decision:** VYRON first tries without. When Docker refuses, a button offers sudo; the choice holds until VYRON closes.
+- **Reason:** sudo is only used for what the user asked for.
+
+## D-040 — Values of variables are hidden (2026-12-30)
+
+- **Reason:** passwords are often given to containers as variables. **Show values** shows them; they are not written down.
+
+## D-041 — A log keeps 5000 lines (2026-12-30)
+
+- **Reason:** a busy log would fill the memory. **Save** writes the whole log to a file without going through the window.
+
+## D-042 — No removal of limits (2026-12-30)
+
+- **Reason:** `docker update` can lower or raise a memory limit but not take it away. The form says so instead of failing.

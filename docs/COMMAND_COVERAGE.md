@@ -169,22 +169,22 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `docker ps -a`, `docker stats` | Docker → Containers (state, health, ports, CPU, memory) | 8 | |
-| `docker start, stop, restart, pause, unpause, kill, rm, rename` | Docker → Containers: row and bulk actions | 8 | |
-| `docker logs -f --tail --since --until --timestamps` | Docker → container → Logs | 8 | |
-| `docker exec -it … sh` | Docker → container → Shell (terminal tab) | 8 | |
-| `docker inspect` | Docker → container → Inspect | 8 | |
-| `docker top` | Docker → container → Processes | 8 | |
-| `docker cp` | Docker → container → Copy files in / out | 8 | |
-| `docker events` | Docker → Events | 8 | |
-| `docker update` | Docker → container → Restart policy and limits | 8 | |
-| `docker images`, `pull`, `rmi`, `image prune` | Docker → Images | 8 | |
-| `docker volume ls, inspect, create, rm, prune` | Docker → Volumes | 8 | |
-| `docker network ls, inspect, create, rm, connect, disconnect` | Docker → Networks | 8 | |
-| `docker system df`, `system prune`, `builder prune` | Docker → Disk usage (guarded prune) | 8 | |
-| `docker compose ls, ps, up, down, restart, pull, build, logs` | Docker → Stacks | 8 | |
-| `docker compose config` | Docker → Stacks → Validate (also before saving a compose file) | 8 | |
-| `docker compose up -d SVC`, `restart SVC`, `up --no-deps -d SVC` | Docker → Stacks → service actions | 8 | |
+| `docker ps -a`, `docker stats` | Docker → Containers (state, health, ports, CPU, memory) | 8 | yes |
+| `docker start, stop, restart, pause, unpause, kill, rm, rename` | Docker → Containers: row and bulk actions | 8 | yes |
+| `docker logs -f --tail --since --until --timestamps` | Docker → container → Logs | 8 | yes |
+| `docker exec -it … sh` | Docker → container → Shell (terminal tab) | 8 | yes |
+| `docker inspect` | Docker → container → Inspect | 8 | yes |
+| `docker top` | Docker → container → Processes | 8 | yes |
+| `docker cp` | Docker → container → Copy files in / out | 8 | yes |
+| `docker events` | Docker → Events | 8 | yes |
+| `docker update` | Docker → container → Restart policy and limits | 8 | yes |
+| `docker images`, `pull`, `rmi`, `image prune` | Docker → Images | 8 | yes |
+| `docker volume ls, inspect, create, rm, prune` | Docker → Volumes | 8 | yes |
+| `docker network ls, inspect, create, rm, connect, disconnect` | Docker → Networks | 8 | yes |
+| `docker system df`, `system prune`, `builder prune` | Docker → Disk usage (guarded prune) | 8 | yes |
+| `docker compose ls, ps, up, down, restart, pull, build, logs` | Docker → Stacks | 8 | yes |
+| `docker compose config` | Docker → Stacks → Validate (also before saving a compose file) | 8 | yes |
+| `docker compose up -d SVC`, `restart SVC`, `up --no-deps -d SVC` | Docker → Stacks → service actions | 8 | yes |
 | `docker port` + tunnel | Docker → container → Open in browser | 9 | |
 | `docker login`, `tag`, `push`, `save`, `load`, `history` | Terminal only for v1 (roadmap) | - | |
 

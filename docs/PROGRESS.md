@@ -40,7 +40,7 @@ Consequences, stated once and referred to below:
 | 5 | Git accounts, git panel, account popup | **Done on Linux**; checking a token with a real host and macOS/Windows not run |
 | 6 | Projects, commands, deploy, history, rollback | **Done on Linux**; real frameworks and macOS/Windows not run |
 | 7 | Overview metrics, spikes, processes, ports, fleet home | **Done on Linux**; macOS and Windows not run |
-| 8 | Docker | Not started |
+| 8 | Docker | **Done on Linux**; macOS and Windows not run |
 | 9 | Tunnels, database, backups | Not started |
 | 10 | Services, PM2, logs | Not started |
 | 11 | Web server, certificates, cron, firewall, packages, power, snippets | Not started |
@@ -276,6 +276,26 @@ for a service instead of half a second, and the count of late frames runs alone.
 Not verified: a real software RAID, a real out-of-memory kill, a kernel that is out of date (`needs-restarting`), notifications on
 a real desktop, servers with hundreds of cores or disks.
 
+## Milestone 8: Docker — done on Linux
+
+Checked on 30 December 2026. Guide: `docs/guides/DOCKER.md`. The tests use a server with an engine of its own inside a container,
+never the engine of the computer they run on.
+
+| Item | Verified how |
+|---|---|
+| Containers: list, values, start, stop, delete, rename, limits, copy, log, shell | `tests/docker.rs` against Docker 29 |
+| Stacks: find, start, one service, update, take down with volumes, check a file | `tests/docker.rs` |
+| Images, volumes, networks, disk use, cleaning up | `tests/docker.rs` |
+| Without the right to use Docker: a clear error, then sudo; read-only servers | `tests/docker.rs` |
+| Podman: list and basic actions | `tests/docker.rs` |
+| Log viewer: search, only matches, pause, time range, 5000 lines at most, server text shown as text | `e2e/docker.spec.ts`, `log-lines.test.ts` |
+| All parts at four window sizes | `e2e/docker.spec.ts`; screenshots looked at for 800 and 1280 |
+
+Also changed: tabs that do not fit are in a menu at the end of their row; what is typed while a terminal opens is no longer lost.
+
+Not verified: a container killed for memory, Docker older than 29, `podman-compose`, private registries, saving a log through the
+real file dialog.
+
 ---
 
 ## Unverified or unfinished (running list)
@@ -284,4 +304,4 @@ a real desktop, servers with hundreds of cores or disks.
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. Milestones 8–14: see the table above.
+5. Milestones 9–14: see the table above.

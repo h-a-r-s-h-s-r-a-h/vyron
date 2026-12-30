@@ -320,21 +320,83 @@ Also in: milestone 11.
 
 ## Milestone 8: Docker
 
-| ID | Feature | Also in | Status |
-|---|---|---|---|
-| A8-01 | One-click stack update: pull, recreate, prune the old image | - | `listed` |
-| A8-02 | Actions on one service inside a stack | - | `listed` |
-| A8-03 | Rebuild without cache, force recreate, guarded down-with-volumes | - | `listed` |
-| A8-04 | Validate a compose file before saving it | - | `listed` |
-| A8-05 | Logs for a time range | - | `listed` |
-| A8-06 | Volumes: used-by, size, create | - | `listed` |
-| A8-07 | Networks: create, remove, inspect, connect, disconnect | - | `listed` |
-| A8-08 | Prune unused images by age; view and prune the build cache | - | `listed` |
-| A8-09 | Restart policy and CPU/memory limits: show and change on a live container | - | `listed` |
-| A8-10 | Stack status that treats a one-shot container exiting 0 as fine | - | `listed` |
-| A8-11 | Alerts on the overview: unhealthy, restart loop, killed for memory | - | `listed` |
-| A8-12 | Memory shown in MB/GB next to percent | - | `listed` |
-| A8-13 | Docker: copy in and out, events, processes in a container, compose validation | - | `listed` |
+### A8-01 One-click stack update: pull, recreate, prune the old image
+
+- **Status:** `accepted`
+- **What to build:** **Docker → Stacks → Update**: pulls the images, creates the changed containers again and removes images without a name.
+- **Accept:** run against a real engine in `tests/docker.rs`; the button in `e2e/docker.spec.ts`.
+
+### A8-02 Actions on one service inside a stack
+
+- **Status:** `accepted`
+- **What to build:** each service of a stack has **Actions**: log, shell, start, restart, stop, update, build, create again.
+- **Accept:** `services: ['db']` stops only the database (browser test); one service restarted on a real engine.
+
+### A8-03 Rebuild without cache, force recreate, guarded down-with-volumes
+
+- **Status:** `accepted`
+- **What to build:** **More** of a stack: *Build without the cache*, *Create the containers again*, *Take down and delete volumes*. The last one asks for the name of the stack on production.
+- **Accept:** tasks run in `tests/docker.rs`; the question in the browser test.
+
+### A8-04 Validate a compose file before saving it
+
+- **Status:** `accepted`
+- **What to build:** saving a compose file asks Docker first. A complaint is shown and the file stays unsaved until **Save anyway**. The text goes to Docker through standard input; nothing is written.
+- **Accept:** `tests/docker.rs` (good and bad file); browser test.
+
+### A8-05 Logs for a time range
+
+- **Status:** `accepted`
+- **What to build:** **Time range** in the log: from and until, as `2h`, `30m` or a date.
+- **Accept:** browser test of the form; both ends of the range on a real engine in `tests/docker.rs`.
+
+### A8-06 Volumes: used-by, size, create
+
+- **Status:** `accepted`
+- **What to build:** **Docker → Volumes**: used by, size (when asked, because Docker reads every file for it), new volume. A volume in use cannot be deleted.
+- **Accept:** `tests/docker.rs`; browser test.
+
+### A8-07 Networks: create, remove, inspect, connect, disconnect
+
+- **Status:** `accepted`
+- **What to build:** **Docker → Networks**: new, delete, inspect with a double click, **Members** to connect and disconnect.
+- **Accept:** `tests/docker.rs`; browser test.
+
+### A8-08 Prune unused images by age; view and prune the build cache
+
+- **Status:** `accepted`
+- **What to build:** **Docker → Disk use → Clean up**: images without a name, unused images older than 30 days, all unused images, build cache and more, each with its own question.
+- **Accept:** `tests/docker.rs`; browser test.
+
+### A8-09 Restart policy and CPU/memory limits: show and change on a live container
+
+- **Status:** `accepted`
+- **What to build:** double click a container → **Limits**: restart policy, memory, processors. It says that compose replaces them.
+- **Accept:** read back from a real container in `tests/docker.rs`. A limit cannot be taken away again without a new container: Docker refuses that.
+
+### A8-10 Stack status that treats a one-shot container exiting 0 as fine
+
+- **Status:** `accepted`
+- **What to build:** a service that ended with 0 and has no restart policy does not make its stack *Partly running*.
+- **Accept:** unit test and a real stack in `tests/docker.rs`.
+
+### A8-11 Alerts on the overview: unhealthy, restart loop, killed for memory
+
+- **Status:** `accepted`
+- **What to build:** unhealthy, keeps restarting, killed for memory: on **Overview** and under *Needs attention* on the home view, looked for every 30 seconds.
+- **Accept:** unit test of the rules; browser test of both places. A container really killed for memory was not tried.
+
+### A8-12 Memory shown in MB/GB next to percent
+
+- **Status:** `accepted`
+- **What to build:** the container list shows MB and GB; details add the limit and the percentage.
+- **Accept:** browser test, looked at.
+
+### A8-13 Docker: copy in and out, events, processes in a container, compose validation
+
+- **Status:** `accepted`
+- **What to build:** **Copy files** in the details, **Follow events** under *Disk use*, **Programs** in the details, compose check when saving.
+- **Accept:** all four run in `tests/docker.rs`.
 
 
 ## Milestone 9: Tunnels and database

@@ -78,10 +78,13 @@ Available as BusyBox applets and therefore safe to rely on after a `command -v` 
 | Programs | `processes/list.sh`: `/proc/*/stat`, `/proc/*/cmdline`, `stat`, `getconf`; `detail.sh` for one of them | 7 |
 | Signal, priority | `processes/check.sh`, then `kill -s <signal> <pid>` or `renice <n> -p <pid>` | 7 |
 | Open ports | `processes/ports.sh`: `ss -tulpn`, else `netstat -tulpn` | 7 |
+| Docker, looking | `docker/list.sh`: `docker ps -a`, `docker inspect`; `docker stats --no-stream`, `images`, `volume ls`, `network ls`, `system df`, `top`, `compose config -q`; `docker/find.sh`: `find` for compose files | 8 |
+| Containers | `docker/mod.rs`: `docker start, stop, restart, pause, unpause, kill, rm, rename, update, cp`, `logs` for saving | 8 |
+| Images, volumes, networks | `docker/mod.rs`: `rmi`, `volume create, rm`, `network create, rm, connect, disconnect`, `… prune -f` | 8 |
+| Stacks, logs, events | `docker/stream.rs`: `docker compose -f <files> up, down, stop, restart, pull, build, logs`; `docker logs`, `events`, `pull` | 8 |
+| Shell in a container | `docker exec -it <id> sh -c …`, which starts `bash` or else `sh` | 8 |
 | Fetch a web address | `transfer/mod.rs`: `curl -fsSL --proto '=http,https'`, else `wget -q` | 3 |
 | Install a login key | `core/session.rs`: appends one line to `~/.ssh/authorized_keys`, sets modes 700 and 600 | 2 |
-| Metrics, processes, ports | - | 7 |
-| Docker | - | 8 |
 | Database, tunnels | - | 9 |
 | Services, logs | - | 10 |
 | Web server, certificates, cron, firewall, packages, power | - | 11 |
