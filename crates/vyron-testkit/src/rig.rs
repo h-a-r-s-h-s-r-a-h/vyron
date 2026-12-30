@@ -227,6 +227,8 @@ pub enum Flavor {
     Docker,
     /// Debian with MariaDB, PostgreSQL and PHP as services.
     Databases,
+    /// Debian with systemd, web servers, cron, a firewall, Supervisor and PM2.
+    Systemd,
 }
 
 /// A login that exists on the SSH test servers.
@@ -284,6 +286,16 @@ pub fn docker_on_disk() -> Result<SshServer, RigError> {
     SshServer::start_with(Flavor::Docker, true)
 }
 
+/// Starts a fresh Debian SSH server on which systemd manages the services.
+pub fn systemd() -> Result<SshServer, RigError> {
+    let server = SshServer::start(Flavor::Systemd)?;
+    // The first units may still be starting; one of them fails on purpose.
+    server
+        .exec_root("systemctl is-system-running --wait >/dev/null 2>&1; true")?
+        .into_stdout()?;
+    Ok(server)
+}
+
 /// Starts a fresh Debian SSH server that also runs MariaDB and PostgreSQL. Both have the user
 /// and database of [`Database`].
 pub fn databases() -> Result<SshServer, RigError> {
@@ -302,6 +314,7 @@ impl SshServer {
             Flavor::Alpine => ("alpine", "alpine-ssh"),
             Flavor::Docker => ("docker", "docker-ssh"),
             Flavor::Databases => ("databases", "database-ssh"),
+            Flavor::Systemd => ("systemd", "systemd-ssh"),
         };
         let image = docker::ensure_image(image_name)?;
         let mut options = vec!["-p".to_owned(), "127.0.0.1::22".to_owned()];
@@ -311,6 +324,24 @@ impl SshServer {
                 // Faster, and nothing waits for the disk of this computer.
                 options.extend(["--tmpfs", "/var/lib/docker"].map(str::to_owned));
             }
+        }
+        if flavor == Flavor::Systemd {
+            // systemd manages the groups of its own container only, without other rights.
+            options.extend(
+                [
+                    "--security-opt",
+                    "writable-cgroups=true",
+                    "--cgroupns",
+                    "private",
+                    "--tmpfs",
+                    "/run",
+                    "--tmpfs",
+                    "/run/lock",
+                    "--tmpfs",
+                    "/tmp",
+                ]
+                .map(str::to_owned),
+            );
         }
         let container = Container::start(kind, &image, &options, &[])?;
         let port = container.host_port(22)?;
@@ -398,7 +429,9 @@ impl SshServer {
         };
         let pass = passphrase.unwrap_or("");
         let ppk = match (self.flavor, passphrase) {
-            (Flavor::Alpine | Flavor::Docker | Flavor::Databases, _) => String::new(),
+            (Flavor::Alpine | Flavor::Docker | Flavor::Databases | Flavor::Systemd, _) => {
+                String::new()
+            }
             (Flavor::Debian, None) => {
                 r#"puttygen "$dir/key" -O private -o "$dir/key.ppk""#.to_owned()
             }

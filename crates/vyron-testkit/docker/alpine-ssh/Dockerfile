@@ -3,7 +3,7 @@
 FROM alpine:3
 LABEL vyron-test=1
 
-RUN apk add --no-cache openssh-server openssh-sftp-server openssh-keygen openssh-client git tar sudo ca-certificates
+RUN apk add --no-cache openssh-server openssh-sftp-server openssh-keygen openssh-client git tar sudo ca-certificates openrc
 
 RUN adduser -D -s /bin/ash vyron  && echo 'vyron:vyron-test-pw'   | chpasswd \
  && adduser -D -s /bin/ash deploy && echo 'deploy:deploy-test-pw' | chpasswd \
