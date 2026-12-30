@@ -17,6 +17,7 @@
   import { preferences } from '$lib/stores/settings.svelte';
   import { ui } from '$lib/stores/ui.svelte';
 
+  import AlertRules from './AlertRules.svelte';
   import PasswordForm from '../vault/PasswordForm.svelte';
 
   type NumberKey = {
@@ -237,6 +238,15 @@
           <h2>Live data</h2>
           {@render number('Overview updates every', 'metrics_interval', 1, 60, 'seconds')}
           {@render number('Server cards update every', 'fleet_interval', 10, 300, 'seconds')}
+        </section>
+
+        <section>
+          <h2>Alerts</h2>
+          <p>
+            VYRON watches the servers it is connected to while its window is open, and tells you
+            when one is overloaded. You can mute a server in its own settings.
+          </p>
+          <AlertRules bind:rules={settings.alerts} onchange={store} />
         </section>
 
         <section>

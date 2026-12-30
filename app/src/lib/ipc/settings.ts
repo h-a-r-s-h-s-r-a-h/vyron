@@ -1,4 +1,5 @@
 import { call } from './call';
+import type { AlertRule } from './types';
 
 export interface Settings {
   terminal_font: string;
@@ -11,6 +12,7 @@ export interface Settings {
   editor_word_wrap: boolean;
   metrics_interval: number;
   fleet_interval: number;
+  alerts: AlertRule[];
   pull_mode: 'fast_forward' | 'rebase';
   check_git_accounts: boolean;
   keep_run_output: number;

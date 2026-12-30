@@ -19,6 +19,7 @@
 
   import DeleteServer from '../servers/DeleteServer.svelte';
   import { serverMenu } from '../servers/server-menu';
+  import Chips from '../metrics/Chips.svelte';
   import ConnectionPanel from './ConnectionPanel.svelte';
   import { TABS } from './tabs';
 
@@ -84,6 +85,9 @@
         onselect={(id) => layout.selectTab(server.id, id)}
       />
     </div>
+    {#if active !== 'overview' && status.state === 'connected'}
+      <div class="chips"><Chips server={server.id} /></div>
+    {/if}
     <IconButton label="Server actions" aria-haspopup="menu" onclick={openMenu}>
       <Ellipsis size={16} />
     </IconButton>
@@ -164,7 +168,8 @@
     padding: var(--s-5);
   }
   @container main (max-width: 900px) {
-    .state {
+    .state,
+    .chips {
       display: none;
     }
   }

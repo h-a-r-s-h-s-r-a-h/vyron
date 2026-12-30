@@ -4,6 +4,7 @@ import type { Probe, Server } from '$lib/ipc';
 import type { ServerTab } from '$lib/stores/layout.svelte';
 
 import FilesTab from '../files/FilesTab.svelte';
+import ProcessesTab from '../processes/ProcessesTab.svelte';
 import ProjectsTab from '../projects/ProjectsTab.svelte';
 import OverviewTab from './OverviewTab.svelte';
 
@@ -20,4 +21,11 @@ export const TABS: WorkspaceTab[] = [
   { id: 'overview', label: 'Overview', view: OverviewTab },
   { id: 'files', label: 'Files', view: FilesTab },
   { id: 'projects', label: 'Projects', view: ProjectsTab },
+  {
+    id: 'processes',
+    label: 'Processes',
+    view: ProcessesTab,
+    missing: (probe) =>
+      probe.system === 'Linux' ? undefined : 'Programs are only shown for Linux servers.',
+  },
 ];

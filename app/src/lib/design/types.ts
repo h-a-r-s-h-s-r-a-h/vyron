@@ -25,6 +25,18 @@ export interface TabItem<Id extends string> {
   count?: number;
 }
 
+export interface TableColumn<Row> {
+  key: string;
+  label: string;
+  /** A track of a CSS grid: `80px`, `minmax(160px, 1fr)`. */
+  width: string;
+  /** What to sort by; a column without it cannot be sorted. Numbers start with the largest. */
+  sort?: (row: Row) => string | number;
+  numeric?: boolean;
+  /** Left out when the table is narrower than this many pixels. */
+  from?: number;
+}
+
 export interface MenuItem {
   label: string;
   run: () => void;

@@ -9,6 +9,7 @@ import type { AppInfo } from './app';
 import type { IpcErrorShape } from './errors';
 import { mockCore, mockListen } from './mock-core';
 import './mock-git';
+import { mockAlerts } from './mock-metrics';
 import './mock-projects';
 import { mockStreams } from './mock-streams';
 import type { Settings } from './settings';
@@ -39,6 +40,7 @@ let settings: Settings = {
   editor_word_wrap: false,
   metrics_interval: 2,
   fleet_interval: 15,
+  alerts: mockAlerts,
   pull_mode: 'fast_forward',
   check_git_accounts: true,
   keep_run_output: 50,

@@ -139,6 +139,10 @@
         bind:checked={server.production}
       />
       <Checkbox label="Read-only: refuse every change" bind:checked={server.read_only} />
+      <Checkbox
+        label="Mute alerts: record them without telling me"
+        bind:checked={server.mute_alerts}
+      />
       <Select label="Administrator rights (sudo)" bind:value={server.sudo.kind} options={SUDO} />
       {#if server.sudo.kind === 'saved'}
         <TextField

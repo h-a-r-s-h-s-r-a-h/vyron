@@ -32,6 +32,7 @@ export interface Server {
   color: string;
   production: boolean;
   read_only: boolean;
+  mute_alerts: boolean;
   start_folder: string;
   jump: string | null;
   sudo: Sudo;
@@ -284,6 +285,7 @@ export interface Overview {
   git_choices: GitChoice[];
   projects: Project[];
   last_runs: ProjectRun[];
+  spikes: Spike[];
   states: Record<string, Status>;
 }
 
@@ -392,6 +394,173 @@ export interface Conflict {
   incoming: ConflictSide;
 }
 
+export type Metric = 'cpu' | 'memory' | 'swap' | 'waiting' | 'disk' | 'inodes' | 'killed';
+
+export interface AlertRule {
+  metric: Metric;
+  on: boolean;
+  warn: number;
+  critical: number;
+  clear: number;
+  seconds: number;
+}
+
+export interface Mount {
+  path: string;
+  device: string;
+  kind: string;
+  size: number;
+  used: number;
+  available: number;
+  percent: number;
+  inodes: number;
+  inodes_used: number;
+  hours_left: number | null;
+}
+
+export interface Limit {
+  used: number;
+  max: number;
+}
+
+/** The values of a server at one moment. Bytes, percent, or per second. */
+export interface Sample {
+  time: number;
+  uptime: number;
+  cpu: {
+    total: number;
+    user: number;
+    system: number;
+    waiting: number;
+    steal: number;
+    interrupts: number;
+    cores: number[];
+    running: number;
+    blocked: number;
+  };
+  load: [number, number, number];
+  memory: {
+    total: number;
+    used: number;
+    cached: number;
+    available: number;
+    percent: number;
+    swap_total: number;
+    swap_used: number;
+    swap_percent: number;
+    swap_in: number;
+    swap_out: number;
+    dirty: number;
+    committed: number;
+  };
+  read: number;
+  written: number;
+  received: number;
+  sent: number;
+  disks: { name: string; read: number; written: number; busy: number; wait: number }[];
+  cards: {
+    name: string;
+    received: number;
+    sent: number;
+    errors: number;
+    drops: number;
+    counted: boolean;
+  }[];
+  mounts: Mount[];
+  /** Share of the last ten seconds in which programs waited for CPU, memory, disks. */
+  pressure: [number, number, number] | null;
+  killed: number;
+  open_files: Limit | null;
+  processes: Limit | null;
+  connections: Limit | null;
+  resent: number;
+  refused: number;
+  zombies: number;
+  stuck: number;
+  raids: {
+    name: string;
+    level: string;
+    disks: string;
+    healthy: boolean;
+    activity: string | null;
+  }[];
+}
+
+export interface MetricPoint {
+  time: number;
+  cpu: number;
+  memory: number;
+  read: number;
+  written: number;
+  received: number;
+  sent: number;
+}
+
+export interface MetricHistory {
+  points: MetricPoint[];
+  sample: Sample | null;
+}
+
+export interface Facts {
+  addresses: string[];
+  users: string[];
+  updates: number | null;
+  security: number | null;
+  reboot: boolean;
+  failed_units: string[];
+}
+
+export interface Spike {
+  id: number;
+  server: string;
+  metric: Metric;
+  subject: string;
+  level: 'warn' | 'critical';
+  time: number;
+  /** null while it goes on; -1 when nobody saw the end. */
+  seconds: number | null;
+  peak: number;
+}
+
+export interface SpikeDetail {
+  processes: { pid: number; user: string; cpu: number; memory: number; command: string }[];
+  log: string;
+}
+
+export interface Process {
+  pid: number;
+  parent: number;
+  name: string;
+  command: string;
+  user: string;
+  state: string;
+  cpu: number;
+  memory: number;
+  memory_percent: number;
+  age: number;
+  start: number;
+  nice: number;
+  threads: number;
+  own: boolean;
+}
+
+export interface ProcessDetail {
+  folder: string | null;
+  program: string | null;
+  open_files: number | null;
+  max_open_files: string | null;
+  limits: string[];
+  service: string | null;
+  environment: string[];
+}
+
+export interface Port {
+  protocol: string;
+  address: string;
+  port: number;
+  listeners: { pid: number; name: string }[];
+}
+
 export type CoreEvent =
   | { event: 'status'; server: string; status: Status }
   | { event: 'probe'; server: string; probe: Probe }
@@ -400,5 +569,6 @@ export type CoreEvent =
   | { event: 'servers_changed' }
   | { event: 'transfer'; transfer: Transfer }
   | { event: 'run'; run: ProjectRun }
+  | { event: 'spike'; spike: Spike }
   | { event: 'conflict'; conflict: Conflict }
   | { event: 'conflict_closed'; id: number };

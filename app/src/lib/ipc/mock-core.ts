@@ -48,6 +48,7 @@ const server = (fields: Partial<Server>): Server => ({
   color: '',
   production: false,
   read_only: false,
+  mute_alerts: false,
   start_folder: '',
   jump: null,
   sudo: { kind: 'ask' },
@@ -154,6 +155,7 @@ export const appRequests: Record<string, (request: Request) => unknown> = {
       git_choices: gitChoices,
       projects: mockProjects.saved,
       last_runs: mockProjects.last(),
+      spikes: [],
     }),
   save_git_account: ({ account, check }) => {
     const edited = account as GitAccount;

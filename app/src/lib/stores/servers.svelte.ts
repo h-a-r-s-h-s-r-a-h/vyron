@@ -12,6 +12,7 @@ import {
   type ProjectRun,
   type Question,
   type Server,
+  type Spike,
   serverCall,
   type Status,
   toIpcError,
@@ -32,6 +33,7 @@ export const newServer = (): ServerDraft => ({
   color: '',
   production: false,
   read_only: false,
+  mute_alerts: false,
   start_folder: '',
   jump: null,
   sudo: { kind: 'ask' },
@@ -60,6 +62,8 @@ class Servers {
   projects = $state.raw<Project[]>([]);
   /** The newest run of each project, also while it runs. */
   runs = $state.raw<Record<string, ProjectRun>>({});
+  /** What is overloaded now. */
+  spikes = $state.raw<Spike[]>([]);
   loaded = $state(false);
   #states = $state<Record<string, Status>>({});
   #probes = $state<Record<string, Probe>>({});
@@ -108,6 +112,7 @@ class Servers {
       this.runs = Object.fromEntries(
         [...overview.last_runs, ...running].map((run) => [run.project, run]),
       );
+      this.spikes = overview.spikes;
       this.#states = overview.states;
       this.loaded = true;
       // After unlocking, connections may be open whose probe event was missed.
@@ -149,6 +154,12 @@ class Servers {
       case 'run':
         this.runs = { ...this.runs, [event.run.project]: event.run };
         break;
+      case 'spike': {
+        const { spike } = event;
+        const others = this.spikes.filter((entry) => entry.id !== spike.id);
+        this.spikes = spike.seconds === null ? [spike, ...others] : others;
+        break;
+      }
       case 'servers_changed':
         void this.load();
         break;
