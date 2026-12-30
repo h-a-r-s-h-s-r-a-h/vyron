@@ -16,6 +16,7 @@
 //! | `metrics`, `processes` | 7 | Live values, spikes, alerts, programs and ports |
 //! | `docker` | 8 | Containers, images, volumes, networks and stacks |
 //! | `tunnels`, `databases` | 9 | Tunnels, Adminer, backups |
+//! | `services`, `logs` | 10 | systemd, OpenRC, Supervisor, PM2; files and the journal |
 //! | [`secret`] | 2 | Text that is wiped from memory and never printed |
 //! | [`ssh`] | 2 | Connecting, logging in, checking host keys, running scripts |
 //! | [`store`] | 1 | What is inside the vault: settings now, servers and the rest later |
@@ -34,11 +35,13 @@ pub mod error;
 mod files;
 mod git;
 pub mod history;
+mod logs;
 mod metrics;
 mod processes;
 mod projects;
 mod redact;
 pub mod secret;
+mod services;
 pub mod ssh;
 pub mod store;
 mod transfer;

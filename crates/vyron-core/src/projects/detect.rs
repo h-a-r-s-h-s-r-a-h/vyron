@@ -239,6 +239,12 @@ impl<'a> Build<'a> {
                 ask_account: true,
                 branch: facts.branch.clone(),
                 env_files: vec![".env".to_owned()],
+                logs: match stack {
+                    // One file, or one for each day.
+                    "Laravel" => vec!["storage/logs".to_owned()],
+                    "Rails" => vec!["log/production.log".to_owned()],
+                    _ => Vec::new(),
+                },
                 health: None,
                 commands: self.commands,
                 restart: self.restart,

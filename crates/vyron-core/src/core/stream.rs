@@ -127,6 +127,8 @@ enum Open {
     },
     /// Logs, pulls and compose.
     Docker(docker::Open),
+    /// A file, the journal, the kernel.
+    Log(crate::logs::Open),
     /// A backup or restore.
     Database(databases::Open),
 }
@@ -252,6 +254,7 @@ impl Core {
         let changes = match &request {
             Open::Docker(request) => request.changes(),
             Open::Database(request) => request.changes(),
+            Open::Log(_) => false,
             _ => true,
         };
         if changes {
@@ -291,6 +294,11 @@ impl Core {
                 let stop = CancellationToken::new();
                 let command = request.command()?;
                 let (run, from_server) = command.start(session, stop.clone());
+                (run, from_server, Some(stop))
+            }
+            Open::Log(request) => {
+                let stop = CancellationToken::new();
+                let (run, from_server) = request.command()?.start(session, stop.clone());
                 (run, from_server, Some(stop))
             }
             Open::Database(request) => {

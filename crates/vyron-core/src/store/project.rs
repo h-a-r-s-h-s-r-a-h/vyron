@@ -100,6 +100,9 @@ pub struct Project {
     /// Relative to `path`, or full paths.
     #[serde(default)]
     pub env_files: Vec<String>,
+    /// Log files, relative to `path`, or full paths. A folder stands for its newest file.
+    #[serde(default)]
+    pub logs: Vec<String>,
     #[serde(default)]
     pub health: Option<Health>,
     #[serde(default)]
@@ -136,6 +139,7 @@ impl Project {
         self.name = self.name.trim().to_owned();
         self.branch = self.branch.trim().to_owned();
         self.env_files.retain(|file| !file.trim().is_empty());
+        self.logs.retain(|file| !file.trim().is_empty());
         if self.name.is_empty() {
             return wrong("Give the project a name.".into());
         }

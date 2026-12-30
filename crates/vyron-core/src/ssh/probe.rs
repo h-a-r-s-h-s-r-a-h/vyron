@@ -58,7 +58,7 @@ say home "$HOME"
 say shell "$SHELL"
 for t in git docker podman systemctl journalctl nginx apache2 httpd caddy php certbot ufw firewall-cmd \
   crontab ss netstat rg tar gzip zip unzip mysql mariadb psql mysqldump mariadb-dump pg_dump redis-cli \
-  mongosh curl wget rsync tmux screen bash sudo rc-service supervisorctl fail2ban-client sshd openssl \
+  mongosh curl wget rsync tmux screen bash sudo rc-service service supervisorctl fail2ban-client sshd openssl \
   sha256sum lsblk traceroute dig nslookup getent apt-get dnf yum apk timedatectl hostnamectl nc ping \
   sqlite3 setfacl aa-status getenforce; do
   command -v "$t" >/dev/null 2>&1 && say tool "$t"

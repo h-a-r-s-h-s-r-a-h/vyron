@@ -305,6 +305,7 @@ impl Core {
         // What the interface asks by itself must not keep the app unlocked.
         let by_itself = area == "metrics"
             || (area == "processes" && matches!(request["do"].as_str(), Some("list" | "ports")))
+            || (area == "services" && request["do"] == "list")
             || (area == "tunnels" && request["do"] == "list")
             || (area == "docker" && matches!(request["do"].as_str(), Some("list" | "stats")));
         if !by_itself {
@@ -316,6 +317,8 @@ impl Core {
         let session = self.session(server.unwrap_or_default())?;
         match area {
             "server" => dispatch::<session::Request>(&session, request).await,
+            "services" => dispatch::<crate::services::Request>(&session, request).await,
+            "logs" => dispatch::<crate::logs::Request>(&session, request).await,
             "databases" => dispatch::<crate::databases::Request>(&session, request).await,
             "tunnels" => dispatch::<crate::tunnels::Request>(&session, request).await,
             "docker" => dispatch::<crate::docker::Request>(&session, request).await,
