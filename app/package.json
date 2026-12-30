@@ -1,6 +1,7 @@
 {
   "name": "vyron-app",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

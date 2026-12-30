@@ -3,6 +3,7 @@ name = "vyron-testkit"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "Test rig for VYRON: throw-away SSH, git and database servers in local containers."
 
 [lints]

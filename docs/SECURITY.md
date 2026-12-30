@@ -2,6 +2,12 @@
 
 How VYRON protects what you save. Extended by every milestone that adds something to protect.
 
+## Report a problem
+
+Found a way around something described here? Write to [harshvirat894@gmail.com](mailto:harshvirat894@gmail.com) and not in a public
+issue or on Discord, so that it can be fixed first. Say which version and system you use and how to repeat it. Never send real
+passwords or keys.
+
 ## The vault
 
 Everything you save is in one encrypted file in the app data folder (Linux: `~/.local/share/app.vyron.desktop/`):

@@ -11,6 +11,7 @@ default-members = ["crates/vyron-core", "crates/vyron-testkit"]
 version = "0.1.0"
 edition = "2024"
 publish = false
+license = "MIT"
 description = "A fast, light desktop app that manages many Linux servers over SSH."
 
 [workspace.lints.rust]

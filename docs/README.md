@@ -3,6 +3,8 @@
 Everything about how VYRON is built, tested and used lives in this folder. If you want to know how to do
 something, start with the table below.
 
+Download, questions and contact: [the front page](../README.md).
+
 ## How do I …
 
 | I want to … | Read |
@@ -73,16 +75,7 @@ something, start with the table below.
 | [guides/TEST_RIG.md](guides/TEST_RIG.md) | The throw-away SSH, git and database servers used by the tests |
 | [guides/RULE0.md](guides/RULE0.md) | The banned-words scan and the commit hooks |
 | [guides/BRAND.md](guides/BRAND.md) | Logo, mark and icons |
-
-### Still to be written
-
-These are required and will be added by the milestone named. They are listed so nobody looks for them in vain.
-
-| Document | Added in |
-|---|---|
-| `PERFORMANCE.md` | milestone 13 (measurements start in milestone 2) |
-| `guides/RELEASE.md` | milestone 14 |
-| `user/` (add a server, pull, deploy, …) | with each feature's milestone |
+| [guides/RELEASE.md](guides/RELEASE.md) | Make a release, sign it, switch on updates |
 
 ## Rules for these documents
 

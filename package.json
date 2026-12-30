@@ -1,6 +1,7 @@
 {
   "name": "vyron",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "A fast, light desktop app that manages many Linux servers over SSH.",
   "packageManager": "pnpm@11.22.0",

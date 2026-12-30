@@ -3,6 +3,7 @@ name = "vyron-app"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "VYRON desktop shell: translates commands and streams between the interface and the core."
 default-run = "vyron-app"
 

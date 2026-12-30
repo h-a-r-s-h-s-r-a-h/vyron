@@ -30,7 +30,8 @@
     "active": true,
     "targets": ["deb", "rpm", "appimage", "msi", "nsis", "app", "dmg"],
     "category": "DeveloperTool",
-    "copyright": "All rights reserved",
+    "copyright": "Copyright (c) 2026 Harsh",
+    "license": "MIT",
     "shortDescription": "Manage many Linux servers over SSH",
     "icon": [
       "icons/32x32.png",

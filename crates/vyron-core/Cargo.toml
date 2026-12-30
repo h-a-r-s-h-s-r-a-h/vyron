@@ -3,6 +3,7 @@ name = "vyron-core"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "All VYRON logic: vault, SSH, files, git, deploys, metrics. No UI dependency."
 
 [lints]
