@@ -36,7 +36,7 @@ Consequences, stated once and referred to below:
 | 1 | Vault, settings, app lock | **Done on Linux**; macOS and Windows not run |
 | 2 | Servers, connections, probe, activity log | **Done on Linux**; macOS and Windows not run |
 | 3 | Files, editor, transfers, drag-and-drop | **Done on Linux** except dropping from a real desktop (untested); macOS and Windows not run |
-| 4 | Terminal and dock | Not started |
+| 4 | Terminal and dock | **Done on Linux**; drawing by a graphics driver and macOS/Windows not run |
 | 5 | Git accounts, git panel, account popup | Not started |
 | 6 | Projects, commands, deploy, history, rollback | Not started |
 | 7 | Overview metrics, spikes, processes, ports, fleet home | Not started |
@@ -197,10 +197,29 @@ file dialogs, Windows and macOS. Known limit: BusyBox `find` cannot search for a
 
 ---
 
+## Milestone 4: terminals — done on Linux
+
+Checked on 30 December 2026. Guide: `docs/guides/TERMINAL.md`.
+
+| Item | Verified how |
+|---|---|
+| Accept: `vim`, `htop`, `nano`, `less` start and redraw after a resize | `tests/terminals.rs` on Debian, by what they print; not looked at in the real window |
+| Accept: pasting 1 MB | `tests/terminals.rs`: every line arrives; the interface sends it in one piece |
+| Accept: typing delay | Not measured against another client. The core sends the first bytes at once and then at most every 8 ms |
+| Endless output cannot fill the memory, Ctrl-C still works | `tests/terminals.rs`: `yes` stops after 4 MB until the interface confirms |
+| Folder with strange names, sessions of tmux and screen, start command, lock, read-only (A4-01, A4-04) | `tests/terminals.rs` on Debian and Alpine |
+| Paste preview, bell mark, several terminals, splits, reopening (A4-02, A4-03) | `e2e/terminal.spec.ts` with a pretend shell; pictures reviewed |
+
+Not verified: typing with an input method (IME), system notifications, copy and paste in the real app.
+Known limit: after a lost connection a terminal opens in its last folder with bash and fish; with other shells it opens in
+the folder it started in.
+
+---
+
 ## Unverified or unfinished (running list)
 
 1. Everything on macOS and Windows: untested.
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. Milestones 4–14: see the table above.
+5. Milestones 5–14: see the table above.

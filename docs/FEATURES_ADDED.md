@@ -102,31 +102,31 @@ Also in: milestone 12.
 
 ### A4-01 Start-up command per server (for example attach to tmux when present)
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** A per-server **start-up command** that runs when a terminal opens (after the folder change). A ready-made choice: `command -v tmux >/dev/null && exec tmux new -A -s vyron`. VYRON never installs anything.
 - **Accept:** On the Debian rig server with tmux installed for the test, closing the app's terminal and reopening it shows the same running session; on a server without tmux a normal shell opens.
 
 ### A4-02 Multi-line paste shown in an editable preview before it runs
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** Pasting text that contains a line break opens a small editor with the text, the line count and the target terminal(s). The user can edit, then **Paste**, or cancel. Bracketed paste is used when the shell supports it. A setting turns the preview off.
 - **Accept:** Component test: pasting two lines opens the preview and nothing reaches the terminal until confirmed; a single line pastes directly.
 
 ### A4-03 Bell and "unseen output" marker on background terminal tabs, optional notification
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** A terminal tab that is not visible shows a dot when new output arrived and a bell icon when the bell rang. Optional system notification on bell, at most one per five seconds per tab, with a setting to leave the host name out.
 - **Accept:** Component test with a mocked stream: output to a hidden tab sets the dot, viewing the tab clears it; two bells within five seconds raise one notification.
 
 ### A4-04 "cd terminal here" from the file panel
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** Folder context menu → **cd terminal here** types `cd -- '<quoted path>'` and Enter into the active terminal of that server (or opens one). Disabled while the terminal runs a full-screen program is not detectable, so the action asks for confirmation when the terminal is in the alternate screen.
 - **Accept:** On the rig: after the action `pwd` in that terminal prints the folder, including for a path with spaces and quotes.
 
 ### A4-05 List detached tmux or screen sessions and attach
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** When `tmux` or `screen` exists on the server, the new-terminal menu lists detached sessions (`tmux ls`, `screen -ls`); choosing one opens a tab attached to it.
 - **Accept:** With a detached tmux session created by the test, it appears in the list and attaching shows its content; the menu entry is absent on a server without either tool.
 

@@ -66,8 +66,8 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `ps aux --sort=-%mem` | Processes: sort by memory or CPU | 7 | |
 | `kill`, `pkill`, `killall` | Processes: Terminate, Kill, signal picker (confirmed) | 7 | |
 | `nice`, `renice` | Processes: Change priority | 7 | |
-| `nohup` | Server start-up command (for example tmux attach). As a general tool: Terminal only | 4 | |
-| `tmux ls`, `screen -ls` | Terminal: "Sessions on this server" → attach, when tmux or screen exists | 4 | |
+| `nohup` | Server start-up command (for example tmux attach). As a general tool: Terminal only | 4 | yes |
+| `tmux ls`, `screen -ls` | Terminal: "Sessions on this server" → attach, when tmux or screen exists | 4 | yes |
 | `lsof` | Processes: detail (open-file count against the limit); Ports: owning process | 7 | |
 | `lsof +L1` | More → Disk analyser: Deleted files still held open | 12 | |
 | `uptime`, `free`, `free -h` | Overview tiles and header chips | 7 | |

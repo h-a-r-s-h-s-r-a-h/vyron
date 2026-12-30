@@ -343,3 +343,7 @@ diagnostics, notes and import with duplicate marking (A2-01 to A2-05) cover what
 
 Compared with the file managers listed above. No new candidate. Confirmed: conflict choices, checksums, left-out names and
 a trash that never overwrites (A3-01 to A3-05) are what users of other tools miss.
+
+### Milestone 4, 30 December 2026
+
+No new candidate. Joining existing `tmux` and `screen` sessions was already in the command list and is built.

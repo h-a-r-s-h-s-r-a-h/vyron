@@ -148,3 +148,17 @@ Named by the brief, with SQLite built in, for `history.sqlite`.
 - `russh-sftp` (named by the brief; with `raw-string`, or strange names break), `sha2` (checksums), `base64` (images,
   keys), `futures-util` (many files at once; already used by others).
 - CodeMirror packages, one per language, each loaded when a file needs it. Named by the brief.
+
+## D-024 — Terminals are refused on read-only servers (2026-12-30)
+
+- **Reason:** nobody can know what will be typed, and "read-only" promises that nothing changes.
+
+## D-025 — Terminal output waits for the interface (2026-12-30)
+
+- **Context:** the SSH library reads one connection in one loop. A channel nobody reads stops the whole connection.
+- **Decision:** output is always read, up to 4 MB ahead of what the interface has shown. Only then reading stops.
+
+## D-026 — Terminal packages (2026-12-30)
+
+- `@xterm/xterm` with its fit, search, web-links, webgl and unicode11 add-ons, as the brief names them. They load with the
+  first terminal. When a graphics driver is missing, the normal drawing is used.
