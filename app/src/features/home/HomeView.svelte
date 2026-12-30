@@ -4,6 +4,7 @@
 
   import { Badge, Button, StatusDot, TextField, connectionLabel } from '$lib/design';
   import { metrics } from '$lib/stores/metrics.svelte';
+  import { docker } from '$lib/stores/docker.svelte';
   import { layout } from '$lib/stores/layout.svelte';
   import { servers } from '$lib/stores/servers.svelte';
 
@@ -19,6 +20,7 @@
           servers.spikes.filter((spike) => spike.server === server.id),
           metrics.sample(server.id),
           metrics.facts(server.id),
+          docker.problems(server.id),
         ),
       )
       .sort((a, b) => Number(b.urgent) - Number(a.urgent)),

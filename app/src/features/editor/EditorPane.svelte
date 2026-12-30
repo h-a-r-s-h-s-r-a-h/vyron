@@ -3,7 +3,9 @@
 
   import { Button, Checkbox, Dialog, EmptyState, ErrorState, toasts } from '$lib/design';
   import { formatBytes, formatTime } from '$lib/format';
+  import { isComposeFile } from '$lib/docker';
   import { type FileVersion, serverCall } from '$lib/ipc';
+  import { docker } from '$lib/stores/docker.svelte';
   import type { OpenDocument } from '$lib/stores/documents.svelte';
   import { projects } from '$lib/stores/projects.svelte';
   import { report } from '$lib/stores/servers.svelte';
@@ -24,7 +26,27 @@
   let versions = $state<FileVersion[]>();
   let older = $state<{ time: number; text: string }>();
 
-  async function save(overwrite = false) {
+  /** What Docker says against the text; saving waits for a decision. */
+  let complaint = $state<string>();
+
+  /** Asks Docker about a compose file. No answer is no reason against saving. */
+  async function check(): Promise<string | undefined> {
+    if (!isComposeFile(document.path) || !docker.list(document.server)) return undefined;
+    try {
+      const said = await docker.call<string | null>(document.server, {
+        do: 'validate',
+        path: document.path,
+        text: document.text(),
+      });
+      return said ?? undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async function save(overwrite = false, checked = false) {
+    complaint = checked ? undefined : await check();
+    if (complaint) return;
     if (await document.save(overwrite)) {
       comparing = false;
       const project = projects.ofEnv(document.server, document.path);
@@ -105,6 +127,13 @@
           ? ', and only its beginning is shown'
           : ''}.
       </p>
+    {/if}
+    {#if complaint}
+      <div class="warning" role="alert">
+        <span class="selectable">Not saved, because Docker does not accept it: {complaint}</span>
+        <Button onclick={() => (complaint = undefined)}>Edit</Button>
+        <Button variant="danger" onclick={() => save(false, true)}>Save anyway</Button>
+      </div>
     {/if}
     {#if document.theirs && !comparing}
       <div class="warning" role="alert">

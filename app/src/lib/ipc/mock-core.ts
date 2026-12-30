@@ -126,6 +126,7 @@ const probe: Probe = {
   tools: [
     'git',
     'docker',
+    'docker-compose-plugin',
     'systemd',
     'systemctl',
     'journalctl',

@@ -20,6 +20,7 @@ export function attention(
   spikes: Spike[],
   sample?: Sample,
   facts?: Facts,
+  containers: string[] = [],
 ): Attention[] {
   const found: Attention[] = [];
   const add = (text: string, urgent = false, tab: ServerTab = 'overview') =>
@@ -31,6 +32,7 @@ export function attention(
   for (const mount of sample?.mounts ?? [])
     if (mount.hours_left !== null && mount.hours_left < SOON_HOURS)
       add(`Disk ${mount.path}: ${fullIn(mount.hours_left).toLowerCase()}`);
+  for (const problem of containers) add(problem, true, 'docker');
   const failed = facts?.failed_units ?? [];
   if (failed.length)
     add(

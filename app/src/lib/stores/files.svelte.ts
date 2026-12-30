@@ -3,6 +3,7 @@ import { type FileEntry, type IpcError, type Server, serverCall, toIpcError } fr
 import { isWithin, joinPath, parentOf } from '$lib/paths';
 
 import { OpenDocument } from './documents.svelte';
+import { layout } from './layout.svelte';
 import { report } from './servers.svelte';
 
 export type SortKey = 'name' | 'size' | 'modified' | 'mode' | 'owner';
@@ -245,6 +246,14 @@ class Files {
     });
     this.#panes.set(server, pane);
     return pane;
+  }
+
+  /** Opens a file in the Files tab, from anywhere. */
+  async edit(server: string, path: string): Promise<void> {
+    layout.openServer(server, 'files');
+    const pane = this.pane(server);
+    await pane.open(parentOf(path));
+    await pane.openDocument(path);
   }
 
   unsaved(): OpenDocument[] {

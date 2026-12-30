@@ -24,6 +24,12 @@ export function failOnPageErrors(): void {
 export function overflowing(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const bad: string[] = [];
+    // Text that ends in “…” is longer than its place on purpose.
+    const shortened = (element: Element) => {
+      for (let parent = element.parentElement; parent; parent = parent.parentElement)
+        if (getComputedStyle(parent).textOverflow === 'ellipsis') return true;
+      return false;
+    };
     if (document.documentElement.scrollWidth > window.innerWidth) bad.push('document');
     for (const element of document.querySelectorAll('#app *')) {
       const box = element.getBoundingClientRect();
@@ -32,7 +38,7 @@ export function overflowing(page: Page): Promise<string[]> {
         element.closest('.visually-hidden, [data-scroll-x], .xterm-char-measure-element')
       )
         continue;
-      if (box.right > window.innerWidth + 1 || box.left < -1)
+      if ((box.right > window.innerWidth + 1 || box.left < -1) && !shortened(element))
         bad.push(`${element.tagName}.${element.className}`);
     }
     return bad;
@@ -45,6 +51,20 @@ export async function shot(page: Page, info: TestInfo, name: string): Promise<vo
   await page.screenshot({ path: info.outputPath(name), animations: 'disabled' });
 }
 
+/** Opens a view of the server; at narrow widths some are in a menu. */
+export async function openTab(page: Page, name: string): Promise<void> {
+  const views = page.getByRole('tablist', { name: 'Views of web-eu' });
+  await expect(views).toBeVisible();
+  // The tabs are measured after they are drawn.
+  await page.waitForTimeout(50);
+  const tab = views.getByRole('tab', { name, exact: true });
+  if (await tab.isVisible()) await tab.click();
+  else {
+    await page.getByRole('button', { name: /^More: / }).click();
+    await page.getByRole('menuitem', { name, exact: true }).click();
+  }
+}
+
 /** Opens the app with two saved servers and connects the first one. */
 export async function connected(page: Page, tab?: string): Promise<void> {
   await page.goto('/?servers=demo');
@@ -52,5 +72,5 @@ export async function connected(page: Page, tab?: string): Promise<void> {
   await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await page.getByRole('button', { name: 'Trust and connect' }).click();
   await expect(page.getByText('Debian GNU/Linux 13 (trixie)').first()).toBeVisible();
-  if (tab) await page.getByRole('tab', { name: tab, exact: true }).click();
+  if (tab) await openTab(page, tab);
 }

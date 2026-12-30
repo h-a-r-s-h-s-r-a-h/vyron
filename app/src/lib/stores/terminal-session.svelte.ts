@@ -95,6 +95,8 @@ export class TerminalSession {
   readonly #screen = document.createElement('div');
   #webgl: WebglAddon | undefined;
   #stream: Stream | undefined;
+  /** Typed while the shell was opening. */
+  #early = '';
   #started = 0;
   #closed = false;
 
@@ -233,6 +235,8 @@ export class TerminalSession {
       this.state = 'open';
       // The size may have changed while it opened.
       stream.resize(this.term.cols, this.term.rows);
+      if (this.#early) stream.write(this.#early);
+      this.#early = '';
     } catch (thrown) {
       const { message, hint } = toIpcError(thrown);
       this.#stop([message, hint].filter(Boolean).join(' '));
@@ -258,6 +262,7 @@ export class TerminalSession {
 
   #stop(message: string): void {
     this.#stream = undefined;
+    this.#early = '';
     this.state = 'ended';
     // Leaves a full-screen program and its mouse reports, which nobody ends now.
     this.term.write('\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?2004l\x1b[?25h');
@@ -276,6 +281,7 @@ export class TerminalSession {
   /** Sends text as if it were typed. */
   type(text: string): void {
     if (this.state === 'open') this.#stream?.write(text);
+    else if (this.state === 'opening') this.#early += text;
     else if (this.state === 'ended' && text.includes('\r')) void this.#open();
   }
 

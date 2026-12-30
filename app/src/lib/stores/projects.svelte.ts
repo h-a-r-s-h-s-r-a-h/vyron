@@ -80,11 +80,7 @@ class Projects {
 
   async editEnv(project: Project, file = project.env_files[0]): Promise<void> {
     if (!file) return;
-    layout.openServer(project.server, 'files');
-    const path = placeOf(project, file);
-    const pane = files.pane(project.server);
-    await pane.open(path.replace(/\/[^/]*$/, '') || '/');
-    await pane.openDocument(path);
+    await files.edit(project.server, placeOf(project, file));
   }
 
   deploy(project: Project): void {

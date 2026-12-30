@@ -8,6 +8,7 @@ import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import type { AppInfo } from './app';
 import type { IpcErrorShape } from './errors';
 import { mockCore, mockListen } from './mock-core';
+import './mock-docker';
 import './mock-git';
 import { mockAlerts } from './mock-metrics';
 import './mock-projects';

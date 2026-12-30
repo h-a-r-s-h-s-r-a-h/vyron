@@ -4,6 +4,7 @@
   import { commands } from '$lib/stores/commands.svelte';
   import { layout } from '$lib/stores/layout.svelte';
   import { files } from '$lib/stores/files.svelte';
+  import { docker } from '$lib/stores/docker.svelte';
   import { metrics } from '$lib/stores/metrics.svelte';
   import { projects } from '$lib/stores/projects.svelte';
   import { servers } from '$lib/stores/servers.svelte';
@@ -33,6 +34,7 @@
   $effect(() => servers.start());
   $effect(() => transfers.start());
   $effect(() => metrics.start());
+  $effect(() => docker.start());
   $effect(() => projects.registerCommands());
   $effect(() => void preferences.load());
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import Button from './Button.svelte';
+  import Checkbox from './Checkbox.svelte';
   import Dialog from './Dialog.svelte';
   import TextField from './TextField.svelte';
 
@@ -18,8 +19,10 @@
      * Used on production servers.
      */
     requireText?: string;
+    /** A choice that belongs to the action: “Also delete its volumes”. */
+    option?: string;
     busy?: boolean;
-    onconfirm: () => void;
+    onconfirm: (option: boolean) => void;
     oncancel: () => void;
   }
 
@@ -30,18 +33,21 @@
     confirmLabel,
     destructive = false,
     requireText,
+    option,
     busy = false,
     onconfirm,
     oncancel,
   }: Props = $props();
 
   let typed = $state('');
+  let chosen = $state(false);
   let cancelButton = $state<HTMLDivElement>();
   const unlocked = $derived(requireText === undefined || typed === requireText);
 
   $effect(() => {
     if (open) {
       typed = '';
+      chosen = false;
       // The safe choice has the focus, so Enter never triggers the action by accident.
       queueMicrotask(() => cancelButton?.querySelector('button')?.focus());
     }
@@ -50,6 +56,7 @@
 
 <Dialog {open} {title} onclose={oncancel} width="sm">
   <p class="message selectable">{message}</p>
+  {#if option}<Checkbox label={option} bind:checked={chosen} />{/if}
   {#if requireText !== undefined}
     <form class="guard" onsubmit={(event) => event.preventDefault()}>
       <p>Type <code class="selectable">{requireText}</code> to continue.</p>
@@ -62,7 +69,7 @@
       variant={destructive ? 'danger' : 'primary'}
       disabled={!unlocked}
       loading={busy}
-      onclick={onconfirm}
+      onclick={() => onconfirm(chosen)}
     >
       {confirmLabel}
     </Button>

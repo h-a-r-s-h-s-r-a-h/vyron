@@ -3,6 +3,7 @@ import type { Component } from 'svelte';
 import type { Probe, Server } from '$lib/ipc';
 import type { ServerTab } from '$lib/stores/layout.svelte';
 
+import DockerTab from '../docker/DockerTab.svelte';
 import FilesTab from '../files/FilesTab.svelte';
 import ProcessesTab from '../processes/ProcessesTab.svelte';
 import ProjectsTab from '../projects/ProjectsTab.svelte';
@@ -27,5 +28,14 @@ export const TABS: WorkspaceTab[] = [
     view: ProcessesTab,
     missing: (probe) =>
       probe.system === 'Linux' ? undefined : 'Programs are only shown for Linux servers.',
+  },
+  {
+    id: 'docker',
+    label: 'Docker',
+    view: DockerTab,
+    missing: (probe) =>
+      probe.tools.includes('docker') || probe.tools.includes('podman')
+        ? undefined
+        : 'Docker and Podman are not installed on this server.',
   },
 ];

@@ -5,6 +5,8 @@
   import { formatBytes, formatDuration } from '$lib/format';
   import { type Probe, type Server, serverCall, type Spike } from '$lib/ipc';
   import { columns, formatPercent, formatRate, fullIn } from '$lib/metrics';
+  import { docker } from '$lib/stores/docker.svelte';
+  import { layout } from '$lib/stores/layout.svelte';
   import { metrics } from '$lib/stores/metrics.svelte';
   import { report } from '$lib/stores/servers.svelte';
 
@@ -148,6 +150,15 @@
   {:else if !sample}
     <Skeleton rows={6} label="Reading live values" />
   {:else}
+    {#if docker.problems(server.id).length}
+      <ul class="problems" aria-label="Containers in trouble">
+        {#each docker.problems(server.id) as problem (problem)}
+          <li>
+            <button onclick={() => layout.openServer(server.id, 'docker')}>{problem}</button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
     <div class="tiles">
       <Tile
         title="CPU"
@@ -340,6 +351,23 @@
 </div>
 
 <style>
+  .problems {
+    margin: 0 0 var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+  .problems button {
+    min-height: var(--hit);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--danger);
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .problems button:hover {
+    text-decoration: underline;
+  }
   .overview {
     display: flex;
     flex-direction: column;

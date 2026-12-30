@@ -572,3 +572,88 @@ export type CoreEvent =
   | { event: 'spike'; spike: Spike }
   | { event: 'conflict'; conflict: Conflict }
   | { event: 'conflict_closed'; id: number };
+
+/** See `docker/read.rs`. */
+export interface Container {
+  id: string;
+  name: string;
+  image: string;
+  image_id: string;
+  created: string;
+  state: string;
+  health: string | null;
+  exit: number;
+  out_of_memory: boolean;
+  error: string;
+  started: string;
+  finished: string;
+  restarts: number;
+  ports: { inside: string; address: string; port: number }[];
+  networks: string[];
+  mounts: {
+    kind: string;
+    name: string | null;
+    source: string;
+    target: string;
+    writable: boolean;
+  }[];
+  stack: string | null;
+  service: string | null;
+  restart_policy: string;
+  /** 0 is no limit. */
+  memory_limit: number;
+  cpu_limit: number;
+}
+
+export interface Stack {
+  name: string;
+  folder: string;
+  files: string[];
+  env_files: string[];
+  state: 'running' | 'partly' | 'stopped' | 'new';
+}
+
+export interface ContainerStats {
+  id: string;
+  cpu: number;
+  memory: number;
+  memory_limit: number;
+  received: number;
+  sent: number;
+  read: number;
+  written: number;
+  processes: number;
+}
+
+export interface Image {
+  id: string;
+  repository: string | null;
+  tag: string | null;
+  size: number;
+  created: string;
+}
+
+export interface Volume {
+  name: string;
+  driver: string;
+  folder: string;
+  created: string;
+  stack: string | null;
+}
+
+export interface Network {
+  id: string;
+  name: string;
+  driver: string;
+  subnets: string[];
+  internal: boolean;
+  stack: string | null;
+}
+
+export interface DockerUsage {
+  kind: string;
+  total: number;
+  active: number;
+  size: number;
+  reclaimable: number;
+}
