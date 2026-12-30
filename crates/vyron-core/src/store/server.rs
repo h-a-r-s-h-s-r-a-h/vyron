@@ -71,6 +71,9 @@ pub struct Server {
     /// The core refuses everything that changes this server.
     #[serde(default)]
     pub read_only: bool,
+    /// Spikes are recorded, but nobody is told.
+    #[serde(default)]
+    pub mute_alerts: bool,
     #[serde(default)]
     pub start_folder: String,
     /// Id of the server to connect through.

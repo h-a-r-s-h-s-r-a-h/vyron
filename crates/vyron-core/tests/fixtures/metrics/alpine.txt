@@ -1,0 +1,441 @@
+==> /proc/uptime <==
+176818.72 2308884.33
+
+==> /proc/stat <==
+cpu  5727343 26844467 9963689 230888433 3434865 0 167990 0 0 0
+cpu0 340529 1610811 603897 14412166 201294 0 10001 0 0 0
+cpu1 467001 2298187 863521 13483108 173654 0 8732 0 0 0
+cpu2 439668 1977701 696676 13826832 249381 0 10934 0 0 0
+cpu3 409784 2186149 675941 13899459 179671 0 11476 0 0 0
+cpu4 488634 2136981 747870 13589340 254727 0 11999 0 0 0
+cpu5 423062 2220053 677417 13906798 169345 0 7018 0 0 0
+cpu6 518839 2236942 781663 13424706 271886 0 11793 0 0 0
+cpu7 432363 2224911 681334 13906616 171830 0 6813 0 0 0
+cpu8 359937 1316006 617967 14670620 264735 0 17244 0 0 0
+cpu9 304343 1230605 545968 14945162 241047 0 13296 0 0 0
+cpu10 260896 1179801 494224 15143887 229023 0 11173 0 0 0
+cpu11 239426 1135711 463775 15290891 210834 0 9617 0 0 0
+cpu12 260945 1226932 519508 15157646 207401 0 8730 0 0 0
+cpu13 259155 1251063 517744 15125421 210441 0 15573 0 0 0
+cpu14 261455 1294390 505791 15128648 201557 0 7020 0 0 0
+cpu15 261297 1318218 570383 14977124 198034 0 6564 0 0 0
+intr 5943867264 0 212 0 0 0 0 0 0 0 1493534 0 0 139 0 0 0 8 811 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 988 0 0 0 0 0 0 0 0 0 0 54 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 23604 1 764 0 0 0 0 0 0 0 8226219 0 0 0 0 0 0 0 1 1 1238 9197646 5672517 10453312 5318231 7674042 5982370 9396869 5241377 9943884 8622135 8384503 7216806 7206700 7156908 6699218 6224425 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 18229276 158072537 75 0 6177966 970161 539673 372833 653390 485345 433059 370780 480637 879066 294894 371957 444021 572996 326767 3 4906 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ctxt 10303123102
+btime 1798426438
+processes 22775618
+procs_running 24
+procs_blocked 2
+softirq 1464849912 7920000 115148033 17572 209478862 1556 0 672615 426626459 447509 704537306
+
+==> /proc/meminfo <==
+MemTotal:       16045144 kB
+MemFree:         6129160 kB
+MemAvailable:    7295688 kB
+Buffers:           81240 kB
+Cached:          2165216 kB
+SwapCached:         6408 kB
+Active:          2923644 kB
+Inactive:        2361504 kB
+Active(anon):    2532232 kB
+Inactive(anon):   855096 kB
+Active(file):     391412 kB
+Inactive(file):  1506408 kB
+Unevictable:      292024 kB
+Mlocked:            8172 kB
+SwapTotal:      22462456 kB
+SwapFree:       12677804 kB
+Zswap:                 0 kB
+Zswapped:              0 kB
+Dirty:              1048 kB
+Writeback:             0 kB
+AnonPages:       3327032 kB
+Mapped:           604208 kB
+Shmem:            342696 kB
+KReclaimable:     526448 kB
+Slab:            1145644 kB
+SReclaimable:     526448 kB
+SUnreclaim:       619196 kB
+KernelStack:       58288 kB
+PageTables:       200604 kB
+SecPageTables:     12488 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:    30485028 kB
+Committed_AS:   37359316 kB
+VmallocTotal:   34359738367 kB
+VmallocUsed:      230320 kB
+VmallocChunk:          0 kB
+Percpu:            30912 kB
+HardwareCorrupted:     0 kB
+AnonHugePages:      6144 kB
+ShmemHugePages:    28672 kB
+ShmemPmdMapped:        0 kB
+FileHugePages:      4096 kB
+FilePmdMapped:         0 kB
+CmaTotal:              0 kB
+CmaFree:               0 kB
+Unaccepted:            0 kB
+Balloon:               0 kB
+GPUActive:             0 kB
+GPUReclaim:            0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+DirectMap4k:     3505276 kB
+DirectMap2M:    12949504 kB
+DirectMap1G:     1048576 kB
+
+==> /proc/loadavg <==
+2.59 4.77 6.64 29/3616 7
+
+==> /proc/vmstat <==
+nr_free_pages 1532290
+nr_free_pages_blocks 38400
+nr_zone_inactive_anon 213774
+nr_zone_active_anon 633058
+nr_zone_inactive_file 376602
+nr_zone_active_file 97853
+nr_zone_unevictable 73006
+nr_zone_write_pending 309
+nr_mlock 2043
+nr_zspages 551318
+nr_free_cma 0
+nr_unaccepted 0
+numa_hit 15251222919
+numa_miss 0
+numa_foreign 0
+numa_interleave 104924
+numa_local 15249869385
+numa_other 0
+nr_inactive_anon 213774
+nr_active_anon 633058
+nr_inactive_file 376602
+nr_active_file 97853
+nr_unevictable 73006
+nr_slab_reclaimable 131612
+nr_slab_unreclaimable 154799
+nr_isolated_anon 0
+nr_isolated_file 0
+workingset_nodes 60903
+workingset_refault_anon 113501624
+workingset_refault_file 178535832
+workingset_activate_anon 28587413
+workingset_activate_file 4694332
+workingset_restore_anon 28868922
+workingset_restore_file 5714734
+workingset_nodereclaim 12091368
+nr_anon_pages 831758
+nr_mapped 151052
+nr_file_pages 563216
+nr_dirty 262
+nr_writeback 0
+nr_shmem 85674
+nr_shmem_hugepages 14
+nr_shmem_pmdmapped 0
+nr_file_hugepages 2
+nr_file_pmdmapped 0
+nr_anon_transparent_hugepages 3
+nr_vmscan_write 148919584
+nr_vmscan_immediate_reclaim 33712515
+nr_dirtied 1028262184
+nr_written 920115617
+nr_throttled_written 0
+nr_kernel_misc_reclaimable 0
+nr_foll_pin_acquired 1201104
+nr_foll_pin_released 1201097
+nr_vmalloc 57580
+nr_kernel_stack 58288
+nr_page_table_pages 50151
+nr_sec_page_table_pages 3122
+nr_iommu_pages 3122
+nr_swapcached 1602
+pgpromote_success 0
+pgpromote_candidate 0
+pgpromote_candidate_nrl 0
+pgdemote_kswapd 0
+pgdemote_direct 0
+pgdemote_khugepaged 0
+pgdemote_proactive 0
+pgsteal_kswapd 845062225
+pgsteal_direct 51332912
+pgsteal_khugepaged 146004
+pgsteal_proactive 0
+pgsteal_anon 150510800
+pgsteal_file 746030341
+pgscan_kswapd 996941829
+pgscan_direct 65589560
+pgscan_khugepaged 163456
+pgscan_proactive 0
+pgscan_anon 258966714
+pgscan_file 803728131
+pgrotate_anon 108455914
+pgrotate_file 57697790
+pgrefill 1192327224
+nr_hugetlb 0
+nr_balloon_pages 0
+nr_kernel_file_pages 0
+nr_gpu_active 0
+nr_gpu_reclaim 0
+nr_dirty_threshold 65536
+nr_dirty_background_threshold 32768
+nr_memmap_pages 15360
+nr_memmap_boot_pages 65024
+pgpgin 1634014937
+pgpgout 4744135314
+pswpin 108242081
+pswpout 140743954
+pgalloc_dma 512
+pgalloc_dma32 915629436
+pgalloc_normal 15847882628
+pgalloc_movable 0
+pgalloc_device 0
+allocstall_dma 0
+allocstall_dma32 0
+allocstall_normal 22940
+allocstall_movable 914591
+allocstall_device 0
+pgskip_dma 0
+pgskip_dma32 194
+pgskip_normal 1467
+pgskip_movable 0
+pgskip_device 0
+pgfree 17109088183
+pgactivate 194606459
+pgdeactivate 454
+pglazyfree 75
+pgfault 14641672353
+pgmajfault 121141510
+pglazyfreed 6
+pgreuse 98514907
+pgscan_direct_throttle 0
+zone_reclaim_success 0
+zone_reclaim_failed 0
+pginodesteal 5416
+slabs_scanned 1988350676
+kswapd_inodesteal 39278105
+kswapd_low_wmark_hit_quickly 35050
+kswapd_high_wmark_hit_quickly 3287
+pageoutrun 90994
+pgrotated 44746940
+drop_pagecache 0
+drop_slab 0
+oom_kill 1
+numa_pte_updates 0
+numa_huge_pte_updates 0
+numa_hint_faults 0
+numa_hint_faults_local 0
+numa_pages_migrated 0
+pgmigrate_success 288359904
+pgmigrate_fail 118361499
+thp_migration_success 0
+thp_migration_fail 0
+thp_migration_split 0
+compact_migrate_scanned 5310261056
+compact_free_scanned 7596286654
+compact_isolated 761811219
+compact_stall 1005712
+compact_fail 966305
+compact_success 39407
+compact_daemon_wake 71998
+compact_daemon_migrate_scanned 861603334
+compact_daemon_free_scanned 1513254312
+htlb_buddy_alloc_success 0
+htlb_buddy_alloc_fail 0
+cma_alloc_success 0
+cma_alloc_fail 0
+unevictable_pgs_culled 136103237
+unevictable_pgs_scanned 248379397
+unevictable_pgs_rescued 135975011
+unevictable_pgs_mlocked 311303
+unevictable_pgs_munlocked 300228
+unevictable_pgs_cleared 0
+unevictable_pgs_stranded 9032
+thp_fault_alloc 70517
+thp_fault_fallback 554325
+thp_fault_fallback_charge 0
+thp_collapse_alloc 580
+thp_collapse_alloc_failed 1783
+thp_file_alloc 17372
+thp_file_fallback 111259
+thp_file_fallback_charge 0
+thp_file_mapped 373
+thp_split_page 176
+thp_split_page_failed 0
+thp_deferred_split_page 17458
+thp_underused_split_page 0
+thp_split_pmd 193234
+thp_scan_exceed_none_pte 19443
+thp_scan_exceed_swap_pte 72266
+thp_scan_exceed_share_pte 0
+thp_split_pud 0
+thp_zero_page_alloc 4
+thp_zero_page_alloc_failed 29
+thp_swpout 1377
+thp_swpout_fallback 16
+balloon_inflate 0
+balloon_deflate 0
+balloon_migrate 0
+swap_ra 0
+swap_ra_hit 739
+swpin_zero 5268432
+swpout_zero 8163081
+ksm_swpin_copy 0
+cow_ksm 0
+zswpin 0
+zswpout 0
+zswpwb 0
+direct_map_level2_splits 1702
+direct_map_level3_splits 12
+direct_map_level2_collapses 0
+direct_map_level3_collapses 0
+nrswpin 106901817
+nrswpout 134841946
+nr_unstable 0
+
+==> /proc/diskstats <==
+   7       0 loop0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       1 loop1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       2 loop2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       3 loop3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       4 loop4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       5 loop5 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       6 loop6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       7 loop7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   8       0 sda 303 0 10616 1157 0 0 0 0 0 720 1157 0 0 0 0 0 0
+   8       1 sda1 97 0 2624 429 0 0 0 0 0 423 429 0 0 0 0 0 0
+   8       2 sda2 113 0 5312 436 0 0 0 0 0 433 436 0 0 0 0 0 0
+ 259       0 nvme0n1 60376040 17595802 2424066931 24907392 130684807 411094889 8390408677 617382684 1 14282923 644242378 263208 0 382505408 30284 2099416 1922017
+ 259       1 nvme0n1p1 1668 6651 12110 906 14 0 12 8 0 61 923 5 0 7502216 8 0 0
+ 259       2 nvme0n1p2 1657 6609 11525 2843 1 0 1 0 0 68 2855 1 0 1049704 12 0 0
+ 259       3 nvme0n1p3 60372621 17582542 2424040280 24903635 130684790 411094889 8390408664 617382675 1 14214108 642316575 263202 0 373953488 30264 0 0
+ 252       0 dm-0 77955107 0 2424038952 46218094 541779674 0 8390408664 36454874 2 15167336 82703001 263202 0 373953488 30033 0 0
+ 252       1 dm-1 77933406 0 2424036298 46226764 528614257 0 8390408664 3367496142 2 15509172 3413753137 263202 0 373953488 30231 0 0
+ 251       0 zram0 104153506 0 843952328 744322 134340077 0 1097861944 2441975 0 2924143 3186297 0 0 0 0 0 0
+
+==> /proc/net/dev <==
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:      90       1    0    0    0     0          0         0       42       1    0    0    0     0       0          0
+
+==> /proc/net/snmp <==
+Ip: Forwarding DefaultTTL InReceives InHdrErrors InAddrErrors ForwDatagrams InUnknownProtos InDiscards InDelivers OutRequests OutDiscards OutNoRoutes ReasmTimeout ReasmReqds ReasmOKs ReasmFails FragOKs FragFails FragCreates OutTransmits
+Ip: 1 64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+Icmp: InMsgs InErrors InCsumErrors InDestUnreachs InTimeExcds InParmProbs InSrcQuenchs InRedirects InEchos InEchoReps InTimestamps InTimestampReps InAddrMasks InAddrMaskReps OutMsgs OutErrors OutRateLimitGlobal OutRateLimitHost OutDestUnreachs OutTimeExcds OutParmProbs OutSrcQuenchs OutRedirects OutEchos OutEchoReps OutTimestamps OutTimestampReps OutAddrMasks OutAddrMaskReps
+Icmp: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+Tcp: RtoAlgorithm RtoMin RtoMax MaxConn ActiveOpens PassiveOpens AttemptFails EstabResets CurrEstab InSegs OutSegs RetransSegs InErrs OutRsts InCsumErrors
+Tcp: 1 200 120000 -1 0 0 0 0 0 0 0 0 0 0 0
+Udp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors
+Udp: 0 0 0 0 0 0 0 0 0
+
+==> /proc/net/netstat <==
+TcpExt: SyncookiesSent SyncookiesRecv SyncookiesFailed EmbryonicRsts PruneCalled RcvPruned OfoPruned OutOfWindowIcmps LockDroppedIcmps ArpFilter TW TWRecycled TWKilled PAWSActive PAWSEstab BeyondWindow TSEcrRejected PAWSOldAck PAWSTimewait DelayedACKs DelayedACKLocked DelayedACKLost ListenOverflows ListenDrops TCPHPHits TCPPureAcks TCPHPAcks TCPRenoRecovery TCPSackRecovery TCPSACKReneging TCPSACKReorder TCPRenoReorder TCPTSReorder TCPFullUndo TCPPartialUndo TCPDSACKUndo TCPLossUndo TCPLostRetransmit TCPRenoFailures TCPSackFailures TCPLossFailures TCPFastRetrans TCPSlowStartRetrans TCPTimeouts TCPLossProbes TCPLossProbeRecovery TCPRenoRecoveryFail TCPSackRecoveryFail TCPRcvCollapsed TCPBacklogCoalesce TCPDSACKOldSent TCPDSACKOfoSent TCPDSACKRecv TCPDSACKOfoRecv TCPAbortOnData TCPAbortOnClose TCPAbortOnMemory TCPAbortOnTimeout TCPAbortOnLinger TCPAbortFailed TCPMemoryPressures TCPMemoryPressuresChrono TCPSACKDiscard TCPDSACKIgnoredOld TCPDSACKIgnoredNoUndo TCPSpuriousRTOs TCPMD5NotFound TCPMD5Unexpected TCPMD5Failure TCPSackShifted TCPSackMerged TCPSackShiftFallback TCPBacklogDrop PFMemallocDrop TCPMinTTLDrop TCPDeferAcceptDrop IPReversePathFilter TCPTimeWaitOverflow TCPReqQFullDoCookies TCPReqQFullDrop TCPRetransFail TCPRcvCoalesce TCPOFOQueue TCPOFODrop TCPOFOMerge TCPChallengeACK TCPSYNChallenge TCPFastOpenActive TCPFastOpenActiveFail TCPFastOpenPassive TCPFastOpenPassiveFail TCPFastOpenListenOverflow TCPFastOpenCookieReqd TCPFastOpenBlackhole TCPSpuriousRtxHostQueues BusyPollRxPackets TCPAutoCorking TCPFromZeroWindowAdv TCPToZeroWindowAdv TCPWantZeroWindowAdv TCPSynRetrans TCPOrigDataSent TCPHystartTrainDetect TCPHystartTrainCwnd TCPHystartDelayDetect TCPHystartDelayCwnd TCPACKSkippedSynRecv TCPACKSkippedPAWS TCPACKSkippedSeq TCPACKSkippedFinWait2 TCPACKSkippedTimeWait TCPACKSkippedChallenge TCPWinProbe TCPKeepAlive TCPMTUPFail TCPMTUPSuccess TCPDelivered TCPDeliveredCE TCPAckCompressed TCPZeroWindowDrop TCPRcvQDrop TCPWqueueTooBig TCPFastOpenPassiveAltKey TcpTimeoutRehash TcpDuplicateDataRehash TCPDSACKRecvSegs TCPDSACKIgnoredDubious TCPMigrateReqSuccess TCPMigrateReqFailure TCPPLBRehash TCPAORequired TCPAOBad TCPAOKeyNotFound TCPAOGood TCPAODroppedIcmps
+TcpExt: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+IpExt: InNoRoutes InTruncatedPkts InMcastPkts OutMcastPkts InBcastPkts OutBcastPkts InOctets OutOctets InMcastOctets OutMcastOctets InBcastOctets OutBcastOctets InCsumErrors InNoECTPkts InECT1Pkts InECT0Pkts InCEPkts ReasmOverlaps
+IpExt: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+MPTcpExt: MPCapableSYNRX MPCapableSYNTX MPCapableSYNACKRX MPCapableACKRX MPCapableFallbackACK MPCapableFallbackSYNACK MPCapableSYNTXDrop MPCapableSYNTXDisabled MPCapableEndpAttempt MPFallbackTokenInit MPTCPRetrans MPJoinNoTokenFound MPJoinNoIdFound MPJoinSynRx MPJoinSynBackupRx MPJoinSynAckRx MPJoinSynAckBackupRx MPJoinSynAckHMacFailure MPJoinSynAckNoMPJoin MPJoinAckRx MPJoinAckHMacFailure MPJoinAckNoMPJoin MPJoinAckNoCtx MPJoinRejected MPJoinNotEstablished MPJoinSynTx MPJoinSynTxCreatSkErr MPJoinSynTxBindErr MPJoinSynTxConnectErr DSSNotMatching DSSCorruptionFallback DSSCorruptionReset InfiniteMapTx InfiniteMapRx DSSNoMatchTCP DataCsumErr OFOQueueTail OFOQueue OFOMerge NoDSSInWindow DuplicateData AddAddr AddAddrTx AddAddrTxDrop EchoAdd EchoAddTx EchoAddTxDrop PortAdd AddAddrDrop MPJoinPortSynRx MPJoinPortSynAckRx MPJoinPortAckRx MismatchPortSynRx MismatchPortAckRx RmAddr RmAddrDrop RmAddrTx RmAddrTxDrop RmSubflow MPPrioTx MPPrioRx MPFailTx MPFailRx MPFastcloseTx MPFastcloseRx MPRstTx MPRstRx SubflowStale SubflowRecover SndWndShared RcvWndShared RcvWndConflictUpdate RcvWndConflict MPCurrEstab Blackhole MPCapableDataFallback MD5SigFallback MD5SigReset DssFallback DssReset SimultConnectFallback FallbackFailed WinProbe BacklogDrop RcvPruned OFOPruned
+MPTcpExt: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+==> /proc/pressure/cpu <==
+some avg10=1.07 avg60=3.37 avg300=4.47 total=5117516160
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+
+==> /proc/pressure/memory <==
+some avg10=0.03 avg60=0.90 avg300=0.57 total=492806576
+full avg10=0.02 avg60=0.83 avg300=0.51 total=459530902
+
+==> /proc/pressure/io <==
+some avg10=0.03 avg60=0.46 avg300=2.60 total=3160153637
+full avg10=0.03 avg60=0.25 avg300=1.83 total=2598163280
+
+==> /proc/sys/fs/file-nr <==
+20744	0	9223372036854775807
+
+==> /proc/sys/kernel/pid_max <==
+4194304
+
+==> /proc/sys/net/netfilter/nf_conntrack_count <==
+0
+
+==> /proc/sys/net/netfilter/nf_conntrack_max <==
+262144
+
+==> /proc/mdstat <==
+Personalities : 
+unused devices: <none>
+
+==> disks <==
+Filesystem           Type       1024-blocks    Used Available Capacity Mounted on
+overlay              overlay    482855392 217745400 240508804  48% /
+tmpfs                tmpfs          65536         0     65536   0% /dev
+shm                  tmpfs          65536         0     65536   0% /dev/shm
+/dev/mapper/data-root  ext4       482855392 217745400 240508804  48% /etc/hostname
+/dev/mapper/data-root  ext4       482855392 217745400 240508804  48% /etc/hosts
+/dev/mapper/data-root  ext4       482855392 217745400 240508804  48% /etc/resolv.conf
+tmpfs                tmpfs              4         0         4   0% /proc/acpi
+tmpfs                tmpfs              4         0         4   0% /proc/asound
+tmpfs                tmpfs          65536         0     65536   0% /proc/interrupts
+tmpfs                tmpfs          65536         0     65536   0% /proc/kcore
+tmpfs                tmpfs          65536         0     65536   0% /proc/keys
+tmpfs                tmpfs          65536         0     65536   0% /proc/latency_stats
+tmpfs                tmpfs              4         0         4   0% /proc/scsi
+tmpfs                tmpfs          65536         0     65536   0% /proc/timer_list
+tmpfs                tmpfs              4         0         4   0% /sys/devices/virtual/powercap
+tmpfs                tmpfs              4         0         4   0% /sys/firmware
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu0/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu1/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu2/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu3/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu4/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu5/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu6/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu7/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu8/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu9/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu10/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu11/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu12/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu13/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu14/thermal_throttle
+tmpfs                tmpfs              4         0         4   0% /sys/devices/system/cpu/cpu15/thermal_throttle
+==> inodes <==
+Filesystem              Inodes      Used Available Capacity Mounted on
+overlay               30736384   4268787  26467597  14% /
+tmpfs                  2005643        16   2005627   0% /dev
+shm                    2005643         1   2005642   0% /dev/shm
+/dev/mapper/data-root   30736384   4268787  26467597  14% /etc/hostname
+/dev/mapper/data-root   30736384   4268787  26467597  14% /etc/hosts
+/dev/mapper/data-root   30736384   4268787  26467597  14% /etc/resolv.conf
+tmpfs                        1         1         0 100% /proc/acpi
+tmpfs                        1         1         0 100% /proc/asound
+tmpfs                  2005643        16   2005627   0% /proc/interrupts
+tmpfs                  2005643        16   2005627   0% /proc/kcore
+tmpfs                  2005643        16   2005627   0% /proc/keys
+tmpfs                  2005643        16   2005627   0% /proc/latency_stats
+tmpfs                        1         1         0 100% /proc/scsi
+tmpfs                  2005643        16   2005627   0% /proc/timer_list
+tmpfs                        1         1         0 100% /sys/devices/virtual/powercap
+tmpfs                        1         1         0 100% /sys/firmware
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu0/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu1/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu2/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu3/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu4/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu5/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu6/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu7/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu8/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu9/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu10/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu11/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu12/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu13/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu14/thermal_throttle
+tmpfs                        1         1         0 100% /sys/devices/system/cpu/cpu15/thermal_throttle
+==> states <==
+==> page <==
+4096

@@ -187,6 +187,7 @@ impl super::Core {
             "projects": projects,
             "last_runs": self.history().last_runs().unwrap_or_default(),
             "states": states,
+            "spikes": self.history().open_spikes().unwrap_or_default(),
         }))
     }
 
@@ -237,6 +238,7 @@ impl super::Core {
         self.update(|data| {
             data.servers.retain(|server| server.id != id);
             data.git_choices.retain(|choice| choice.server != id);
+            let _ = self.history().clear_spikes(id);
             for project in data.projects.extract_if(.., |project| project.server == id) {
                 let _ = self.history().clear_runs(&project.id, true);
             }
@@ -382,6 +384,7 @@ impl super::Core {
                 shell: String::new(),
                 terminal_command: String::new(),
                 container_command: String::new(),
+                mute_alerts: false,
                 keepalive_seconds: 15,
                 legacy_algorithms: false,
                 notes: String::new(),

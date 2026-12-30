@@ -25,7 +25,7 @@ use serde_json::Value;
 use tokio::sync::oneshot;
 
 use crate::error::{Error, ErrorCode, Result};
-use crate::history::{BlobKey, History, Run};
+use crate::history::{BlobKey, History, Run, Spike};
 use crate::redact::Redactor;
 use crate::secret::Secret;
 use crate::ssh::{Probe, Prompt};
@@ -66,6 +66,8 @@ pub enum Event {
     Conflict { conflict: transfer::Conflict },
     /// A run of a project started, went on or ended.
     Run { run: Run },
+    /// A server is overloaded, or no longer.
+    Spike { spike: Spike },
     /// A conflict that no longer needs an answer.
     ConflictClosed { id: u64 },
 }
@@ -287,7 +289,12 @@ impl Core {
     /// # Errors
     /// `VaultLocked`, `ServerReadOnly`, `InvalidInput`, or what the action itself reports.
     pub async fn call(&self, area: &str, server: Option<&str>, request: Value) -> Result<Value> {
-        self.input();
+        // What the interface asks by itself must not keep the app unlocked.
+        let by_itself = area == "metrics"
+            || (area == "processes" && matches!(request["do"].as_str(), Some("list" | "ports")));
+        if !by_itself {
+            self.input();
+        }
         if area == "app" {
             return read::<app::Request>(request)?.handle(self).await;
         }
@@ -295,6 +302,8 @@ impl Core {
         match area {
             "server" => dispatch::<session::Request>(&session, request).await,
             "files" => dispatch::<crate::files::Request>(&session, request).await,
+            "metrics" => dispatch::<crate::metrics::Request>(&session, request).await,
+            "processes" => dispatch::<crate::processes::Request>(&session, request).await,
             "projects" => dispatch::<crate::projects::Request>(&session, request).await,
             "git" => dispatch::<crate::git::Request>(&session, request).await,
             "transfers" => dispatch::<crate::transfer::Request>(&session, request).await,

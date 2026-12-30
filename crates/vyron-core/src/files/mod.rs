@@ -81,7 +81,7 @@ impl Names {
         }
     }
 
-    fn user(&self, id: u32) -> String {
+    pub(crate) fn user(&self, id: u32) -> String {
         let name = self.users.get(&id).cloned();
         name.unwrap_or_else(|| id.to_string())
     }

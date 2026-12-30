@@ -13,6 +13,7 @@
 //! | [`core`] | 2 | Ties everything together; the one entrance for the desktop shell |
 //! | [`history`] | 2 | What VYRON did, kept in `history.sqlite` |
 //! | `files`, `transfer` | 3 | Files on the server, the editor, uploads and downloads |
+//! | `metrics`, `processes` | 7 | Live values, spikes, alerts, programs and ports |
 //! | [`secret`] | 2 | Text that is wiped from memory and never printed |
 //! | [`ssh`] | 2 | Connecting, logging in, checking host keys, running scripts |
 //! | [`store`] | 1 | What is inside the vault: settings now, servers and the rest later |
@@ -29,6 +30,8 @@ pub mod error;
 mod files;
 mod git;
 pub mod history;
+mod metrics;
+mod processes;
 mod projects;
 mod redact;
 pub mod secret;

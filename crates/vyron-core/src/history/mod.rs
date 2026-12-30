@@ -3,6 +3,7 @@
 
 mod blob;
 mod runs;
+mod spikes;
 
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -15,6 +16,7 @@ use crate::error::{Error, ErrorCode, Result};
 
 pub(crate) use blob::BlobKey;
 pub use runs::{Run, RunKind, RunState, RunStep};
+pub use spikes::{Level, Spike, SpikeDetail, SpikeProcess};
 
 /// Each entry brings the file one version further. Never change one that was released.
 const MIGRATIONS: &[&str] = &[
@@ -31,6 +33,10 @@ const MIGRATIONS: &[&str] = &[
         title TEXT NOT NULL, user TEXT NOT NULL, time INTEGER NOT NULL, millis INTEGER NOT NULL,
         state TEXT NOT NULL, before_commit TEXT, after_commit TEXT, steps TEXT NOT NULL, output BLOB);
     CREATE INDEX runs_project ON runs (project, id);",
+    "CREATE TABLE spikes (
+        id INTEGER PRIMARY KEY, server TEXT NOT NULL, metric TEXT NOT NULL, subject TEXT NOT NULL,
+        level TEXT NOT NULL, time INTEGER NOT NULL, seconds INTEGER, peak REAL NOT NULL, detail BLOB);
+    CREATE INDEX spikes_server ON spikes (server, id);",
 ];
 
 /// Older activity is removed at the start.
@@ -118,6 +124,10 @@ impl History {
                 "DELETE FROM activity WHERE id <= (SELECT max(id) FROM activity) - ?1",
                 [KEEP_ACTIVITY_ROWS],
             )
+            .map_err(failed)?;
+        // Nobody saw how these ended.
+        connection
+            .execute("UPDATE spikes SET seconds = -1 WHERE seconds IS NULL", [])
             .map_err(failed)?;
         Ok(Self(Mutex::new(connection)))
     }

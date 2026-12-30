@@ -1,0 +1,387 @@
+==> /proc/uptime <==
+176818.60 2308883.41
+
+==> /proc/stat <==
+cpu  5727333 26844418 9963659 230888341 3434853 0 167990 0 0 0
+cpu0 340529 1610808 603896 14412159 201294 0 10001 0 0 0
+cpu1 467001 2298184 863520 13483101 173654 0 8732 0 0 0
+cpu2 439668 1977699 696674 13826827 249379 0 10934 0 0 0
+cpu3 409784 2186147 675940 13899451 179670 0 11476 0 0 0
+cpu4 488633 2136979 747869 13589333 254726 0 11999 0 0 0
+cpu5 423062 2220050 677416 13906793 169344 0 7018 0 0 0
+cpu6 518839 2236940 781662 13424699 271885 0 11793 0 0 0
+cpu7 432363 2224906 681333 13906610 171830 0 6813 0 0 0
+cpu8 359936 1316003 617964 14670615 264734 0 17244 0 0 0
+cpu9 304343 1230603 545965 14945157 241046 0 13296 0 0 0
+cpu10 260896 1179798 494222 15143882 229022 0 11173 0 0 0
+cpu11 239426 1135707 463773 15290886 210834 0 9617 0 0 0
+cpu12 260945 1226928 519506 15157641 207400 0 8730 0 0 0
+cpu13 259153 1251060 517742 15125417 210439 0 15573 0 0 0
+cpu14 261454 1294386 505789 15128643 201556 0 7020 0 0 0
+cpu15 261296 1318214 570381 14977120 198033 0 6564 0 0 0
+intr 5943859510 0 212 0 0 0 0 0 0 0 1493534 0 0 139 0 0 0 8 811 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 988 0 0 0 0 0 0 0 0 0 0 54 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 23604 1 764 0 0 0 0 0 0 0 8226219 0 0 0 0 0 0 0 1 1 1238 9197604 5672509 10453280 5318213 7674031 5982351 9396849 5241363 9943843 8622115 8384480 7216803 7206697 7156892 6699203 6224395 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 18229259 158072373 75 0 6177965 970161 539673 372833 653390 485345 433059 370780 480637 879066 294893 371957 444021 572996 326767 3 4906 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ctxt 10303085730
+btime 1798426438
+processes 22775531
+procs_running 4
+procs_blocked 1
+softirq 1464847141 7920000 115147741 17569 209478762 1556 0 672615 426625753 447509 704535636
+
+==> /proc/meminfo <==
+MemTotal:       16045144 kB
+MemFree:         6140888 kB
+MemAvailable:    7303764 kB
+Buffers:           80300 kB
+Cached:          2162616 kB
+SwapCached:         6400 kB
+Active:          2937376 kB
+Inactive:        2359836 kB
+Active(anon):    2547948 kB
+Inactive(anon):   855096 kB
+Active(file):     389428 kB
+Inactive(file):  1504740 kB
+Unevictable:      292024 kB
+Mlocked:            8172 kB
+SwapTotal:      22462456 kB
+SwapFree:       12677184 kB
+Zswap:                 0 kB
+Zswapped:              0 kB
+Dirty:               336 kB
+Writeback:             0 kB
+AnonPages:       3342740 kB
+Mapped:           610324 kB
+Shmem:            342704 kB
+KReclaimable:     526448 kB
+Slab:            1145372 kB
+SReclaimable:     526448 kB
+SUnreclaim:       618924 kB
+KernelStack:       58684 kB
+PageTables:       201028 kB
+SecPageTables:     12488 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:    30485028 kB
+Committed_AS:   38094104 kB
+VmallocTotal:   34359738367 kB
+VmallocUsed:      230544 kB
+VmallocChunk:          0 kB
+Percpu:            30912 kB
+HardwareCorrupted:     0 kB
+AnonHugePages:      6144 kB
+ShmemHugePages:    28672 kB
+ShmemPmdMapped:        0 kB
+FileHugePages:      4096 kB
+FilePmdMapped:         0 kB
+CmaTotal:              0 kB
+CmaFree:               0 kB
+Unaccepted:            0 kB
+Balloon:               0 kB
+GPUActive:             0 kB
+GPUReclaim:            0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+DirectMap4k:     3505276 kB
+DirectMap2M:    12949504 kB
+DirectMap1G:     1048576 kB
+
+==> /proc/loadavg <==
+2.59 4.77 6.64 5/3648 7
+
+==> /proc/vmstat <==
+nr_free_pages 1535222
+nr_free_pages_blocks 38400
+nr_zone_inactive_anon 213774
+nr_zone_active_anon 636987
+nr_zone_inactive_file 376185
+nr_zone_active_file 97357
+nr_zone_unevictable 73006
+nr_zone_write_pending 178
+nr_mlock 2043
+nr_zspages 551319
+nr_free_cma 0
+nr_unaccepted 0
+numa_hit 15251212093
+numa_miss 0
+numa_foreign 0
+numa_interleave 104924
+numa_local 15249858559
+numa_other 0
+nr_inactive_anon 213774
+nr_active_anon 636987
+nr_inactive_file 376185
+nr_active_file 97357
+nr_unevictable 73006
+nr_slab_reclaimable 131612
+nr_slab_unreclaimable 154731
+nr_isolated_anon 0
+nr_isolated_file 0
+workingset_nodes 60933
+workingset_refault_anon 113501509
+workingset_refault_file 178535793
+workingset_activate_anon 28587307
+workingset_activate_file 4694314
+workingset_restore_anon 28868816
+workingset_restore_file 5714715
+workingset_nodereclaim 12091368
+nr_anon_pages 835685
+nr_mapped 152581
+nr_file_pages 562329
+nr_dirty 84
+nr_writeback 0
+nr_shmem 85676
+nr_shmem_hugepages 14
+nr_shmem_pmdmapped 0
+nr_file_hugepages 2
+nr_file_pmdmapped 0
+nr_anon_transparent_hugepages 3
+nr_vmscan_write 148919584
+nr_vmscan_immediate_reclaim 33712515
+nr_dirtied 1028261907
+nr_written 920115475
+nr_throttled_written 0
+nr_kernel_misc_reclaimable 0
+nr_foll_pin_acquired 1201104
+nr_foll_pin_released 1201097
+nr_vmalloc 57636
+nr_kernel_stack 58684
+nr_page_table_pages 50257
+nr_sec_page_table_pages 3122
+nr_iommu_pages 3122
+nr_swapcached 1600
+pgpromote_success 0
+pgpromote_candidate 0
+pgpromote_candidate_nrl 0
+pgdemote_kswapd 0
+pgdemote_direct 0
+pgdemote_khugepaged 0
+pgdemote_proactive 0
+pgsteal_kswapd 845062225
+pgsteal_direct 51332912
+pgsteal_khugepaged 146004
+pgsteal_proactive 0
+pgsteal_anon 150510800
+pgsteal_file 746030341
+pgscan_kswapd 996941829
+pgscan_direct 65589560
+pgscan_khugepaged 163456
+pgscan_proactive 0
+pgscan_anon 258966714
+pgscan_file 803728131
+pgrotate_anon 108455914
+pgrotate_file 57697790
+pgrefill 1192327224
+nr_hugetlb 0
+nr_balloon_pages 0
+nr_kernel_file_pages 0
+nr_gpu_active 0
+nr_gpu_reclaim 0
+nr_dirty_threshold 65536
+nr_dirty_background_threshold 32768
+nr_memmap_pages 15360
+nr_memmap_boot_pages 65024
+pgpgin 1634009909
+pgpgout 4744134326
+pswpin 108241973
+pswpout 140743954
+pgalloc_dma 512
+pgalloc_dma32 915629436
+pgalloc_normal 15847870344
+pgalloc_movable 0
+pgalloc_device 0
+allocstall_dma 0
+allocstall_dma32 0
+allocstall_normal 22940
+allocstall_movable 914591
+allocstall_device 0
+pgskip_dma 0
+pgskip_dma32 194
+pgskip_normal 1467
+pgskip_movable 0
+pgskip_device 0
+pgfree 17109072572
+pgactivate 194606459
+pgdeactivate 454
+pglazyfree 75
+pgfault 14641660314
+pgmajfault 121141263
+pglazyfreed 6
+pgreuse 98514193
+pgscan_direct_throttle 0
+zone_reclaim_success 0
+zone_reclaim_failed 0
+pginodesteal 5416
+slabs_scanned 1988350676
+kswapd_inodesteal 39278105
+kswapd_low_wmark_hit_quickly 35050
+kswapd_high_wmark_hit_quickly 3287
+pageoutrun 90994
+pgrotated 44746940
+drop_pagecache 0
+drop_slab 0
+oom_kill 1
+numa_pte_updates 0
+numa_huge_pte_updates 0
+numa_hint_faults 0
+numa_hint_faults_local 0
+numa_pages_migrated 0
+pgmigrate_success 288359904
+pgmigrate_fail 118361499
+thp_migration_success 0
+thp_migration_fail 0
+thp_migration_split 0
+compact_migrate_scanned 5310261056
+compact_free_scanned 7596286654
+compact_isolated 761811219
+compact_stall 1005712
+compact_fail 966305
+compact_success 39407
+compact_daemon_wake 71998
+compact_daemon_migrate_scanned 861603334
+compact_daemon_free_scanned 1513254312
+htlb_buddy_alloc_success 0
+htlb_buddy_alloc_fail 0
+cma_alloc_success 0
+cma_alloc_fail 0
+unevictable_pgs_culled 136103237
+unevictable_pgs_scanned 248379397
+unevictable_pgs_rescued 135975011
+unevictable_pgs_mlocked 311303
+unevictable_pgs_munlocked 300228
+unevictable_pgs_cleared 0
+unevictable_pgs_stranded 9032
+thp_fault_alloc 70517
+thp_fault_fallback 554325
+thp_fault_fallback_charge 0
+thp_collapse_alloc 580
+thp_collapse_alloc_failed 1783
+thp_file_alloc 17372
+thp_file_fallback 111259
+thp_file_fallback_charge 0
+thp_file_mapped 373
+thp_split_page 176
+thp_split_page_failed 0
+thp_deferred_split_page 17458
+thp_underused_split_page 0
+thp_split_pmd 193234
+thp_scan_exceed_none_pte 19443
+thp_scan_exceed_swap_pte 72266
+thp_scan_exceed_share_pte 0
+thp_split_pud 0
+thp_zero_page_alloc 4
+thp_zero_page_alloc_failed 29
+thp_swpout 1377
+thp_swpout_fallback 16
+balloon_inflate 0
+balloon_deflate 0
+balloon_migrate 0
+swap_ra 0
+swap_ra_hit 739
+swpin_zero 5268382
+swpout_zero 8163081
+ksm_swpin_copy 0
+cow_ksm 0
+zswpin 0
+zswpout 0
+zswpwb 0
+direct_map_level2_splits 1702
+direct_map_level3_splits 12
+direct_map_level2_collapses 0
+direct_map_level3_collapses 0
+nrswpin 106901709
+nrswpout 134841946
+nr_unstable 0
+
+==> /proc/diskstats <==
+   7       0 loop0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       1 loop1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       2 loop2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       3 loop3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       4 loop4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       5 loop5 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       6 loop6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   7       7 loop7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+   8       0 sda 303 0 10616 1157 0 0 0 0 0 720 1157 0 0 0 0 0 0
+   8       1 sda1 97 0 2624 429 0 0 0 0 0 423 429 0 0 0 0 0 0
+   8       2 sda2 113 0 5312 436 0 0 0 0 0 433 436 0 0 0 0 0 0
+ 259       0 nvme0n1 60375820 17595626 2424057739 24907228 130684635 411094784 8390406701 617382502 1 14282829 644241951 263208 0 382505408 30284 2099379 1921936
+ 259       1 nvme0n1p1 1668 6651 12110 906 14 0 12 8 0 61 923 5 0 7502216 8 0 0
+ 259       2 nvme0n1p2 1657 6609 11525 2843 1 0 1 0 0 68 2855 1 0 1049704 12 0 0
+ 259       3 nvme0n1p3 60372401 17582366 2424031088 24903470 130684618 411094784 8390406688 617382493 1 14214014 642316228 263202 0 373953488 30264 0 0
+ 252       0 dm-0 77954712 0 2424029768 46217866 541779397 0 8390406688 36454567 1 15167239 82702466 263202 0 373953488 30033 0 0
+ 252       1 dm-1 77933011 0 2424027114 46226536 528613988 0 8390406688 3367495835 1 15509074 3413752602 263202 0 373953488 30231 0 0
+ 251       0 zram0 104153398 0 843951464 744316 134340077 0 1097861944 2441975 0 2924139 3186291 0 0 0 0 0 0
+
+==> /proc/net/dev <==
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:      90       1    0    0    0     0          0         0       42       1    0    0    0     0       0          0
+
+==> /proc/net/snmp <==
+Ip: Forwarding DefaultTTL InReceives InHdrErrors InAddrErrors ForwDatagrams InUnknownProtos InDiscards InDelivers OutRequests OutDiscards OutNoRoutes ReasmTimeout ReasmReqds ReasmOKs ReasmFails FragOKs FragFails FragCreates OutTransmits
+Ip: 1 64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+Icmp: InMsgs InErrors InCsumErrors InDestUnreachs InTimeExcds InParmProbs InSrcQuenchs InRedirects InEchos InEchoReps InTimestamps InTimestampReps InAddrMasks InAddrMaskReps OutMsgs OutErrors OutRateLimitGlobal OutRateLimitHost OutDestUnreachs OutTimeExcds OutParmProbs OutSrcQuenchs OutRedirects OutEchos OutEchoReps OutTimestamps OutTimestampReps OutAddrMasks OutAddrMaskReps
+Icmp: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+Tcp: RtoAlgorithm RtoMin RtoMax MaxConn ActiveOpens PassiveOpens AttemptFails EstabResets CurrEstab InSegs OutSegs RetransSegs InErrs OutRsts InCsumErrors
+Tcp: 1 200 120000 -1 0 0 0 0 0 0 0 0 0 0 0
+Udp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors
+Udp: 0 0 0 0 0 0 0 0 0
+
+==> /proc/net/netstat <==
+TcpExt: SyncookiesSent SyncookiesRecv SyncookiesFailed EmbryonicRsts PruneCalled RcvPruned OfoPruned OutOfWindowIcmps LockDroppedIcmps ArpFilter TW TWRecycled TWKilled PAWSActive PAWSEstab BeyondWindow TSEcrRejected PAWSOldAck PAWSTimewait DelayedACKs DelayedACKLocked DelayedACKLost ListenOverflows ListenDrops TCPHPHits TCPPureAcks TCPHPAcks TCPRenoRecovery TCPSackRecovery TCPSACKReneging TCPSACKReorder TCPRenoReorder TCPTSReorder TCPFullUndo TCPPartialUndo TCPDSACKUndo TCPLossUndo TCPLostRetransmit TCPRenoFailures TCPSackFailures TCPLossFailures TCPFastRetrans TCPSlowStartRetrans TCPTimeouts TCPLossProbes TCPLossProbeRecovery TCPRenoRecoveryFail TCPSackRecoveryFail TCPRcvCollapsed TCPBacklogCoalesce TCPDSACKOldSent TCPDSACKOfoSent TCPDSACKRecv TCPDSACKOfoRecv TCPAbortOnData TCPAbortOnClose TCPAbortOnMemory TCPAbortOnTimeout TCPAbortOnLinger TCPAbortFailed TCPMemoryPressures TCPMemoryPressuresChrono TCPSACKDiscard TCPDSACKIgnoredOld TCPDSACKIgnoredNoUndo TCPSpuriousRTOs TCPMD5NotFound TCPMD5Unexpected TCPMD5Failure TCPSackShifted TCPSackMerged TCPSackShiftFallback TCPBacklogDrop PFMemallocDrop TCPMinTTLDrop TCPDeferAcceptDrop IPReversePathFilter TCPTimeWaitOverflow TCPReqQFullDoCookies TCPReqQFullDrop TCPRetransFail TCPRcvCoalesce TCPOFOQueue TCPOFODrop TCPOFOMerge TCPChallengeACK TCPSYNChallenge TCPFastOpenActive TCPFastOpenActiveFail TCPFastOpenPassive TCPFastOpenPassiveFail TCPFastOpenListenOverflow TCPFastOpenCookieReqd TCPFastOpenBlackhole TCPSpuriousRtxHostQueues BusyPollRxPackets TCPAutoCorking TCPFromZeroWindowAdv TCPToZeroWindowAdv TCPWantZeroWindowAdv TCPSynRetrans TCPOrigDataSent TCPHystartTrainDetect TCPHystartTrainCwnd TCPHystartDelayDetect TCPHystartDelayCwnd TCPACKSkippedSynRecv TCPACKSkippedPAWS TCPACKSkippedSeq TCPACKSkippedFinWait2 TCPACKSkippedTimeWait TCPACKSkippedChallenge TCPWinProbe TCPKeepAlive TCPMTUPFail TCPMTUPSuccess TCPDelivered TCPDeliveredCE TCPAckCompressed TCPZeroWindowDrop TCPRcvQDrop TCPWqueueTooBig TCPFastOpenPassiveAltKey TcpTimeoutRehash TcpDuplicateDataRehash TCPDSACKRecvSegs TCPDSACKIgnoredDubious TCPMigrateReqSuccess TCPMigrateReqFailure TCPPLBRehash TCPAORequired TCPAOBad TCPAOKeyNotFound TCPAOGood TCPAODroppedIcmps
+TcpExt: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+IpExt: InNoRoutes InTruncatedPkts InMcastPkts OutMcastPkts InBcastPkts OutBcastPkts InOctets OutOctets InMcastOctets OutMcastOctets InBcastOctets OutBcastOctets InCsumErrors InNoECTPkts InECT1Pkts InECT0Pkts InCEPkts ReasmOverlaps
+IpExt: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+MPTcpExt: MPCapableSYNRX MPCapableSYNTX MPCapableSYNACKRX MPCapableACKRX MPCapableFallbackACK MPCapableFallbackSYNACK MPCapableSYNTXDrop MPCapableSYNTXDisabled MPCapableEndpAttempt MPFallbackTokenInit MPTCPRetrans MPJoinNoTokenFound MPJoinNoIdFound MPJoinSynRx MPJoinSynBackupRx MPJoinSynAckRx MPJoinSynAckBackupRx MPJoinSynAckHMacFailure MPJoinSynAckNoMPJoin MPJoinAckRx MPJoinAckHMacFailure MPJoinAckNoMPJoin MPJoinAckNoCtx MPJoinRejected MPJoinNotEstablished MPJoinSynTx MPJoinSynTxCreatSkErr MPJoinSynTxBindErr MPJoinSynTxConnectErr DSSNotMatching DSSCorruptionFallback DSSCorruptionReset InfiniteMapTx InfiniteMapRx DSSNoMatchTCP DataCsumErr OFOQueueTail OFOQueue OFOMerge NoDSSInWindow DuplicateData AddAddr AddAddrTx AddAddrTxDrop EchoAdd EchoAddTx EchoAddTxDrop PortAdd AddAddrDrop MPJoinPortSynRx MPJoinPortSynAckRx MPJoinPortAckRx MismatchPortSynRx MismatchPortAckRx RmAddr RmAddrDrop RmAddrTx RmAddrTxDrop RmSubflow MPPrioTx MPPrioRx MPFailTx MPFailRx MPFastcloseTx MPFastcloseRx MPRstTx MPRstRx SubflowStale SubflowRecover SndWndShared RcvWndShared RcvWndConflictUpdate RcvWndConflict MPCurrEstab Blackhole MPCapableDataFallback MD5SigFallback MD5SigReset DssFallback DssReset SimultConnectFallback FallbackFailed WinProbe BacklogDrop RcvPruned OFOPruned
+MPTcpExt: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+
+==> /proc/pressure/cpu <==
+some avg10=1.07 avg60=3.37 avg300=4.47 total=5117500557
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+
+==> /proc/pressure/memory <==
+some avg10=0.03 avg60=0.90 avg300=0.57 total=492805378
+full avg10=0.02 avg60=0.83 avg300=0.51 total=459530524
+
+==> /proc/pressure/io <==
+some avg10=0.03 avg60=0.46 avg300=2.60 total=3160139595
+full avg10=0.03 avg60=0.25 avg300=1.83 total=2598155990
+
+==> /proc/sys/fs/file-nr <==
+20810	0	9223372036854775807
+
+==> /proc/sys/kernel/pid_max <==
+4194304
+
+==> /proc/sys/net/netfilter/nf_conntrack_count <==
+0
+
+==> /proc/sys/net/netfilter/nf_conntrack_max <==
+262144
+
+==> /proc/mdstat <==
+Personalities : 
+unused devices: <none>
+
+==> disks <==
+Filesystem            Type    1024-blocks      Used Available Capacity Mounted on
+overlay               overlay   482855392 217745328 240508876      48% /
+tmpfs                 tmpfs         65536         0     65536       0% /dev
+shm                   tmpfs         65536         0     65536       0% /dev/shm
+/dev/mapper/data-root ext4      482855392 217745328 240508876      48% /etc/hosts
+tmpfs                 tmpfs             4         0         4       0% /proc/acpi
+==> inodes <==
+Filesystem              Inodes   IUsed    IFree IUse% Mounted on
+overlay               30736384 4268788 26467596   14% /
+tmpfs                  2005643      16  2005627    1% /dev
+shm                    2005643       1  2005642    1% /dev/shm
+/dev/mapper/data-root 30736384 4268788 26467596   14% /etc/hosts
+tmpfs                        1       1        0  100% /proc/acpi
+==> states <==
+==> page <==
+4096

@@ -21,6 +21,7 @@ use crate::ssh::{
     Target, connect,
 };
 use crate::store::{Auth, Data, Login, Server, Sudo, TrustedKey};
+use crate::{metrics, processes};
 
 /// Seconds between attempts to repair a lost connection; the last one repeats.
 const BACKOFF: [u64; 5] = [1, 2, 5, 10, 30];
@@ -87,6 +88,8 @@ pub struct Session {
     sudo_password: Mutex<Option<Secret>>,
     /// Login passwords that are not saved, by the text that asked for them.
     typed: Mutex<HashMap<String, Secret>>,
+    pub(crate) metrics: metrics::State,
+    pub(crate) processes: Mutex<processes::Times>,
 }
 
 impl std::fmt::Debug for Session {
@@ -195,6 +198,8 @@ impl Session {
             target: Mutex::default(),
             sudo_password: Mutex::default(),
             typed: Mutex::default(),
+            metrics: metrics::State::default(),
+            processes: Mutex::default(),
         }
     }
 

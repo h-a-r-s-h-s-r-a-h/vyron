@@ -85,6 +85,8 @@ pub enum ErrorCode {
     GitDiverged,
     /// Another run of the same thing is not over yet.
     Busy,
+    /// The server lacks what this needs.
+    NotSupported,
 }
 
 impl ErrorCode {
@@ -122,6 +124,7 @@ impl ErrorCode {
             Self::GitPasswordInUrl => "git_password_in_url",
             Self::GitDiverged => "git_diverged",
             Self::Busy => "busy",
+            Self::NotSupported => "not_supported",
         }
     }
 }

@@ -17,7 +17,7 @@ pub(crate) use hidden::{hide, restore};
 pub use project::{Command, Health, Project, Step, Work};
 pub(crate) use server::check_username;
 pub use server::{Auth, Identity, Login, Server, Sudo, TrustedKey};
-pub use settings::{Confirmations, PullMode, Settings};
+pub use settings::{AlertRule, Confirmations, Metric, PullMode, Settings};
 
 /// Version of the content written by this build. Raise it together with a new
 /// entry in [`MIGRATIONS`].

@@ -25,6 +25,60 @@ pub enum Confirmations {
     Strict,
 }
 
+/// What an alert watches. All but the last are percentages.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Metric {
+    Cpu,
+    Memory,
+    Swap,
+    /// Processors that wait for disks.
+    Waiting,
+    Disk,
+    Inodes,
+    /// Programs the kernel stopped because memory ran out.
+    Killed,
+}
+
+impl Metric {
+    pub(crate) fn is_slow(self) -> bool {
+        matches!(self, Self::Disk | Self::Inodes)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AlertRule {
+    pub metric: Metric,
+    pub on: bool,
+    /// Percent from which it is a warning.
+    pub warn: u8,
+    pub critical: u8,
+    /// Below this it is well again; lower than `warn`, or it would come and go.
+    pub clear: u8,
+    /// How long it has to last. Three samples are always needed, except for disks.
+    pub seconds: u16,
+}
+
+fn default_alerts() -> Vec<AlertRule> {
+    let rule = |metric, on, warn, critical, clear| AlertRule {
+        metric,
+        on,
+        warn,
+        critical,
+        clear,
+        seconds: 0,
+    };
+    vec![
+        rule(Metric::Cpu, true, 90, 98, 80),
+        rule(Metric::Memory, true, 90, 97, 85),
+        rule(Metric::Swap, false, 80, 95, 70),
+        rule(Metric::Waiting, false, 40, 70, 25),
+        rule(Metric::Disk, true, 90, 97, 88),
+        rule(Metric::Inodes, true, 90, 97, 88),
+        rule(Metric::Killed, true, 1, 1, 0),
+    ]
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -45,6 +99,7 @@ pub struct Settings {
     pub metrics_interval: u16,
     /// Seconds between samples for the server cards and header.
     pub fleet_interval: u16,
+    pub alerts: Vec<AlertRule>,
     pub pull_mode: PullMode,
     /// Ask the git host who a new token belongs to.
     pub check_git_accounts: bool,
@@ -74,6 +129,7 @@ impl Default for Settings {
             editor_word_wrap: false,
             metrics_interval: 2,
             fleet_interval: 15,
+            alerts: default_alerts(),
             pull_mode: PullMode::default(),
             check_git_accounts: true,
             keep_run_output: 50,
@@ -111,6 +167,15 @@ impl Settings {
             return Err(Error::invalid_input(
                 "Names to leave out must not be empty or contain a slash.",
             ));
+        }
+        for rule in &self.alerts {
+            let order =
+                rule.clear < rule.warn && rule.warn <= rule.critical && rule.critical <= 100;
+            if !order || rule.seconds > 3600 {
+                return Err(Error::invalid_input(
+                    "An alert needs: ends below < warning ≤ critical ≤ 100 percent.",
+                ));
+            }
         }
         let ranges = [
             (

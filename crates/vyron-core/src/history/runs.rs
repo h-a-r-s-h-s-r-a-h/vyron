@@ -63,14 +63,17 @@ pub struct Run {
 }
 
 /// Enums as the word they have in JSON.
-fn word(value: impl Serialize) -> Result<String> {
+pub(super) fn word(value: impl Serialize) -> Result<String> {
     match serde_json::to_value(value) {
         Ok(serde_json::Value::String(word)) => Ok(word),
         _ => Err(Error::internal("The run could not be written.")),
     }
 }
 
-fn parsed<T: serde::de::DeserializeOwned>(row: &Row<'_>, index: usize) -> rusqlite::Result<T> {
+pub(super) fn parsed<T: serde::de::DeserializeOwned>(
+    row: &Row<'_>,
+    index: usize,
+) -> rusqlite::Result<T> {
     let text: String = row.get(index)?;
     serde_json::from_str(&text)
         .or_else(|_| serde_json::from_value(serde_json::Value::String(text)))
