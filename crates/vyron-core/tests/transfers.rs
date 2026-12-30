@@ -397,14 +397,16 @@ async fn the_server_fetches_an_address() {
             Flavor::Debian => {
                 r#"perl -MIO::Socket::INET -e '$s = IO::Socket::INET->new(LocalAddr => "127.0.0.1", LocalPort => 8099, Listen => 5, ReuseAddr => 1);
                     open F, "/tmp/www/data"; binmode F; { local $/; $d = <F> }
-                    while ($c = $s->accept) { while (<$c>) { last } print $c "HTTP/1.0 200 OK\r\nContent-Length: 100000\r\n\r\n$d"; close $c }' >/dev/null 2>&1 & sleep 0.5"#
+                    while ($c = $s->accept) { while (<$c>) { last } print $c "HTTP/1.0 200 OK\r\nContent-Length: 100000\r\n\r\n$d"; close $c }' >/dev/null 2>&1 &"#
             }
             Flavor::Alpine => {
                 r#"printf '#!/bin/sh\nread -r line\nprintf "HTTP/1.0 200 OK\\r\\nContent-Length: 100000\\r\\n\\r\\n"\ncat /tmp/www/data\nsleep 1\n' > /tmp/www/answer; chmod 755 /tmp/www/answer
-                    nc -lk -s 127.0.0.1 -p 8099 -e /tmp/www/answer >/dev/null 2>&1 & sleep 0.5"#
+                    nc -lk -s 127.0.0.1 -p 8099 -e /tmp/www/answer >/dev/null 2>&1 &"#
             }
         };
         server.exec_root(start).unwrap();
+        let listening = "until grep -q ':1FA3 ' /proc/net/tcp; do sleep 0.05; done";
+        server.exec_root(listening).unwrap();
         let fetch = |url: &str, name: &str| json!({ "do": "fetch", "url": url, "to": format!("{HOME}/{name}") });
         let done = run(
             &app,

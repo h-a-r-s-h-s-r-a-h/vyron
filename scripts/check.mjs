@@ -40,7 +40,7 @@ const coreTests = readdirSync(join(root, 'crates/vyron-core/tests'))
   .map((file) => file.slice(0, -3))
   .map((name) => [`core: ${name}`, cargo('test', '-p', 'vyron-core', '--test', name)]);
 /** More at the same time would only wait for each other's containers. */
-const MAX_TOGETHER = 4;
+const MAX_TOGETHER = 3;
 
 const lanes = [
   [
@@ -61,7 +61,7 @@ const lanes = [
     },
   ],
   [
-    ['browser tests', pnpm('e2e'), isQuick],
+    ['browser tests', pnpm('e2e', '--grep-invert', '@timing'), isQuick],
     ['interface types', pnpm('typecheck')],
   ],
   [
@@ -130,8 +130,12 @@ await Promise.all(
   }),
 );
 
+// Counts late frames, so nothing else may run at the same time.
+const timing = ['smooth scrolling', pnpm('e2e', '--grep', '@timing'), isQuick];
+await run(timing);
+
 console.log('\n=== summary');
-const order = lanes.flat().flatMap(together).map(([name]) => name);
+const order = [...lanes.flat().flatMap(together), timing].map(([name]) => name);
 results.sort((a, b) => order.indexOf(a[1]) - order.indexOf(b[1]));
 for (const [state, name, note] of results) console.log(`${state.padEnd(8)} ${name.padEnd(16)} ${note}`);
 process.exit(results.length === order.length && results.every(([state]) => state !== 'FAILED') ? 0 : 1);

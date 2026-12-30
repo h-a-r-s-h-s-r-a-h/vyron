@@ -25,7 +25,7 @@ for (const size of SIZES) {
   });
 }
 
-test('ten thousand entries scroll and only the visible ones exist', async ({ page }) => {
+test('ten thousand entries scroll and only the visible ones exist @timing', async ({ page }) => {
   await connected(page, 'Files');
   await page.getByRole('button', { name: 'Type a path' }).click();
   await page.keyboard.type('/many');

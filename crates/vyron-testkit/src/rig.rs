@@ -499,14 +499,11 @@ VYRON_GIT_HOSTNAME="$host" apache2 -k graceful >/dev/null 2>&1
 "#,
             host = sh_quote(&self.container.alias),
         );
-        // The certificate authority appears a moment after the container starts.
+        // Told to reload while it is still starting, the web server would fail.
         self.container
-            .wait_until("the certificate authority", START_TIMEOUT, || {
+            .wait_until("the web server", START_TIMEOUT, || {
                 self.container
-                    .exec(
-                        None,
-                        "test -s /srv/ca/ca.crt && test -s /srv/tls/server.crt",
-                    )
+                    .exec(None, "curl -sk -o /dev/null https://127.0.0.1/")
                     .is_ok_and(|o| o.success())
             })?;
         self.container.exec(None, &script)?.into_stdout()?;
@@ -679,6 +676,9 @@ pub fn mysql() -> Result<Database, RigError> {
     let options: Vec<String> = [
         "-p",
         "127.0.0.1::3306",
+        // In memory, or preparing it waits for the disk of this computer.
+        "--tmpfs",
+        "/var/lib/mysql",
         "--entrypoint",
         "sh",
         "-e",
@@ -720,6 +720,8 @@ pub fn postgres() -> Result<Database, RigError> {
     let options: Vec<String> = [
         "-p",
         "127.0.0.1::5432",
+        "--tmpfs",
+        "/var/lib/postgresql",
         "--entrypoint",
         "sh",
         "-e",
