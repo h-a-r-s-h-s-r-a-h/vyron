@@ -211,6 +211,76 @@ pub(crate) enum Request {
         #[serde(default)]
         root: bool,
     },
+    /// Counts the lines of an access log.
+    Summary {
+        path: RemotePath,
+        #[serde(default)]
+        root: bool,
+    },
+}
+
+#[derive(Debug, Default, PartialEq, Eq, Serialize)]
+struct Count {
+    name: String,
+    count: u64,
+}
+
+/// What an access log is about; each list has the most frequent first.
+#[derive(Debug, Default, PartialEq, Eq, Serialize)]
+struct Summary {
+    total: u64,
+    /// Lines that are not from an access log.
+    other: u64,
+    first: String,
+    last: String,
+    statuses: Vec<Count>,
+    addresses: Vec<Count>,
+    paths: Vec<Count>,
+    /// Answered with 500 or more.
+    broken: Vec<Count>,
+    /// Answered with 404.
+    missing: Vec<Count>,
+}
+
+fn summary(text: &str) -> Summary {
+    let mut summary = Summary::default();
+    for line in text.lines() {
+        let mut words = line.splitn(3, '\t');
+        let (Some(kind), Some(count), Some(name)) = (words.next(), words.next(), words.next())
+        else {
+            continue;
+        };
+        let count = count.parse().unwrap_or(0);
+        let list = match kind {
+            "total" => {
+                summary.total = count;
+                continue;
+            }
+            "other" => {
+                summary.other = count;
+                continue;
+            }
+            "first" => {
+                name.clone_into(&mut summary.first);
+                continue;
+            }
+            "last" => {
+                name.clone_into(&mut summary.last);
+                continue;
+            }
+            "status" => &mut summary.statuses,
+            "address" => &mut summary.addresses,
+            "path" => &mut summary.paths,
+            "broken" => &mut summary.broken,
+            "missing" => &mut summary.missing,
+            _ => continue,
+        };
+        list.push(Count {
+            name: name.to_owned(),
+            count,
+        });
+    }
+    summary
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
@@ -267,6 +337,28 @@ impl crate::core::Request for Request {
                 );
                 session.job("Empty a log", script).root(root).done().await?;
                 json(())
+            }
+            Self::Summary { path, root } => {
+                path.check()?;
+                let script = Script::new("")
+                    .set("file", &path)?
+                    .text(include_str!("summary.sh"));
+                let text = session
+                    .job("Count an access log", script)
+                    .root(root)
+                    .limit(120)
+                    .text()
+                    .await?;
+                let summary = summary(&text);
+                if summary.total == 0 {
+                    return Err(Error::invalid_input(
+                        "There are no lines of an access log in this file.",
+                    )
+                    .with_hint(
+                        "VYRON knows the usual format of nginx and Apache, and that of Caddy.",
+                    ));
+                }
+                json(summary)
             }
         }
     }

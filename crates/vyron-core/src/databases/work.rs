@@ -18,6 +18,8 @@ use crate::ssh::{Data, Exit, Script};
 use crate::store::{Database, DatabaseLogin, Engine};
 
 const MYSQL: &str = include_str!("mysql.sh");
+const REDIS: &str = include_str!("redis.sh");
+const MONGO: &str = include_str!("mongo.sh");
 const POSTGRES: &str = include_str!("postgres.sh");
 /// Between two messages about the progress.
 const PAUSE: Duration = Duration::from_millis(500);
@@ -65,12 +67,8 @@ fn beside(database: &Database, place: Place, name: &str) -> Result<Script> {
     let (tools, variable, engine_name) = match database.engine {
         Engine::Mysql => (MYSQL, "MYSQL_PWD", "mysql"),
         Engine::Postgres => (POSTGRES, "PGPASSWORD", "postgres"),
-        Engine::Mongo | Engine::Redis => {
-            return Err(Error::new(
-                ErrorCode::NotSupported,
-                "VYRON only opens a tunnel to this kind of database.",
-            ));
-        }
+        Engine::Mongo => (MONGO, "VYRON_PASSWORD", "mongo"),
+        Engine::Redis => (REDIS, "REDISCLI_AUTH", "redis"),
     };
     let (login, user) = match &database.login {
         DatabaseLogin::Password { username, .. } => ("password", username.as_str()),
@@ -144,6 +142,9 @@ fn explain(error: Error) -> Error {
         "access denied",
         "authentication failed",
         "no password supplied",
+        "noauth",
+        "wrongpass",
+        "requires authentication",
     ]
     .iter()
     .any(|text| detail.contains(text))

@@ -88,6 +88,19 @@ pub(super) async fn read(session: &Session, path: &RemotePath, root: bool) -> Re
     })
 }
 
+/// The text and version of a file that may be changed. Nothing for binary and huge files.
+pub(super) async fn text_of(
+    session: &Session,
+    path: &RemotePath,
+    root: bool,
+) -> Result<Option<(String, String)>> {
+    let found = fetch(session, path, root).await?;
+    Ok((found.size <= MAX_EDITABLE && !found.content.contains(&0))
+        .then(|| String::from_utf8(found.content).ok())
+        .flatten()
+        .map(|text| (text, found.version)))
+}
+
 /// Saves and returns the new version. What was there before is kept in the history first.
 pub(super) async fn write(
     session: &Session,

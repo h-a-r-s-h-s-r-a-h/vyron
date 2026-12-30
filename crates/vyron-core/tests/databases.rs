@@ -148,7 +148,10 @@ async fn services_of_the_server() {
             )
         })
         .collect();
-    assert_eq!(engines, [("mysql", 3306), ("postgres", 5432)]);
+    assert_eq!(
+        engines,
+        [("mysql", 3306), ("postgres", 5432), ("redis", 6379)]
+    );
 
     for (engine, port, driver) in [("mysql", 3306, "server"), ("postgres", 5432, "pgsql")] {
         let count = async || {
@@ -461,4 +464,26 @@ async fn databases_in_containers() {
         assert!(Instant::now() < end, "it was not cleaned up");
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_look_at_redis() {
+    require_rig!();
+    let server = databases().unwrap();
+    root(
+        &server,
+        "REDISCLI_AUTH=vyron-db-pw redis-cli SET greeting hello",
+    );
+    let app = App::new();
+    let id = app.open(&server, accounts::VYRON).await;
+    let mut redis = with_password("redis", "127.0.0.1", 6379);
+    redis["login"]["username"] = json!("default");
+    let info = |database: &Value| json!({ "do": "info", "database": database, "root": false });
+    let found = app.ok(&id, "databases", info(&redis)).await;
+    assert!(!found["version"].as_str().unwrap().is_empty(), "{found}");
+    assert_eq!(found["databases"][1]["name"], "db0, 1 keys", "{found}");
+    assert!(found["databases"][0]["bytes"].as_u64().unwrap() > 0);
+    redis["login"]["password"] = json!("wrong");
+    let error = app.on(&id, "databases", info(&redis)).await;
+    assert_eq!(common::code(error), "auth_failed");
 }

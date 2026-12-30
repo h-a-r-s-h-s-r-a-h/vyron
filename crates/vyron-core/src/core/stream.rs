@@ -137,6 +137,10 @@ enum Open {
     /// A job of cron, run now.
     CronJob(crate::cron::Open),
     Snippet(crate::snippets::Open),
+    /// Ping and the like.
+    Network(crate::network::Open),
+    /// Copying files to another server.
+    Sync(crate::sync::Open),
     /// A backup or restore.
     Database(databases::Open),
 }
@@ -262,7 +266,7 @@ impl Core {
         let changes = match &request {
             Open::Docker(request) => request.changes(),
             Open::Database(request) => request.changes(),
-            Open::Log(_) => false,
+            Open::Log(_) | Open::Network(_) | Open::Sync(_) => false,
             Open::Certificates(request) => request.changes(),
             _ => true,
         };
@@ -313,6 +317,17 @@ impl Core {
                 let stop = CancellationToken::new();
                 let (run, from_server) = request.command()?.start(session, stop.clone());
                 (run, from_server, Some(stop))
+            }
+            Open::Network(request) => {
+                let stop = CancellationToken::new();
+                let (run, from_server) = request.command()?.start(session, stop.clone());
+                (run, from_server, Some(stop))
+            }
+            Open::Sync(request) => {
+                let stop = CancellationToken::new();
+                let (output, from_server) = mpsc::channel(64);
+                let run = request.run(session, stop.clone(), output)?;
+                (Box::pin(run), from_server, Some(stop))
             }
             Open::Certificates(request) => {
                 let stop = CancellationToken::new();

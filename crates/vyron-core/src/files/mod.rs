@@ -5,6 +5,7 @@
 
 mod edit;
 mod path;
+mod replace;
 mod scripts;
 
 use std::collections::HashMap;
@@ -298,6 +299,24 @@ pub(crate) enum Request {
         #[serde(default)]
         root: bool,
     },
+    /// What replacing a text in all files of a folder would change.
+    ReplacePreview {
+        path: RemotePath,
+        text: String,
+        with: String,
+        ignore_case: bool,
+        #[serde(default)]
+        root: bool,
+    },
+    /// Changes the chosen files, if they are still as they were shown.
+    Replace {
+        files: Vec<replace::Chosen>,
+        text: String,
+        with: String,
+        ignore_case: bool,
+        #[serde(default)]
+        root: bool,
+    },
     Archive {
         paths: Vec<RemotePath>,
         format: Format,
@@ -359,6 +378,20 @@ fn check_all_removable(paths: &[RemotePath]) -> Result<()> {
     paths.iter().try_for_each(RemotePath::check_removable)
 }
 
+/// Moves to the trash of the user.
+pub(crate) async fn trash(session: &Session, paths: &[RemotePath], root: bool) -> Result<()> {
+    const ACTION: &str = "Move to the trash";
+    check_all_removable(paths)?;
+    let probe = session.probe().await?;
+    let output = session
+        .job(ACTION, scripts::trash(paths, &probe.home, &probe.user)?)
+        .root(root)
+        .limit(3600)
+        .output()
+        .await?;
+    scripts::check(ACTION, output).map(|_| ())
+}
+
 fn check_owner(owner: &str) -> Result<()> {
     let part = |text: &str| {
         !text.starts_with('-')
@@ -384,6 +417,7 @@ impl crate::core::Request for Request {
                 | Self::Trash
                 | Self::SearchNames { .. }
                 | Self::SearchContent { .. }
+                | Self::ReplacePreview { .. }
                 | Self::Image { .. }
                 | Self::Read { .. }
                 | Self::Versions { .. }
@@ -492,13 +526,7 @@ impl crate::core::Request for Request {
                 if permanent {
                     run("Delete permanently", scripts::delete(&paths)?, root).await?;
                 } else {
-                    let probe = session.probe().await?;
-                    run(
-                        "Move to the trash",
-                        scripts::trash(&paths, &probe.home, &probe.user)?,
-                        root,
-                    )
-                    .await?;
+                    trash(session, &paths, root).await?;
                 }
                 json(())
             }
@@ -596,6 +624,23 @@ impl crate::core::Request for Request {
                     .collect();
                 json(found)
             }
+            Self::ReplacePreview {
+                path,
+                text,
+                with,
+                ignore_case,
+                root,
+            } => {
+                path.check()?;
+                json(replace::preview(session, &path, &text, &with, ignore_case, root).await?)
+            }
+            Self::Replace {
+                files,
+                text,
+                with,
+                ignore_case,
+                root,
+            } => json(replace::replace(session, files, &text, &with, ignore_case, root).await?),
             Self::Archive {
                 paths,
                 format,

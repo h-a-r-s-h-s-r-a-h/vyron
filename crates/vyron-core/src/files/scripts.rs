@@ -362,6 +362,32 @@ true"#,
         ))
 }
 
+/// Names of text files with a text in them, each ended by a zero byte.
+pub(super) fn files_with(
+    path: &RemotePath,
+    text: &str,
+    ignore_case: bool,
+    most: usize,
+) -> Result<Script> {
+    if text.is_empty() {
+        return Err(Error::invalid_input("Enter what to search for."));
+    }
+    if text.contains('\n') {
+        return Err(Error::invalid_input("The text has to be on one line."));
+    }
+    Ok(Script::default()
+        .set("p", path)?
+        .set("q", text)?
+        .set("case", if ignore_case { "-i" } else { "" })?
+        .text("most=")
+        .number(u32::try_from(most).unwrap_or(u32::MAX))
+        .text(
+            r#"
+find "$p/" \( -name .git -o -name node_modules -o -name vendor \) -prune -o -type f -size -10240k \
+  -exec grep -l -F $case -e "$q" -- {} + 2>/dev/null | head -n "$most" | tr '\n' '\0'"#,
+        ))
+}
+
 pub(super) fn archive(paths: &[RemotePath], format: Format, name: &RemotePath) -> Result<Script> {
     let folder = paths.first().map(RemotePath::parent).unwrap_or_default();
     if paths.iter().any(|path| path.parent() != folder) {

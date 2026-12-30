@@ -198,9 +198,16 @@ impl Connection {
             }
             exit.ok_or_else(|| broken("no exit status"))
         };
+        // A script may end before it has read everything, even while `data` has more to come.
+        let work = async {
+            tokio::pin!(send, receive);
+            tokio::select! {
+                exit = &mut receive => exit,
+                _ = &mut send => receive.await,
+            }
+        };
         let result = tokio::select! {
-            // A script that ends early closes its input; that write error means nothing.
-            (_, exit) = async { tokio::join!(send, receive) } => exit,
+            exit = work => exit,
             () = cancel.cancelled() => Err(cancelled()),
             () = until(deadline) => Err(Error::new(ErrorCode::Timeout, "The server took too long.")),
         };
