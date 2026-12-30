@@ -43,6 +43,8 @@ const coreTests = readdirSync(join(root, 'crates/vyron-core/tests'))
   .map((name) => [`core: ${name}`, cargo('test', '-p', 'vyron-core', '--test', name)]);
 /** More at the same time would only wait for each other's containers. */
 const MAX_TOGETHER = 3;
+/** On a build machine a check that hangs would use up its hours and show nothing. */
+const MAX_MINUTES = 20;
 
 const lanes = [
   [
@@ -86,6 +88,12 @@ const afterBrowserTests = new Promise((resolve) => (browserTestsEnded = resolve)
 
 const results = [];
 
+/** Ends a program and what it has started. */
+function end(child) {
+  if (shell) spawnSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], { stdio: 'ignore' });
+  else process.kill(-child.pid, 'SIGKILL');
+}
+
 /** Runs one check, keeps its output together, and prints it when the check has ended. */
 function run([name, [command, args, cwd], skip]) {
   if (skip) {
@@ -95,10 +103,17 @@ function run([name, [command, args, cwd], skip]) {
   return new Promise((resolve) => {
     const started = Date.now();
     const output = [];
-    const child = spawn(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], shell: shell && command === 'pnpm' });
+    const child = spawn(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], shell: shell && command === 'pnpm', detached: ci && !shell });
+    const limit =
+      ci &&
+      setTimeout(() => {
+        output.push(Buffer.from(`\nstopped after ${MAX_MINUTES} minutes`));
+        end(child);
+      }, MAX_MINUTES * 60_000);
     child.stdout.on('data', (chunk) => output.push(chunk));
     child.stderr.on('data', (chunk) => output.push(chunk));
     const finish = (ok) => {
+      clearTimeout(limit);
       const seconds = `${((Date.now() - started) / 1000).toFixed(1)} s`;
       results.push([ok ? 'ok' : 'FAILED', name, seconds]);
       console.log(`\n=== ${name} (${ok ? 'ok' : 'FAILED'}, ${seconds})\n${Buffer.concat(output)}`);
@@ -133,7 +148,8 @@ await Promise.all(
 );
 
 // Counts late frames, so nothing else may run at the same time.
-const timing = ['smooth scrolling', pnpm('e2e', '--grep', '@timing'), isQuick];
+const timing = ['smooth scrolling', pnpm('e2e', '--grep', '@timing'), isQuick ||
+  (ci && 'shared build machines are too slow to measure on')];
 await run(timing);
 
 console.log('\n=== summary');

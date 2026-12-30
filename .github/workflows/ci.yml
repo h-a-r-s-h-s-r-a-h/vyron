@@ -18,13 +18,21 @@ jobs:
       matrix:
         os: [ubuntu-22.04, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     env:
+      # The disks of the build machines are small.
+      CARGO_PROFILE_DEV_DEBUG: '0'
       # The test rig needs Linux containers, which only the Linux runner offers.
       VYRON_REQUIRE_RIG: ${{ startsWith(matrix.os, 'ubuntu') && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Make room for the test servers
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
       - name: Install Linux build libraries
         if: runner.os == 'Linux'
         run: |
@@ -38,6 +46,8 @@ jobs:
           cache: pnpm
       - run: rustup show
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir app exec playwright install chromium
       - name: Set up the banned-words list
