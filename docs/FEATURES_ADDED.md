@@ -67,25 +67,25 @@ IDs are `A<milestone>-<number>`. "Also in" names another milestone that builds p
 
 ### A3-01 Overwrite prompt shows size and time of both files
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** The overwrite dialog shows, for the existing and the incoming file, size and modification time, and marks which is newer. Choices: replace, skip, keep both, and **replace only if newer**; each can be applied to all remaining conflicts.
 - **Accept:** Uploading a folder that conflicts on three files with 'replace only if newer, apply to all' replaces exactly the older ones (checked on the rig).
 
 ### A3-02 Optional checksum verification after a transfer
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** A per-transfer and default setting **Verify after transfer**: SHA-256 of the local file is compared with `sha256sum` on the server (falls back to `openssl dgst -sha256`, then reports 'cannot verify' when neither exists). A mismatch marks the transfer failed and removes the temporary file.
 - **Accept:** A file corrupted on purpose on the server during the test is reported as failed; verification works on both rig servers.
 
 ### A3-03 Exclude patterns for folder transfers (`node_modules`, `.git`)
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** Folder uploads and downloads take a list of glob patterns to skip (default: `node_modules`, `.git`, `vendor`, `.DS_Store`; editable, can be emptied). The finished transfer says how many entries were skipped.
 - **Accept:** Uploading a fixture project skips exactly the matching folders and reports the count; with the list emptied everything is sent.
 
 ### A3-04 Trash restore refuses to overwrite what now sits at that path
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** Restoring from `~/.vyron-trash` checks the original path first. If something exists there, the restore stops and offers: restore under a new name, or cancel. If an item cannot be moved to the trash (another file system, no permission) the user is told before anything is deleted.
 - **Accept:** Delete a file, create a new file at the same path, restore: the new file is untouched and the restored one gets the offered new name.
 
@@ -93,7 +93,7 @@ IDs are `A<milestone>-<number>`. "Also in" names another milestone that builds p
 
 Also in: milestone 12.
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** Files → **Fetch URL to this folder** downloads with `curl -fL` (fallback `wget`) on the server, with progress and cancel; the URL is validated as http or https and quoted. Files → Properties → **Checksums** shows SHA-256 and MD5 on demand.
 - **Accept:** Fetching from the rig's git server lands the expected bytes; a URL with shell metacharacters is fetched literally or rejected, never executed; checksums match those computed locally.
 

@@ -338,3 +338,8 @@ No new feature was taken in. No new outside sources were read for this check.
 
 Compared the plan with section "Servers and connections" above. No new candidate: identities, read-only lock,
 diagnostics, notes and import with duplicate marking (A2-01 to A2-05) cover what was found.
+
+### Milestone 3, 30 December 2026
+
+Compared with the file managers listed above. No new candidate. Confirmed: conflict choices, checksums, left-out names and
+a trash that never overwrites (A3-01 to A3-05) are what users of other tools miss.

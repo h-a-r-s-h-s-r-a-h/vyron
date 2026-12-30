@@ -35,7 +35,7 @@ Consequences, stated once and referred to below:
 | 0 | Scaffold | **Done on Linux**; macOS and Windows not run |
 | 1 | Vault, settings, app lock | **Done on Linux**; macOS and Windows not run |
 | 2 | Servers, connections, probe, activity log | **Done on Linux**; macOS and Windows not run |
-| 3 | Files, editor, transfers, drag-and-drop | Not started |
+| 3 | Files, editor, transfers, drag-and-drop | **Done on Linux** except dropping from a real desktop (untested); macOS and Windows not run |
 | 4 | Terminal and dock | Not started |
 | 5 | Git accounts, git panel, account popup | Not started |
 | 6 | Projects, commands, deploy, history, rollback | Not started |
@@ -175,6 +175,26 @@ Checked on 30 December 2026. Guide: `docs/guides/SERVERS.md`.
 Not verified: login through an SSH agent, second factors after a key, legacy algorithms, importing a real
 `~/.ssh/config` in the running app, and everything on Windows and macOS.
 
+## Milestone 3: files, editor, transfers — done on Linux
+
+Checked on 30 December 2026. Guide: `docs/guides/FILES.md`.
+
+| Item | Verified how (all against test containers) |
+|---|---|
+| Accept: strange names survive every operation | `tests/files.rs`: 14 names (spaces, quotes, `$()`, line break, leading dash, bytes that are not text) through 20 actions, on Debian and Alpine |
+| Accept: 10,000 entries scroll smoothly | `e2e/files.spec.ts`: fewer than 80 rows exist, frames stay under 50 ms; listing over SSH takes less than 5 s |
+| Accept: unchanged save is byte-identical | `tests/files.rs` (CRLF, no final line break) and `setup.test.ts` (mixed endings) |
+| Accept: a file changed by others is not overwritten | `tests/files.rs`, `e2e/files.spec.ts` |
+| Accept: 1 GB with flat memory | Release build: up 2.4 s, down 2.4 s, 22 MB more memory, same checksums (`one_gigabyte_with_flat_memory`, run by hand) |
+| Accept: 2,000 small files | `tests/transfers.rs`: checksums of all files compared |
+| Accept: cancelling leaves nothing | `tests/transfers.rs`, both directions, then retried to the end |
+| Conflicts, checksums, left-out names, trash, fetching (A3-01 to A3-05) | `tests/transfers.rs`, `tests/files.rs` |
+| Root folders and files through `sudo` | Both test programs |
+| Moving by dragging inside the app | `e2e/files.spec.ts` (Chrome) |
+
+Not verified: **dropping files from a real desktop** (needs a desktop session), system notifications, the native
+file dialogs, Windows and macOS. Known limit: BusyBox `find` cannot search for a name that is not valid text.
+
 ---
 
 ## Unverified or unfinished (running list)
@@ -183,4 +203,4 @@ Not verified: login through an SSH agent, second factors after a key, legacy alg
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. Milestones 3–14: see the table above.
+5. Milestones 4–14: see the table above.

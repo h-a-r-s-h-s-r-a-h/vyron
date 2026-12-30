@@ -61,6 +61,8 @@ Available as BusyBox applets and therefore safe to rely on after a `command -v` 
 | Feature | Section | Added in milestone |
 |---|---|---|
 | Look at the server | `ssh/probe.rs`: `uname`, `/etc/os-release`, `nproc`, `id`, `command -v` for each tool, `docker version`, `sudo -n true` | 2 |
+| Files | `files/scripts.rs`: `mv`, `cp -a`, `rm -rf`, `ln -s`, `chmod`, `chown -h`, `stat`, `du -sk`, `find`, `rg` or `grep`, `tar`, `zip`, `cksum`, `sha256sum`. Listing and transfers use SFTP | 3 |
+| Fetch a web address | `transfer/mod.rs`: `curl -fsSL --proto '=http,https'`, else `wget -q` | 3 |
 | Install a login key | `core/session.rs`: appends one line to `~/.ssh/authorized_keys`, sets modes 700 and 600 | 2 |
 | Files, search, archives | - | 3 |
 | Terminal | - | 4 |

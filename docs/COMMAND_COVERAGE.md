@@ -24,24 +24,24 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `ls`, `tree` | Files: lazy tree and details list | 3 | |
-| `cd`, `pwd` | Files: breadcrumbs and path bar (paste any path); "Copy path" | 3 | |
-| `cp`, `mv` | Files: copy / cut / paste, duplicate, drag to move, rename (F2) | 3 | |
-| `rm` | Files: Delete (to trash), Shift+Delete (permanent, confirmed), Empty trash | 3 | |
-| `mkdir`, `touch` | Files: New folder, New file | 3 | |
-| `ln -s` | Files: New link; Properties shows the link target | 3 | |
-| `chmod`, `chown`, `chgrp` | Files: Properties, permission editor (checkboxes and octal), owner and group (sudo) | 3 | |
-| `stat`, `file` | Files: Properties (size, times, type, mode, owner) | 3 | |
-| `find` (by name) | Files: Search by name | 3 | |
-| `grep -r`, `rg` | Files: Search in contents | 3 | |
+| `ls`, `tree` | Files: lazy tree and details list | 3 | yes |
+| `cd`, `pwd` | Files: breadcrumbs and path bar (paste any path); "Copy path" | 3 | yes |
+| `cp`, `mv` | Files: copy / cut / paste, duplicate, drag to move, rename (F2) | 3 | yes |
+| `rm` | Files: Delete (to trash), Shift+Delete (permanent, confirmed), Empty trash | 3 | yes |
+| `mkdir`, `touch` | Files: New folder, New file | 3 | yes |
+| `ln -s` | Files: New link; Properties shows the link target | 3 | yes |
+| `chmod`, `chown`, `chgrp` | Files: Properties, permission editor (checkboxes and octal), owner and group (sudo) | 3 | yes |
+| `stat`, `file` | Files: Properties (size, times, type, mode, owner) | 3 | yes |
+| `find` (by name) | Files: Search by name | 3 | yes |
+| `grep -r`, `rg` | Files: Search in contents | 3 | yes |
 | `locate` | Terminal only: needs an index database on the server; search by name covers the need | - | |
 | `du` | Files: Folder size on demand; More → Disk analyser (largest folders) | 3, 12 | |
 | `du -xsh /* \| sort -h` | More → Disk analyser | 12 | |
 | `find / -xdev -type f -size +102400k` | More → Disk analyser: Largest files | 12 | |
 | `df`, `df -i` | Overview: disk tiles (space and inodes) | 7 | |
-| `tar`, `gzip`, `zip`, `unzip` | Files: Archive, Extract | 3 | |
+| `tar`, `gzip`, `zip`, `unzip` | Files: Archive, Extract | 3 | yes |
 | `rsync` | More → Sync: copy or sync a folder between two saved servers | 12 | |
-| `scp` | Files: upload and download (drag and drop, transfer queue) | 3 | |
+| `scp` | Files: upload and download (drag and drop, transfer queue) | 3 | yes |
 | `wget`, `curl -O` | Files: Fetch URL to this folder | 12 | |
 | `diff` | Editor: Compare (with the server copy, with a saved version, or two remote files) | 3, 12 | |
 | `sha256sum`, `md5sum` | Files: Properties → Checksums; optional verification after transfer | 3, 12 | |

@@ -126,3 +126,25 @@ Format: **D-number — title** (date). *Context*, *Decision*, *Reason*, and *Con
 ## D-019 — `rusqlite` (2026-12-30)
 
 Named by the brief, with SQLite built in, for `history.sqlite`.
+
+## D-020 — File names travel as text with escaped bytes (2026-12-30)
+
+- **Context:** names on Linux are bytes; the interface and JSON use text.
+- **Decision:** a byte that is not valid text becomes a character of a private range (U+EF80 to U+EFFF) and comes back as the
+  same byte. Tested with random bytes.
+
+## D-021 — Root files through a second file service (2026-12-30)
+
+- **Decision:** "with sudo" starts the server's own `sftp-server` through `sudo`, with the password on standard input.
+- **Reason:** listing, uploads and downloads then work the same as for the normal user, without copies in `/tmp`.
+
+## D-022 — Transfers keep the change time of files (2026-12-30)
+
+- **Reason:** "replace if newer" is only meaningful when times are kept. Rights are kept too; a replaced file keeps its own
+  rights and owner.
+
+## D-023 — Dependencies of milestone 3 (2026-12-30)
+
+- `russh-sftp` (named by the brief; with `raw-string`, or strange names break), `sha2` (checksums), `base64` (images,
+  keys), `futures-util` (many files at once; already used by others).
+- CodeMirror packages, one per language, each loaded when a file needs it. Named by the brief.

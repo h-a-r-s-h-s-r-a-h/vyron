@@ -9,6 +9,7 @@ something, start with the table below.
 |---|---|
 | see what is done, what is verified and what is not | [PROGRESS.md](PROGRESS.md) |
 | add servers, import them, log in with a key | [guides/SERVERS.md](guides/SERVERS.md) |
+| browse, edit, upload and download files | [guides/FILES.md](guides/FILES.md) |
 | set a master password, back up, move to another computer | [guides/VAULT.md](guides/VAULT.md) |
 | set up a machine to build VYRON | [guides/SETUP.md](guides/SETUP.md) |
 | run the checks, commit, add a command | [guides/DEVELOPMENT.md](guides/DEVELOPMENT.md) |
