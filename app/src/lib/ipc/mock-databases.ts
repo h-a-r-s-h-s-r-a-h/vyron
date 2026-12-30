@@ -130,11 +130,14 @@ mockAreas['databases'] = {
       uptime: 777_600,
       connections: 7,
       most_connections: 100,
-      databases: [
-        { name: 'shop', bytes: 48_500_000 },
-        { name: 'blog', bytes: 2_300_000 },
-        { name: 'private', bytes: null },
-      ],
+      databases:
+        engine === 'redis'
+          ? [{ name: 'db0, 214 keys', bytes: null }]
+          : [
+              { name: 'shop', bytes: 48_500_000 },
+              { name: 'blog', bytes: 2_300_000 },
+              { name: 'private', bytes: null },
+            ],
     };
   },
   open: (request) => {

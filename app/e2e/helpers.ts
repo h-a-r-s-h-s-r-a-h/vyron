@@ -52,15 +52,18 @@ export async function shot(page: Page, info: TestInfo, name: string): Promise<vo
 }
 
 /** Opens a view of the server; at narrow widths some are in a menu. */
-export async function openTab(page: Page, name: string): Promise<void> {
-  const views = page.getByRole('tablist', { name: 'Views of web-eu' });
+export async function openTab(page: Page, name: string, of = 'Views of web-eu'): Promise<void> {
+  const views = page.getByRole('tablist', { name: of });
   await expect(views).toBeVisible();
   // The tabs are measured after they are drawn.
   await page.waitForTimeout(50);
   const tab = views.getByRole('tab', { name, exact: true });
   if (await tab.isVisible()) await tab.click();
   else {
-    await page.getByRole('button', { name: /^More: / }).click();
+    await views
+      .locator('..')
+      .getByRole('button', { name: /^More: / })
+      .click();
     await page.getByRole('menuitem', { name, exact: true }).click();
   }
 }

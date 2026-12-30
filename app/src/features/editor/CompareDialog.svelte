@@ -7,8 +7,9 @@
     right: { label: string; text: string };
     /** Shows dots instead of the values of an env file. */
     mask: boolean;
-    confirmLabel: string;
-    onconfirm: () => void;
+    /** Without them there is nothing to do but to look. */
+    confirmLabel?: string;
+    onconfirm?: () => void;
     onclose: () => void;
   }
 
@@ -38,7 +39,7 @@
   <div class="compare selectable" bind:this={host}></div>
   {#snippet footer()}
     <Button onclick={onclose}>Close</Button>
-    <Button variant="primary" onclick={onconfirm}>{confirmLabel}</Button>
+    {#if onconfirm}<Button variant="primary" onclick={onconfirm}>{confirmLabel}</Button>{/if}
   {/snippet}
 </Dialog>
 

@@ -53,7 +53,7 @@
           <Button
             onclick={() => {
               onclose();
-              void files.edit(server.id, file.path);
+              void files.editSystem(server.id, file.path);
             }}
           >
             Open in the editor

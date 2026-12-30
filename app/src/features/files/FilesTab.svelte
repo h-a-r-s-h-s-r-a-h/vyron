@@ -46,13 +46,16 @@
   import GitBar from '../git/GitBar.svelte';
   import EditorPane from '../editor/EditorPane.svelte';
   import { dropFolderAt } from './drag';
+  import CompareFiles from './CompareFiles.svelte';
   import FileList from './FileList.svelte';
   import FileTree from './FileTree.svelte';
   import ImageDialog from './ImageDialog.svelte';
   import NameDialog from './NameDialog.svelte';
   import PathBar from './PathBar.svelte';
   import PropertiesDialog from './PropertiesDialog.svelte';
+  import ReplaceDialog from './ReplaceDialog.svelte';
   import SearchDialog from './SearchDialog.svelte';
+  import SendDialog from './SendDialog.svelte';
   import TrashDialog from './TrashDialog.svelte';
 
   interface Props {
@@ -197,7 +200,9 @@
 
   /** What can be done in a folder. */
   function folderItems(folder: string): MenuItem[] {
-    const here = async (kind: 'new_file' | 'new_folder' | 'new_link' | 'fetch' | 'search') => {
+    const here = async (
+      kind: 'new_file' | 'new_folder' | 'new_link' | 'fetch' | 'search' | 'replace',
+    ) => {
       if (folder !== pane.path) await pane.open(folder);
       show({ kind });
     };
@@ -226,6 +231,11 @@
         run: () => void projects.propose(server.id, folder),
       },
       { label: 'Search here', shortcut: 'mod+f', run: () => void here('search') },
+      {
+        label: 'Find and replace here',
+        disabled: server.read_only,
+        run: () => void here('replace'),
+      },
       { label: 'Copy path', run: () => void copyText(folder) },
       { label: 'Properties', run: () => show({ kind: 'properties', path: folder }) },
       { label: 'Trash', separator: true, run: () => show({ kind: 'trash' }) },
@@ -259,6 +269,10 @@
         run: () => (pane.clipboard = { paths, cut: false }),
       },
       { label: 'Cut', shortcut: 'mod+x', run: () => (pane.clipboard = { paths, cut: true }) },
+      {
+        label: 'Copy to another server',
+        run: () => show({ kind: 'send', paths }),
+      },
       { label: 'Duplicate', run: () => void pane.transfer(paths, pane.path, false) },
     );
     if (one && entry.kind === 'folder')
@@ -271,6 +285,17 @@
       items.push(...terminalItems(path), {
         label: 'Create a project from this folder',
         run: () => void projects.propose(server.id, path),
+      });
+    const [left, right] = paths;
+    if (one && entry.kind === 'file')
+      items.push({
+        label: 'Compare with another file',
+        run: () => show({ kind: 'compare_with', path }),
+      });
+    else if (left && right && paths.length === 2)
+      items.push({
+        label: 'Compare the two',
+        run: () => show({ kind: 'compare', left, right }),
       });
     items.push({ label: 'Copy path', run: () => void copyText(paths.join('\n')) });
     if (one && repo.status && isWithin(path, repo.status.root) && path !== repo.status.root) {
@@ -616,6 +641,27 @@
   <ImageDialog {pane} {path} ondownload={() => download([path])} onclose={closeDialog} />
 {:else if dialog?.kind === 'search'}
   <SearchDialog {pane} onclose={closeDialog} />
+{:else if dialog?.kind === 'replace'}
+  <ReplaceDialog {pane} {server} onclose={closeDialog} />
+{:else if dialog?.kind === 'send'}
+  <SendDialog {pane} {server} paths={dialog.paths} onclose={closeDialog} />
+{:else if dialog?.kind === 'compare_with'}
+  {const path = $derived(dialog.path)}
+  <NameDialog
+    title="Compare {baseName(path)}"
+    label="With the file"
+    value="{path}.old"
+    confirmLabel="Compare"
+    onsubmit={(right) => {
+      const next: FilesDialog = { kind: 'compare', left: path, right: right.trim() };
+      // Shown once this dialog has closed.
+      setTimeout(() => show(next));
+      return Promise.resolve();
+    }}
+    onclose={closeDialog}
+  />
+{:else if dialog?.kind === 'compare'}
+  <CompareFiles {pane} left={dialog.left} right={dialog.right} onclose={closeDialog} />
 {:else if dialog?.kind === 'trash'}
   <TrashDialog {pane} {server} onclose={closeDialog} />
 {:else if dialog?.kind === 'delete'}

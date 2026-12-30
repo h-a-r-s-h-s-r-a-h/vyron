@@ -104,6 +104,8 @@ test('redis gets a tunnel, and refused containers offer sudo', async ({ page }) 
   await connected(page, 'Database');
   await pick(page, 'old-cache');
   await expect(button(page, 'Open in Adminer')).toBeHidden();
+  await expect(page.getByText('db0, 214 keys')).toBeVisible();
+  await expect(button(page, 'Back up')).toBeHidden();
   await button(page, 'Open a tunnel').click();
   await expect(page.getByRole('status')).toContainText('127.0.0.1:400');
   await page.evaluate(() => window.refuseDatabaseContainers());

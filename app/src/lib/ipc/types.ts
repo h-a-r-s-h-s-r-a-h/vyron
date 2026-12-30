@@ -902,3 +902,150 @@ export interface Snippet {
   folder: string;
   root: boolean;
 }
+
+/** See `network/mod.rs`. */
+export interface NetworkSetup {
+  addresses: string[];
+  routes: string[];
+  resolvers: string[];
+}
+
+/** See `disks/mod.rs`. */
+export type Waste = 'packages' | 'journal' | 'logs';
+
+export interface Disks {
+  mounts: {
+    device: string;
+    kind: string;
+    folder: string;
+    size: number;
+    used: number;
+    options: string;
+  }[];
+  swap: { name: string; size: number; used: number }[];
+  /** Deleted files that a program still has open. */
+  held: { pid: number; program: string; path: string; size: number }[];
+  devices: string;
+  partitions: string;
+  /** What is wrong in fstab; null when it could not be tested. */
+  fstab: string | null;
+}
+
+export interface LargeItem {
+  path: string;
+  size: number;
+  folder: boolean;
+}
+
+export interface Largest {
+  inside: LargeItem[];
+  files: LargeItem[];
+  /** Some folders could not be read. */
+  hidden: boolean;
+}
+
+/** See `users/mod.rs`. */
+export interface Account {
+  name: string;
+  uid: number;
+  home: string;
+  shell: string;
+  groups: string[];
+  may_login: boolean;
+  /** Only root knows. */
+  state: 'open' | 'locked' | 'no_password' | 'expired' | null;
+}
+
+export interface UserSession {
+  pid: number;
+  user: string;
+  terminal: string;
+  from: string;
+  since: number;
+  /** The connection of VYRON itself. */
+  own: boolean;
+}
+
+export interface LoginKey {
+  line: string;
+  kind: string;
+  comment: string;
+  options: string;
+}
+
+/** See `security/mod.rs`. */
+export interface Finding {
+  id: string;
+  level: 'bad' | 'notice' | 'unknown' | 'good';
+  title: string;
+  detail: string;
+  lines: string[];
+}
+
+export interface Jail {
+  name: string;
+  failed: number;
+  total: number;
+  banned: string[];
+}
+
+/** See `host/mod.rs`. */
+export interface HostInfo {
+  name: string;
+  zone: string;
+  zones: string[];
+  /** Seconds its clock is ahead of the one of this computer. */
+  ahead: number;
+  synchronized: boolean | null;
+  source: string[];
+}
+
+export interface Runtime {
+  name: string;
+  version: string;
+  path: string;
+}
+
+/** See `logs/mod.rs`. */
+export interface Count {
+  name: string;
+  count: number;
+}
+
+export interface LogSummary {
+  total: number;
+  other: number;
+  first: string;
+  last: string;
+  statuses: Count[];
+  addresses: Count[];
+  paths: Count[];
+  broken: Count[];
+  missing: Count[];
+}
+
+/** See `files/replace.rs`. */
+export interface ReplacePreview {
+  files: {
+    path: string;
+    version: string;
+    count: number;
+    changes: { line: number; before: string; after: string }[];
+  }[];
+  more: boolean;
+}
+
+/** See `sync/mod.rs`. */
+export interface SyncNames {
+  count: number;
+  names: string[];
+}
+
+export interface SyncPlan {
+  new: SyncNames;
+  changed: SyncNames;
+  extra: SyncNames;
+  same: number;
+  bytes: number;
+  odd: number;
+}

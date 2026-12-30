@@ -28,6 +28,7 @@
   import NameDialog from '../files/NameDialog.svelte';
   import type { Question } from '../workspace/ask';
   import AskDialog from '../workspace/AskDialog.svelte';
+  import SummaryDialog from './SummaryDialog.svelte';
 
   interface Props {
     server: Server;
@@ -49,6 +50,7 @@
   let ascending = $state(true);
   let selected = $state<Set<string>>(new Set());
   let searching = $state.raw<Row>();
+  let counting = $state.raw<Row>();
   let asking = $state.raw<Question>();
 
   const hasJournal = $derived(probe.tools.includes('journalctl'));
@@ -186,6 +188,7 @@
     >
       Search older ones too
     </Button>
+    <Button disabled={!chosen} onclick={() => (counting = chosen)}>Count visits</Button>
     <Button
       disabled={!chosen || server.read_only || !!chosen.project}
       onclick={() => chosen && askToEmpty(chosen)}
@@ -234,6 +237,14 @@
       return Promise.resolve();
     }}
     onclose={() => (searching = undefined)}
+  />
+{/if}
+{#if counting}
+  <SummaryDialog
+    {server}
+    path={counting.path}
+    root={asRoot(counting)}
+    onclose={() => (counting = undefined)}
   />
 {/if}
 <AskDialog {server} question={asking} onclose={() => (asking = undefined)} />

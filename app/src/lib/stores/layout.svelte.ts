@@ -16,7 +16,18 @@ export type ServerTab =
   | 'more';
 
 /** The parts of the tab “More”. */
-export type MoreView = 'web' | 'certificates' | 'cron' | 'firewall' | 'updates' | 'power';
+export type MoreView =
+  | 'web'
+  | 'certificates'
+  | 'cron'
+  | 'firewall'
+  | 'security'
+  | 'users'
+  | 'disks'
+  | 'network'
+  | 'updates'
+  | 'system'
+  | 'power';
 
 export type DockTab = 'terminal' | 'output' | 'transfers' | 'logs';
 

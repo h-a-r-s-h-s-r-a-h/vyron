@@ -181,7 +181,7 @@
   {#each list.files as file (file.path)}
     <div class="bar">
       <h2>{file.path}</h2>
-      <Button aria-label="Edit {file.path}" onclick={() => files.edit(server.id, file.path)}>
+      <Button aria-label="Edit {file.path}" onclick={() => files.editSystem(server.id, file.path)}>
         Edit
       </Button>
     </div>

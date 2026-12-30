@@ -29,7 +29,7 @@ describe('entriesOf', () => {
       found: [found({}), found({ container: 'db' }), found({ engine: 'redis', port: 6379 })],
       saved: [],
     });
-    expect([service?.ready, container?.ready, cache?.ready]).toEqual([false, true, true]);
+    expect([service?.ready, container?.ready, cache?.ready]).toEqual([false, true, false]);
     expect(container?.database.login.kind).toBe('container');
   });
 

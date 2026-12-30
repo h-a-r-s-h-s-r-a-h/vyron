@@ -4,15 +4,16 @@ import { isWithin, joinPath, parentOf } from '$lib/paths';
 
 import { OpenDocument } from './documents.svelte';
 import { layout } from './layout.svelte';
-import { report } from './servers.svelte';
+import { report, servers } from './servers.svelte';
 
 export type SortKey = 'name' | 'size' | 'modified' | 'mode' | 'owner';
 
 /** The dialog that is open over the files. */
 export type FilesDialog =
-  | { kind: 'new_file' | 'new_folder' | 'new_link' | 'fetch' | 'search' | 'trash' }
-  | { kind: 'rename' | 'properties' | 'image' | 'extract'; path: string }
-  | { kind: 'archive' | 'delete'; paths: string[] };
+  | { kind: 'new_file' | 'new_folder' | 'new_link' | 'fetch' | 'search' | 'replace' | 'trash' }
+  | { kind: 'rename' | 'properties' | 'image' | 'extract' | 'compare_with'; path: string }
+  | { kind: 'archive' | 'delete' | 'send'; paths: string[] }
+  | { kind: 'compare'; left: string; right: string };
 
 type FileRequest = { do: string; [field: string]: unknown };
 
@@ -202,14 +203,19 @@ export class FilePane {
   }
 
   /** Opens a file in the editor, or shows the one that is open already. */
-  async openDocument(path: string, line?: number): Promise<void> {
+  async openDocument(path: string, line?: number, root = this.root): Promise<void> {
     let document = this.documents.find((entry) => entry.path === path);
+    // One that was opened without sudo cannot be saved with it.
+    if (document && root && !document.root && !document.dirty) {
+      this.closeDocument(document);
+      document = undefined;
+    }
     if (document) {
       document.line = line;
       this.active = document;
       return;
     }
-    document = new OpenDocument(this.server, path, this.root);
+    document = new OpenDocument(this.server, path, root);
     document.line = line;
     this.documents = [...this.documents, document];
     this.active = document;
@@ -248,12 +254,17 @@ class Files {
     return pane;
   }
 
+  /** Opens a file of the system in the Files tab, with sudo where that is possible. */
+  async editSystem(server: string, path: string): Promise<void> {
+    await this.edit(server, path, needsSudo(server));
+  }
+
   /** Opens a file in the Files tab, from anywhere. */
-  async edit(server: string, path: string): Promise<void> {
+  async edit(server: string, path: string, root = false): Promise<void> {
     layout.openServer(server, 'files');
     const pane = this.pane(server);
     await pane.open(parentOf(path));
-    await pane.openDocument(path);
+    await pane.openDocument(path, undefined, root || pane.root);
   }
 
   unsaved(): OpenDocument[] {
@@ -267,6 +278,10 @@ class Files {
     void this.#panes.get(server)?.touched(path);
   }
 }
+
+/** True when files of the system can be changed there, but only with sudo. */
+export const needsSudo = (server: string) =>
+  servers.probe(server)?.uid !== 0 && (servers.get(server)?.sudo.kind ?? 'none') !== 'none';
 
 export const files = new Files();
 

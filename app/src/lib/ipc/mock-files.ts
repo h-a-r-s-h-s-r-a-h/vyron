@@ -184,6 +184,26 @@ const files: Answers = {
         .map((line, index) => ({ path: found, line: index + 1, text: line }))
         .filter((match) => match.text.includes(text as string)),
     ),
+  replace_preview: ({ path, text, with: to }) => ({
+    files: below(path as string)
+      .filter((found) => tree[found]?.text.includes(text as string))
+      .map((found) => {
+        const lines = (tree[found]?.text ?? '').split('\n');
+        const changes = lines.flatMap((before, index) =>
+          before.includes(text as string)
+            ? [{ line: index + 1, before, after: before.replaceAll(text as string, to as string) }]
+            : [],
+        );
+        return { path: found, version: version(found), count: changes.length, changes };
+      }),
+    more: false,
+  }),
+  replace: ({ files: chosen, text, with: to }) =>
+    (chosen as { path: string }[]).map(({ path }) => {
+      const node = tree[path];
+      if (node) node.text = node.text.replaceAll(text as string, to as string);
+      return { path, error: null };
+    }),
   archive: (request) => {
     const first = (request['paths'] as string[])[0] ?? '/x';
     put(join(parent(first), request['name'] as string), 'archive');

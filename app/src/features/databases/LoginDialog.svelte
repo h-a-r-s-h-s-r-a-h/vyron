@@ -41,12 +41,13 @@
   const mayAdmin = $derived(
     !before?.container && isLocal && (probe.uid === 0 || server.sudo.kind !== 'none'),
   );
+  const passwordOnly = $derived(!isFull(engine));
   const options = $derived([
     { value: 'password' as const, label: 'User and password' },
     ...(before?.container
       ? [{ value: 'container' as const, label: 'What the container was started with' }]
       : []),
-    ...(mayAdmin
+    ...(mayAdmin && !passwordOnly
       ? [
           {
             value: 'system' as const,
@@ -79,7 +80,7 @@
     };
     try {
       // Tried first, so that nothing wrong is saved.
-      if (isFull(engine)) await databases.info(server.id, next);
+      await databases.info(server.id, next);
       await databases.save(server.id, next);
       onclose();
     } catch (thrown) {
@@ -122,19 +123,21 @@
         />
       </div>
     {/if}
-    {#if isFull(engine)}
+    {#if options.length > 1}
       <Select label="Log in with" bind:value={kind} {options} />
-      {#if kind === 'password'}
-        <TextField label="User" bind:value={username} />
-        <TextField
-          label="Password"
-          type="password"
-          bind:value={password}
-          hint={known
-            ? 'Saved. Leave empty to keep it.'
+    {/if}
+    {#if kind === 'password'}
+      <TextField label="User" bind:value={username} placeholder={passwordOnly ? 'default' : ''} />
+      <TextField
+        label="Password"
+        type="password"
+        bind:value={password}
+        hint={known
+          ? 'Saved. Leave empty to keep it.'
+          : passwordOnly
+            ? 'Kept in the encrypted vault. Leave both empty when it asks for none.'
             : 'Kept in the encrypted vault. Adminer asks for it again.'}
-        />
-      {/if}
+      />
     {/if}
     {#if failure}
       <div class="failure" role="alert">
@@ -147,7 +150,7 @@
   {#snippet footer()}
     <Button onclick={onclose}>Cancel</Button>
     <Button variant="primary" type="submit" form="login" disabled={!complete} loading={busy}>
-      {isFull(engine) ? 'Check and save' : 'Save'}
+      Check and save
     </Button>
   {/snippet}
 </Dialog>

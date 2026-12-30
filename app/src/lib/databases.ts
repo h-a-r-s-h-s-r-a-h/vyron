@@ -14,7 +14,7 @@ export const ENGINE_PORTS: Record<DatabaseEngine, number> = {
   redis: 6379,
 };
 
-/** Adminer, info and backups; the other engines only get a tunnel. */
+/** Adminer and backups; of the other engines VYRON only shows what is in them. */
 export const isFull = (engine: DatabaseEngine) => engine === 'mysql' || engine === 'postgres';
 
 export interface Entry {
@@ -57,7 +57,7 @@ export function entriesOf({ found, saved }: Pick<DatabaseList, 'found' | 'saved'
               ? { kind: 'container' }
               : { kind: 'password', username: '', password: null },
           },
-      ready: Boolean(known) || Boolean(container) || !isFull(engine),
+      ready: Boolean(known) || Boolean(container),
     };
   });
   return [

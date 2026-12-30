@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { connected, failOnPageErrors, overflowing, shot, SIZES } from './helpers';
+import { connected, failOnPageErrors, openTab, overflowing, shot, SIZES } from './helpers';
 
 failOnPageErrors();
 
@@ -13,11 +13,7 @@ declare global {
 const sent = (page: Page) => page.evaluate(() => window.systemRequests);
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const dialog = (page: Page) => page.getByRole('dialog');
-const part = (page: Page, name: string) =>
-  page
-    .getByRole('tablist', { name: 'Parts of the system' })
-    .getByRole('tab', { name, exact: true })
-    .click();
+const part = (page: Page, name: string) => openTab(page, name, 'Parts of the system');
 const openSnippets = (page: Page) => page.getByRole('button', { name: 'Snippets' }).click();
 
 for (const size of SIZES) {

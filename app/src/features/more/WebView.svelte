@@ -135,7 +135,7 @@
             <div class="buttons">
               <Button
                 aria-label="Edit {nameOf(site)}"
-                onclick={() => files.edit(server.id, site.path)}
+                onclick={() => files.editSystem(server.id, site.path)}
               >
                 Edit
               </Button>
@@ -156,7 +156,7 @@
           {#if !web.sites.some((site) => site.path === path)}
             <li class="entry">
               <div class="text"><span>{path}</span></div>
-              <Button aria-label="Edit {path}" onclick={() => files.edit(server.id, path)}>
+              <Button aria-label="Edit {path}" onclick={() => files.editSystem(server.id, path)}>
                 Edit
               </Button>
             </li>

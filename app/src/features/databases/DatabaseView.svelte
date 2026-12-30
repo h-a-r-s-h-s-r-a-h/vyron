@@ -60,7 +60,7 @@
 
   async function read() {
     failure = undefined;
-    if (!full || !entry.ready) return;
+    if (!entry.ready) return;
     try {
       info = await databases.info(server.id, database);
     } catch (thrown) {
@@ -154,7 +154,7 @@
       <Button loading={busy === 'tunnel'} disabled={!database.host} onclick={tunnel}>
         Open a tunnel
       </Button>
-      {#if full}<Button onclick={() => (loggingIn = true)}>Login</Button>{/if}
+      <Button onclick={() => (loggingIn = true)}>Login</Button>
       {#if database.id}
         <Button onclick={() => databases.forget(server.id, database.id)}>Forget</Button>
       {/if}
@@ -173,15 +173,12 @@
       on this computer.
     </p>
   {/if}
-  {#if !full}
-    <p class="tunnel">
-      VYRON does not look into this kind of database. Open a tunnel and use a program on this
-      computer.
-    </p>
-  {:else if !entry.ready}
+  {#if !entry.ready}
     <EmptyState
       message="VYRON has no login for this database yet."
-      detail="It is needed for the sizes and for backups."
+      detail={full
+        ? 'It is needed for the sizes and for backups.'
+        : 'It is needed to see what is in it.'}
     >
       {#snippet action()}
         <Button variant="primary" onclick={() => (loggingIn = true)}>Log in</Button>
@@ -208,11 +205,13 @@
       </div>
     </dl>
     <div class="actions">
-      <Button disabled={!chosen} onclick={() => chosen && backup(chosen)}>Back up</Button>
-      <Button disabled={!chosen || server.read_only} onclick={() => chosen && restore(chosen)}>
-        Restore
-      </Button>
-      <span>{chosen ? chosen.name : 'Choose a database to back it up.'}</span>
+      {#if full}
+        <Button disabled={!chosen} onclick={() => chosen && backup(chosen)}>Back up</Button>
+        <Button disabled={!chosen || server.read_only} onclick={() => chosen && restore(chosen)}>
+          Restore
+        </Button>
+        <span>{chosen ? chosen.name : 'Choose a database to back it up.'}</span>
+      {:else}<span>VYRON does not back up this kind of database.</span>{/if}
     </div>
     <DataTable
       label="Databases"

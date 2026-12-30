@@ -7,9 +7,14 @@
   import AskDialog from '../workspace/AskDialog.svelte';
   import CertificatesView from './CertificatesView.svelte';
   import CronView from './CronView.svelte';
+  import DisksView from './DisksView.svelte';
   import FirewallView from './FirewallView.svelte';
+  import NetworkView from './NetworkView.svelte';
   import PowerView from './PowerView.svelte';
+  import SecurityView from './SecurityView.svelte';
+  import SystemView from './SystemView.svelte';
   import UpdatesView from './UpdatesView.svelte';
+  import UsersView from './UsersView.svelte';
   import WebView from './WebView.svelte';
 
   interface Props {
@@ -24,7 +29,12 @@
     { id: 'certificates', label: 'Certificates' },
     { id: 'cron', label: 'Cron' },
     { id: 'firewall', label: 'Firewall' },
+    { id: 'security', label: 'Security' },
+    { id: 'users', label: 'Users' },
+    { id: 'disks', label: 'Disks' },
+    { id: 'network', label: 'Network' },
     { id: 'updates', label: 'Updates' },
+    { id: 'system', label: 'System' },
     { id: 'power', label: 'Power' },
   ];
   const PARTS = {
@@ -32,7 +42,12 @@
     certificates: CertificatesView,
     cron: CronView,
     firewall: FirewallView,
+    security: SecurityView,
+    users: UsersView,
+    disks: DisksView,
+    network: NetworkView,
     updates: UpdatesView,
+    system: SystemView,
     power: PowerView,
   };
   const View = $derived(PARTS[layout.more]);
@@ -130,6 +145,9 @@
       padding: 0;
       list-style: none;
     }
+    h2 + form {
+      margin-top: var(--s-3);
+    }
     h2 {
       font-size: var(--fs-14);
     }
@@ -141,6 +159,20 @@
     }
     .bad {
       color: var(--danger);
+    }
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--s-2);
+      margin-bottom: var(--s-4);
+    }
+    form > .wide {
+      flex: 1 1 220px;
+      max-width: 480px;
+    }
+    section {
+      margin-bottom: var(--s-6);
     }
     pre {
       max-height: 60vh;
