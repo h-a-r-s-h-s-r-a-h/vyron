@@ -22,6 +22,8 @@ export interface Settings {
   lock_on_sleep: boolean;
   verify_transfers: boolean;
   transfer_exclude: string[];
+  /** The first steps are still shown. */
+  tour: boolean;
 }
 
 export const settingsGet = () => call<Settings>('settings_get');

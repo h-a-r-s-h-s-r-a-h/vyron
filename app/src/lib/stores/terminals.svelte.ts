@@ -1,5 +1,5 @@
 import { matchesShortcut } from '$lib/design';
-import { notifyInBackground, serverCall } from '$lib/ipc';
+import { HERE, notifyInBackground, serverCall } from '$lib/ipc';
 import { baseName } from '$lib/paths';
 
 import { layout } from './layout.svelte';
@@ -44,6 +44,7 @@ class Terminals {
 
   label(session: TerminalSession): string {
     if (session.name) return session.name;
+    if (session.server === HERE) return 'This computer';
     const server = servers.get(session.server)?.name ?? '';
     const folder = session.request.folder;
     return folder ? `${server}: ${baseName(folder) || '/'}` : server;

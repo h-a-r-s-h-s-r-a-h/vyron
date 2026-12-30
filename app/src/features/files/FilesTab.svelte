@@ -4,6 +4,7 @@
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
   import Bookmark from '@lucide/svelte/icons/bookmark';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
+  import FolderTree from '@lucide/svelte/icons/folder-tree';
   import RefreshCw from '@lucide/svelte/icons/refresh-cw';
   import Search from '@lucide/svelte/icons/search';
   import X from '@lucide/svelte/icons/x';
@@ -35,6 +36,7 @@
   import type { TerminalSession } from '$lib/stores/terminal-session.svelte';
   import { files, type FilesDialog, isBookmarked } from '$lib/stores/files.svelte';
   import { git } from '$lib/stores/git.svelte';
+  import { layout } from '$lib/stores/layout.svelte';
   import { projects } from '$lib/stores/projects.svelte';
   import { report, servers } from '$lib/stores/servers.svelte';
   import { preferences } from '$lib/stores/settings.svelte';
@@ -79,6 +81,14 @@
     for (const document of pane.documents) void document.saved;
     const path = pane.path;
     if (hasGit && path) untrack(() => void repo.look(path));
+  });
+
+  // In a narrow window the tree is a drawer over the files. It closes when a folder is chosen.
+  let drawer = $state(false);
+  const narrow = $derived(layout.widthClass === 'narrow');
+  $effect(() => {
+    void pane.path;
+    untrack(() => (drawer = false));
   });
 
   let menu = $state<{ at: { x: number; y: number }; items: MenuItem[] }>();
@@ -357,6 +367,7 @@
   }
 
   function onKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && drawer) drawer = false;
     if (isTyped(event)) return;
     const mod = event.ctrlKey || event.metaKey;
     if (mod && event.key === 'l') void pathBar?.edit();
@@ -369,8 +380,24 @@
 
 <svelte:window onkeydown={onKeydown} />
 
+{#snippet folders()}
+  {#if narrow}
+    <IconButton label="Folders" aria-expanded={drawer} onclick={() => (drawer = !drawer)}>
+      <FolderTree size={16} />
+    </IconButton>
+  {/if}
+{/snippet}
+
 <div class="files">
-  <aside>
+  {#if narrow && drawer}
+    <button
+      type="button"
+      class="behind"
+      aria-label="Close the folders"
+      onclick={() => (drawer = false)}
+    ></button>
+  {/if}
+  <aside class={{ drawer: narrow, open: drawer }} inert={narrow && !drawer} aria-label="Folders">
     <FileTree
       {pane}
       onmenu={(event, path) => {
@@ -396,41 +423,44 @@
       </div>
     {/if}
     {#if pane.documents.length}
-      <div class="documents" role="tablist" aria-label="Open files" data-scroll-x>
-        <button
-          type="button"
-          role="tab"
-          class="document"
-          aria-selected={!pane.active}
-          onclick={() => (pane.active = undefined)}
-        >
-          Folder
-        </button>
-        {#each pane.documents as document (document.path)}
-          <div class={['document', { selected: pane.active === document }]}>
-            <button
-              type="button"
-              role="tab"
-              title={document.path}
-              aria-selected={pane.active === document}
-              onclick={() => (pane.active = document)}
-            >
-              {document.name}{#if document.dirty}<span
-                  class="dot"
-                  title="Not saved"
-                  aria-label="Not saved"
-                ></span>{/if}
-            </button>
-            <button
-              type="button"
-              class="close"
-              aria-label="Close {document.name}"
-              onclick={() => close(document)}
-            >
-              <X size={12} />
-            </button>
-          </div>
-        {/each}
+      <div class="opened">
+        {#if pane.active}{@render folders()}{/if}
+        <div class="documents" role="tablist" aria-label="Open files" data-scroll-x>
+          <button
+            type="button"
+            role="tab"
+            class="document"
+            aria-selected={!pane.active}
+            onclick={() => (pane.active = undefined)}
+          >
+            Folder
+          </button>
+          {#each pane.documents as document (document.path)}
+            <div class={['document', { selected: pane.active === document }]}>
+              <button
+                type="button"
+                role="tab"
+                title={document.path}
+                aria-selected={pane.active === document}
+                onclick={() => (pane.active = document)}
+              >
+                {document.name}{#if document.dirty}<span
+                    class="dot"
+                    title="Not saved"
+                    aria-label="Not saved"
+                  ></span>{/if}
+              </button>
+              <button
+                type="button"
+                class="close"
+                aria-label="Close {document.name}"
+                onclick={() => close(document)}
+              >
+                <X size={12} />
+              </button>
+            </div>
+          {/each}
+        </div>
       </div>
     {/if}
 
@@ -443,6 +473,7 @@
       </div>
     {:else}
       <div class="bar">
+        {@render folders()}
         <IconButton
           label="Folder above"
           shortcut="Backspace"
@@ -640,7 +671,7 @@
   {const path = $derived(dialog.path)}
   <ImageDialog {pane} {path} ondownload={() => download([path])} onclose={closeDialog} />
 {:else if dialog?.kind === 'search'}
-  <SearchDialog {pane} onclose={closeDialog} />
+  <SearchDialog {pane} name={dialog.name} onclose={closeDialog} />
 {:else if dialog?.kind === 'replace'}
   <ReplaceDialog {pane} {server} onclose={closeDialog} />
 {:else if dialog?.kind === 'send'}
@@ -708,6 +739,8 @@
 <style>
   .files {
     container: filestab / inline-size;
+    position: relative;
+    overflow: hidden;
     display: flex;
     height: 100%;
     min-height: 0;
@@ -802,9 +835,39 @@
     border-radius: var(--r-round);
     background: var(--warn);
   }
-  @container filestab (max-width: 700px) {
-    aside {
-      display: none;
-    }
+  .drawer {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    background: var(--bg-1);
+    box-shadow: var(--shadow-2);
+    transform: translateX(-110%);
+    visibility: hidden;
+    transition:
+      transform var(--dur-2) var(--ease),
+      visibility var(--dur-2);
+  }
+  .drawer.open {
+    transform: none;
+    visibility: visible;
+  }
+  .behind {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border: 0;
+    background: var(--scrim);
+  }
+  .opened {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-width: 0;
+  }
+  .opened > .documents {
+    flex: 1;
+    min-width: 0;
   }
 </style>

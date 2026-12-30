@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Tabs } from '$lib/design';
   import type { Probe, Server } from '$lib/ipc';
-  import { layout, type MoreView } from '$lib/stores/layout.svelte';
+  import { layout } from '$lib/stores/layout.svelte';
 
   import type { Question } from '../workspace/ask';
   import AskDialog from '../workspace/AskDialog.svelte';
@@ -10,6 +10,7 @@
   import DisksView from './DisksView.svelte';
   import FirewallView from './FirewallView.svelte';
   import NetworkView from './NetworkView.svelte';
+  import { MORE_VIEWS } from './part';
   import PowerView from './PowerView.svelte';
   import SecurityView from './SecurityView.svelte';
   import SystemView from './SystemView.svelte';
@@ -24,19 +25,6 @@
 
   let { server, probe }: Props = $props();
 
-  const VIEWS: { id: MoreView; label: string }[] = [
-    { id: 'web', label: 'Web server' },
-    { id: 'certificates', label: 'Certificates' },
-    { id: 'cron', label: 'Cron' },
-    { id: 'firewall', label: 'Firewall' },
-    { id: 'security', label: 'Security' },
-    { id: 'users', label: 'Users' },
-    { id: 'disks', label: 'Disks' },
-    { id: 'network', label: 'Network' },
-    { id: 'updates', label: 'Updates' },
-    { id: 'system', label: 'System' },
-    { id: 'power', label: 'Power' },
-  ];
   const PARTS = {
     web: WebView,
     certificates: CertificatesView,
@@ -60,7 +48,7 @@
 <div class="tab">
   <div class="top">
     <Tabs
-      tabs={VIEWS}
+      tabs={MORE_VIEWS}
       active={layout.more}
       label="Parts of the system"
       onselect={(id) => (layout.more = id)}

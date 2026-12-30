@@ -142,6 +142,9 @@ mockAreas['databases'] = {
   },
   open: (request) => {
     requests.push(request);
+    const { login } = request['database'] as Database;
+    if (login.kind === 'password' && !login.password)
+      mockFail('auth_failed', 'The database did not accept the login.');
     const id = (count += 1);
     const title = `${(request['database'] as Database).name} on web-eu`;
     databases.open.push({ id, title });

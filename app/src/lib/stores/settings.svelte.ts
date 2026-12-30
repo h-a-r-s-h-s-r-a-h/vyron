@@ -1,4 +1,4 @@
-import { type Server, type Settings, settingsGet } from '$lib/ipc';
+import { type Server, type Settings, settingsGet, settingsSet } from '$lib/ipc';
 
 /** The saved preferences, for every part that reads them. The settings screen changes them. */
 class SettingsStore {
@@ -10,6 +10,13 @@ class SettingsStore {
     } catch {
       // Without them everything uses its default.
     }
+  }
+
+  /** Shows the first steps again, or no longer. */
+  async setTour(tour: boolean): Promise<void> {
+    if (!this.current) return;
+    this.current.tour = tour;
+    await settingsSet($state.snapshot(this.current));
   }
 
   /** What has to be typed before something destructive; undefined when a click is enough. */

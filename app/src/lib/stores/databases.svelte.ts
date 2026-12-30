@@ -71,8 +71,8 @@ class Databases {
     await this.read(server);
   }
 
-  /** Starts Adminer on the server and shows it. */
-  async open(server: string, database: Database): Promise<void> {
+  /** Starts Adminer on the server and shows it, logged in. False when it needs another login. */
+  async open(server: string, database: Database): Promise<boolean> {
     let started: number | undefined;
     try {
       const { id } = await serverCall<{ id: number }>(server, 'databases', {
@@ -83,11 +83,13 @@ class Databases {
       started = id;
       await openAdminer(server, id);
     } catch (thrown) {
+      if (toIpcError(thrown).code === 'auth_failed') return false;
       report(thrown);
       // Nobody could close it without its window.
       if (started !== undefined) await this.close(server, started);
     }
     await this.read(server);
+    return true;
   }
 
   async close(server: string, id: number): Promise<void> {

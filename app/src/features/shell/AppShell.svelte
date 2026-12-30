@@ -26,16 +26,23 @@
   import ConflictDialog from '../transfers/ConflictDialog.svelte';
   import WorkspaceView from '../workspace/WorkspaceView.svelte';
   import Dock from './Dock.svelte';
+  import ShortcutsDialog from './ShortcutsDialog.svelte';
   import ServerRail from './ServerRail.svelte';
-  import { registerServerCommands, registerShellCommands } from './shell-commands';
+  import {
+    registerPlaceCommands,
+    registerServerCommands,
+    registerShellCommands,
+  } from './shell-commands';
   import TitleBar from './TitleBar.svelte';
   import RunDialog from '../snippets/RunDialog.svelte';
   import SnippetDialog from '../snippets/SnippetDialog.svelte';
   import SnippetsView from '../snippets/SnippetsView.svelte';
+  import Tour from './Tour.svelte';
   import Welcome from './Welcome.svelte';
 
   $effect(() => registerShellCommands());
   $effect(() => registerServerCommands());
+  $effect(() => registerPlaceCommands());
   $effect(() => servers.start());
   $effect(() => transfers.start());
   $effect(() => metrics.start());
@@ -84,6 +91,7 @@
           <SnippetsView />
         {/if}
       </main>
+      {#if preferences.current?.tour && servers.loaded}<Tour />{/if}
       <Dock />
     </div>
   </div>
@@ -108,6 +116,7 @@
 />
 <CommandPalette />
 <AboutDialog />
+<ShortcutsDialog />
 
 <style>
   .shell {

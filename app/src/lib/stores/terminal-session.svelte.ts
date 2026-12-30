@@ -8,7 +8,7 @@ import { WebglAddon } from '@xterm/addon-webgl';
 import { type ITheme, Terminal } from '@xterm/xterm';
 
 import { isMac } from '$lib/design';
-import { openLink, Stream, type StreamEnd, toIpcError } from '$lib/ipc';
+import { HERE, openLink, Stream, type StreamEnd, toIpcError } from '$lib/ipc';
 
 import { servers } from './servers.svelte';
 import { preferences } from './settings.svelte';
@@ -210,7 +210,8 @@ export class TerminalSession {
     this.state = 'opening';
     this.#started = Date.now();
     try {
-      if (servers.status(this.server).state !== 'connected') await this.#connect();
+      if (this.server !== HERE && servers.status(this.server).state !== 'connected')
+        await this.#connect();
       // Output is read a moment after it arrives, and it may still name the folder.
       await new Promise<void>((resolve) => this.term.write('', resolve));
       const stream = await Stream.open(

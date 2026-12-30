@@ -42,6 +42,8 @@
   let info = $state.raw<DatabaseInfo>();
   let failure = $state<IpcError>();
   let loggingIn = $state(false);
+  /** Adminer was asked for, and only the login is missing. */
+  let opening = $state(false);
   let busy = $state<'open' | 'tunnel'>();
   let port = $state<number>();
   let sortBy = $state('name');
@@ -73,9 +75,10 @@
     void untrack(read);
   });
 
-  async function open() {
+  async function open(target = database) {
     busy = 'open';
-    await databases.open(server.id, database);
+    opening = !(await databases.open(server.id, target));
+    loggingIn = opening;
     busy = undefined;
   }
 
@@ -146,7 +149,7 @@
           title={server.read_only
             ? 'This server is read-only in VYRON, and Adminer could change it.'
             : 'Adminer runs on the server only while its window is open'}
-          onclick={open}
+          onclick={() => open()}
         >
           Open in Adminer
         </Button>
@@ -177,7 +180,7 @@
     <EmptyState
       message="VYRON has no login for this database yet."
       detail={full
-        ? 'It is needed for the sizes and for backups.'
+        ? 'Open in Adminer tries the login of the server and asks when it does not fit.'
         : 'It is needed to see what is in it.'}
     >
       {#snippet action()}
@@ -231,7 +234,19 @@
 </div>
 
 {#if loggingIn}
-  <LoginDialog {server} {probe} {database} onclose={() => (loggingIn = false)} />
+  <LoginDialog
+    {server}
+    {probe}
+    {database}
+    toOpen={opening}
+    onsaved={(next) => {
+      if (opening) void open(next);
+    }}
+    onclose={() => {
+      loggingIn = false;
+      opening = false;
+    }}
+  />
 {/if}
 
 <style>

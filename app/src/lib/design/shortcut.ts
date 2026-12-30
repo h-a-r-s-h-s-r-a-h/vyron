@@ -13,6 +13,7 @@ const NAMES: Record<string, { mac: string; other: string }> = {
   ctrl: { mac: '⌃', other: 'Ctrl' },
   alt: { mac: '⌥', other: 'Alt' },
   shift: { mac: '⇧', other: 'Shift' },
+  tab: { mac: '⇥', other: 'Tab' },
   enter: { mac: '↩', other: 'Enter' },
   escape: { mac: 'Esc', other: 'Esc' },
   delete: { mac: '⌫', other: 'Del' },

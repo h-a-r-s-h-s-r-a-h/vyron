@@ -1,7 +1,7 @@
 <script lang="ts">
   import Plus from '@lucide/svelte/icons/plus';
 
-  import logoUrl from '$brand/vyron-logo.png';
+  import logoUrl from '$brand/vyron-logo-small.png';
   import { Button } from '$lib/design';
   import { servers } from '$lib/stores/servers.svelte';
 </script>

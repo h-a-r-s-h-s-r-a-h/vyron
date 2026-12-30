@@ -55,6 +55,7 @@ let settings: Settings = {
   lock_on_sleep: true,
   verify_transfers: false,
   transfer_exclude: ['node_modules', '.git', 'vendor', '.DS_Store'],
+  tour: start.has('tour'),
 };
 
 function checkPassword(given: unknown) {
@@ -91,7 +92,14 @@ const handlers: Record<string, Handler> = {
   settings_set: (args) => {
     settings = args['settings'] as Settings;
   },
-  app_info: (): AppInfo => ({ name: 'VYRON', version: '0.0.0-mock', os: 'linux' }),
+  app_info: (): AppInfo => ({
+    name: 'VYRON',
+    version: '0.0.0-mock',
+    os: 'linux',
+    updates: start.has('updates'),
+  }),
+  update_check: () => ({ version: '9.0.0', notes: 'Faster <b>copies</b>.' }),
+  update_install: () => fail('internal', 'The update could not be verified.'),
 };
 
 // What the system would do: dialogs answer at once, links are only noted.

@@ -62,10 +62,10 @@ for (const size of SIZES) {
 
 test('a site is switched off after a question, and a configuration is tested', async ({ page }) => {
   await connected(page, 'More');
-  await button(page, 'Switch shop off').click();
+  await button(page, 'Switch off shop').click();
   await expect(dialog(page)).toContainText('can no longer be reached');
   await button(page, 'Switch off').last().click();
-  await expect(button(page, 'Switch shop on')).toBeVisible();
+  await expect(button(page, 'Switch on shop')).toBeVisible();
   await button(page, 'Test and reload').first().click();
   await expect(page.getByText('nginx uses the new configuration.')).toBeVisible();
   expect(await sent(page)).toEqual([
@@ -93,8 +93,8 @@ test('cron jobs are added, switched off, run and deleted', async ({ page }) => {
   await dialog(page).getByLabel('Command').fill('/srv/shop/sync');
   await expect(dialog(page)).toContainText('Every 5 minutes. Next:');
   await button(page, 'Save').click();
-  await button(page, 'Switch /srv/shop/sync off').click();
-  await expect(button(page, 'Switch /srv/shop/sync on')).toBeVisible();
+  await button(page, 'Switch off /srv/shop/sync').click();
+  await expect(button(page, 'Switch on /srv/shop/sync')).toBeVisible();
   await button(page, 'More for /srv/shop/backup.sh --all').click();
   await page.getByRole('menuitem', { name: 'Run now' }).click();
   await expect(page.getByText('ran line 1').first()).toBeVisible();

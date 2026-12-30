@@ -45,7 +45,7 @@ class Commands {
 
   /** Runs the command whose shortcut matches the key event. Returns whether one ran. */
   handleKey(event: KeyboardEvent): boolean {
-    if (isTyped(event)) return false;
+    if (event.defaultPrevented || isTyped(event)) return false;
     const command = this.#items.find(
       (item) => item.shortcut && matchesShortcut(event, item.shortcut),
     );

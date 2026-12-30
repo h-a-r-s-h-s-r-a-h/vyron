@@ -35,7 +35,7 @@ export function overflowing(page: Page): Promise<string[]> {
       const box = element.getBoundingClientRect();
       if (
         box.width === 0 ||
-        element.closest('.visually-hidden, [data-scroll-x], .xterm-char-measure-element')
+        element.closest('[inert], .visually-hidden, [data-scroll-x], .xterm-char-measure-element')
       )
         continue;
       if ((box.right > window.innerWidth + 1 || box.left < -1) && !shortened(element))

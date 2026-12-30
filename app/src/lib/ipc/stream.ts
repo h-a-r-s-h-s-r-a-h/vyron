@@ -17,6 +17,9 @@ export interface StreamRequest {
   [field: string]: unknown;
 }
 
+/** The place of a server for terminals of this computer; see `core/local.rs`. */
+export const HERE = 'here';
+
 /** Confirming every batch would double the messages; the core waits only after megabytes. */
 const CONFIRM_AFTER = 256 * 1024;
 

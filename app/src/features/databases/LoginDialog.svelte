@@ -18,9 +18,12 @@
     /** The one to log in to; undefined to add one that was not found. */
     database: Database | undefined;
     onclose: () => void;
+    /** Adminer opens next, so a user with a password is needed. */
+    toOpen?: boolean;
+    onsaved?: (database: Database) => void;
   }
 
-  let { server, probe, database, onclose }: Props = $props();
+  let { server, probe, database, onclose, toOpen = false, onsaved }: Props = $props();
 
   // The form starts with what is known and does not follow it.
   // svelte-ignore state_referenced_locally
@@ -31,7 +34,8 @@
   let engine = $state<DatabaseEngine>(before?.engine ?? 'mysql');
   let host = $state(before?.host ?? '127.0.0.1');
   let port = $state(before ? String(before.port) : '');
-  let kind = $state<DatabaseLogin['kind']>(login?.kind ?? 'password');
+  // svelte-ignore state_referenced_locally
+  let kind = $state<DatabaseLogin['kind']>(toOpen ? 'password' : (login?.kind ?? 'password'));
   let username = $state(login?.kind === 'password' ? login.username : '');
   let password = $state('');
   let failure = $state<IpcError>();
@@ -44,10 +48,10 @@
   const passwordOnly = $derived(!isFull(engine));
   const options = $derived([
     { value: 'password' as const, label: 'User and password' },
-    ...(before?.container
+    ...(before?.container && !toOpen
       ? [{ value: 'container' as const, label: 'What the container was started with' }]
       : []),
-    ...(mayAdmin && !passwordOnly
+    ...(mayAdmin && !passwordOnly && !toOpen
       ? [
           {
             value: 'system' as const,
@@ -58,6 +62,7 @@
   ]);
   const complete = $derived(
     name.trim() !== '' &&
+      (!toOpen || password !== '' || known) &&
       host.trim() !== '' &&
       (kind !== 'password' || username.trim() !== '' || !isFull(engine)),
   );
@@ -82,6 +87,7 @@
       // Tried first, so that nothing wrong is saved.
       await databases.info(server.id, next);
       await databases.save(server.id, next);
+      onsaved?.(next);
       onclose();
     } catch (thrown) {
       failure = toIpcError(thrown);
@@ -103,7 +109,10 @@
       if (complete) void save();
     }}
   >
-    <TextField label="Name in VYRON" bind:value={name} />
+    {#if toOpen}
+      <p>Adminer needs a user of the database with a password. VYRON asks for it only once.</p>
+    {/if}
+    {#if !toOpen}<TextField label="Name in VYRON" bind:value={name} />{/if}
     {#if !before}
       <Select
         label="Kind"
@@ -127,7 +136,12 @@
       <Select label="Log in with" bind:value={kind} {options} />
     {/if}
     {#if kind === 'password'}
-      <TextField label="User" bind:value={username} placeholder={passwordOnly ? 'default' : ''} />
+      <TextField
+        label="User"
+        bind:value={username}
+        autofocus={toOpen}
+        placeholder={passwordOnly ? 'default' : ''}
+      />
       <TextField
         label="Password"
         type="password"
@@ -136,7 +150,7 @@
           ? 'Saved. Leave empty to keep it.'
           : passwordOnly
             ? 'Kept in the encrypted vault. Leave both empty when it asks for none.'
-            : 'Kept in the encrypted vault. Adminer asks for it again.'}
+            : 'Kept in the encrypted vault. Adminer opens with it.'}
       />
     {/if}
     {#if failure}
@@ -150,7 +164,7 @@
   {#snippet footer()}
     <Button onclick={onclose}>Cancel</Button>
     <Button variant="primary" type="submit" form="login" disabled={!complete} loading={busy}>
-      Check and save
+      {toOpen ? 'Save and open' : 'Check and save'}
     </Button>
   {/snippet}
 </Dialog>

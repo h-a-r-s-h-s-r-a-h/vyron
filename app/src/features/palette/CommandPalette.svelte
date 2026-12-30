@@ -5,15 +5,18 @@
   import { commands, type Command } from '$lib/stores/commands.svelte';
   import { ui } from '$lib/stores/ui.svelte';
 
+  import { commandsFor } from '../shell/shell-commands';
+
   let dialog = $state<HTMLDialogElement>();
   let input = $state<HTMLInputElement>();
   let query = $state('');
   let index = $state(0);
 
   // The palette's own command is not offered inside the palette.
-  const results = $derived(
-    commands.search(query).filter((command) => command.id !== 'palette.open'),
-  );
+  const results = $derived([
+    ...commands.search(query).filter((command) => command.id !== 'palette.open'),
+    ...commandsFor(query),
+  ]);
   const listId = $props.id();
   const optionId = (position: number) => `${listId}-option-${position}`;
 

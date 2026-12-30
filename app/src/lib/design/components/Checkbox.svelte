@@ -29,6 +29,15 @@
     height: 16px;
     margin: 0;
     flex: none;
-    accent-color: var(--accent);
+    appearance: none;
+    border: 1px solid var(--text-2);
+    border-radius: 4px;
+    background: var(--bg-2);
+  }
+  input:checked {
+    border-color: var(--accent);
+    background: var(--accent)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E")
+      center / 14px no-repeat;
   }
 </style>

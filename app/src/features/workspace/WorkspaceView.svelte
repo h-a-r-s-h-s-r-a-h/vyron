@@ -14,14 +14,14 @@
     toasts,
   } from '$lib/design';
   import { type Server, serverCall } from '$lib/ipc';
-  import { layout } from '$lib/stores/layout.svelte';
+  import { layout, type ServerTab } from '$lib/stores/layout.svelte';
   import { report, servers } from '$lib/stores/servers.svelte';
 
   import DeleteServer from '../servers/DeleteServer.svelte';
   import { serverMenu } from '../servers/server-menu';
   import Chips from '../metrics/Chips.svelte';
   import ConnectionPanel from './ConnectionPanel.svelte';
-  import { TABS } from './tabs';
+  import { TABS, type WorkspaceTab } from './tabs';
 
   interface Props {
     server: Server;
@@ -33,6 +33,19 @@
   const probe = $derived(servers.probe(server.id));
   const active = $derived(layout.tabOf(server.id));
   const tab = $derived(TABS.find((entry) => entry.id === active));
+  // Fetching a view takes a moment only the first time.
+  let shown = $state.raw<{
+    id: ServerTab;
+    view: Awaited<ReturnType<WorkspaceTab['load']>>['default'];
+  }>();
+  $effect(() => {
+    const wanted = tab;
+    if (!wanted) return;
+    void wanted.load().then(({ default: view }) => {
+      if (wanted === tab) shown = { id: wanted.id, view };
+    });
+  });
+  const View = $derived(shown?.id === active ? shown.view : undefined);
   const missing = $derived(probe && tab?.missing?.(probe));
 
   let menuAt = $state<{ x: number; y: number }>();
@@ -99,8 +112,7 @@
       <div class="wait"><Skeleton /></div>
     {:else if missing}
       <EmptyState message={missing} />
-    {:else if tab}
-      {const View = $derived(tab.view)}
+    {:else if View}
       {#key server.id}<View {server} {probe} />{/key}
     {/if}
   </div>

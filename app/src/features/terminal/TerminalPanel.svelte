@@ -6,7 +6,7 @@
   import { untrack } from 'svelte';
 
   import { Button, EmptyState, IconButton, Menu, type MenuItem } from '$lib/design';
-  import { serverCall } from '$lib/ipc';
+  import { HERE, serverCall } from '$lib/ipc';
   import { layout } from '$lib/stores/layout.svelte';
   import { report, servers } from '$lib/stores/servers.svelte';
   import { snippets } from '$lib/stores/snippets.svelte';
@@ -59,6 +59,7 @@
       label: `New terminal on ${server.name}`,
       run: () => void terminals.open(server.id),
     }));
+    items.push({ label: 'New terminal on this computer', run: () => void terminals.open(HERE) });
     if (target)
       items.push({
         label: 'Run a snippet',
@@ -248,6 +249,9 @@
         {#if target}
           <Button onclick={() => terminals.open(target.id)}>Open one on {target.name}</Button>
         {/if}
+        <Button variant="ghost" onclick={() => terminals.open(HERE)}>
+          Open one on this computer
+        </Button>
       {/snippet}
     </EmptyState>
   {/if}

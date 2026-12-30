@@ -13,7 +13,7 @@
 </script>
 
 <!-- Server text (file names, command output) may appear in messages: it is rendered as text only. -->
-<div class="toaster" aria-label="Notifications">
+<div class="toaster" role="region" aria-label="Notifications">
   {#each toasts.items as toast (toast.id)}
     {const Icon = $derived(ICONS[toast.tone])}
     <div class={['toast', toast.tone]} role={toast.tone === 'error' ? 'alert' : 'status'}>

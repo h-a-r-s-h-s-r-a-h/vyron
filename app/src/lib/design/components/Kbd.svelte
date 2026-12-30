@@ -9,7 +9,7 @@
   let { shortcut }: Props = $props();
 </script>
 
-<kbd class="keys" aria-label={shortcutText(shortcut)}>
+<kbd class="keys" role="img" aria-label={shortcutText(shortcut)}>
   {#each shortcutKeys(shortcut) as key (key)}<span class="key" aria-hidden="true">
       {key}
     </span>{/each}

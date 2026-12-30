@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+
   import { Button, Checkbox, Dialog, Select, TextField } from '$lib/design';
   import { type FileMatch, type IpcError, toIpcError } from '$lib/ipc';
   import { baseName, parentOf } from '$lib/paths';
@@ -6,13 +8,17 @@
 
   interface Props {
     pane: FilePane;
+    /** Searches for this name at once. */
+    name: string | undefined;
     onclose: () => void;
   }
 
-  let { pane, onclose }: Props = $props();
+  let { pane, name, onclose }: Props = $props();
 
-  let where = $state<'content' | 'names'>('content');
-  let text = $state('');
+  // svelte-ignore state_referenced_locally
+  let where = $state<'content' | 'names'>(name ? 'names' : 'content');
+  // svelte-ignore state_referenced_locally
+  let text = $state(name ?? '');
   let regex = $state(false);
   let ignoreCase = $state(true);
   let found = $state.raw<FileMatch[]>();
@@ -35,6 +41,10 @@
       busy = false;
     }
   }
+
+  $effect(() => {
+    if (name) void untrack(search);
+  });
 
   function show(match: FileMatch) {
     onclose();

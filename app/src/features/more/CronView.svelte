@@ -155,7 +155,7 @@
         <div class="buttons">
           <Button
             disabled={!may}
-            aria-label="Switch {job.command} {job.enabled ? 'off' : 'on'}"
+            aria-label="{job.enabled ? 'Switch off' : 'Switch on'} {job.command}"
             onclick={() => toggle(job)}
           >
             {job.enabled ? 'Switch off' : 'Switch on'}

@@ -10,7 +10,8 @@ export type SortKey = 'name' | 'size' | 'modified' | 'mode' | 'owner';
 
 /** The dialog that is open over the files. */
 export type FilesDialog =
-  | { kind: 'new_file' | 'new_folder' | 'new_link' | 'fetch' | 'search' | 'replace' | 'trash' }
+  | { kind: 'new_file' | 'new_folder' | 'new_link' | 'fetch' | 'replace' | 'trash' }
+  | { kind: 'search'; name?: string }
   | { kind: 'rename' | 'properties' | 'image' | 'extract' | 'compare_with'; path: string }
   | { kind: 'archive' | 'delete' | 'send'; paths: string[] }
   | { kind: 'compare'; left: string; right: string };

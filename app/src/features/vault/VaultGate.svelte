@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  import logoUrl from '$brand/vyron-logo.png';
+  import logoUrl from '$brand/vyron-logo-small.png';
   import { Button, ErrorState, Toaster } from '$lib/design';
   import { toIpcError } from '$lib/ipc';
   import { session } from '$lib/stores/session.svelte';

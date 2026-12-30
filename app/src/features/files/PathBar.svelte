@@ -78,6 +78,7 @@
   }
   nav button {
     flex: none;
+    min-width: 24px;
     height: 100%;
     padding: 0 var(--s-1);
     border: 0;

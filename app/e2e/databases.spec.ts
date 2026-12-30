@@ -65,6 +65,22 @@ test('a login is checked before it is saved', async ({ page }) => {
   await expect(dialog(page)).toContainText('Saved. Leave empty to keep it.');
 });
 
+test('Adminer asks for a login once when none fits', async ({ page }) => {
+  await connected(page, 'Database');
+  await button(page, 'Open in Adminer').click();
+  await expect(dialog(page)).toContainText('VYRON asks for it only once.');
+  await expect(page.getByLabel('User', { exact: true })).toBeFocused();
+  await page.getByLabel('User', { exact: true }).fill('app');
+  await expect(button(page, 'Save and open')).toBeDisabled();
+  await page.getByLabel('Password', { exact: true }).fill('right');
+  await button(page, 'Save and open').click();
+  await expect(page.getByText(/^Adminer runs for /)).toBeVisible();
+  await expect(dialog(page)).toBeHidden();
+  await button(page, 'Stop Adminer').click();
+  await button(page, 'Open in Adminer').click();
+  await expect(page.getByText(/^Adminer runs for /)).toBeVisible();
+});
+
 test('Adminer is opened, and its end is noticed', async ({ page }) => {
   await connected(page, 'Database');
   await pick(page, 'shop-db-1');

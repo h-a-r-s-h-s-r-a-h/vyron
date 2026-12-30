@@ -143,7 +143,7 @@
                 <Button
                   disabled={!mayAct}
                   loading={busy === site.path}
-                  aria-label="Switch {nameOf(site)} {site.enabled ? 'off' : 'on'}"
+                  aria-label="{site.enabled ? 'Switch off' : 'Switch on'} {nameOf(site)}"
                   onclick={() => toggle(web.kind, site)}
                 >
                   {site.enabled ? 'Switch off' : 'Switch on'}

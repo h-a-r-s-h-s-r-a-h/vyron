@@ -25,6 +25,14 @@
     void import('./setup').then((loaded) => (tools = loaded));
   });
 
+  /** Typing goes on in the file just opened, unless the keyboard is busy elsewhere. */
+  function mayFocus(): boolean {
+    const page = window.document;
+    if (page.querySelector('dialog[open]')) return false;
+    const at = page.activeElement;
+    return !at?.closest('input, textarea, .xterm, [role="tab"]:focus-visible');
+  }
+
   const loaded = $derived(document.saved !== undefined);
 
   // One editor per document and revision; the state survives while it is not on screen.
@@ -66,6 +74,7 @@
     });
     document.text = () => textOf(created.state);
     view = created;
+    if (mayFocus()) created.focus();
     return () => {
       const last = created.state;
       document.editor = { revision, state: last };

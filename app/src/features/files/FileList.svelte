@@ -112,7 +112,8 @@
       const box = list?.getBoundingClientRect();
       const top = (box?.top ?? 0) + Math.max(0, cursorIndex) * ROW - scroll + ROW;
       onmenu({ x: (box?.left ?? 0) + 40, y: top }, entry);
-    } else if (event.key.length === 1 && !mod && !event.altKey) find(event.key);
+    } else if (event.key.length === 1 && event.key !== '?' && !mod && !event.altKey)
+      find(event.key);
     else return;
     event.preventDefault();
   }
