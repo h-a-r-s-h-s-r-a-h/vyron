@@ -7,10 +7,11 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       systemd systemd-sysv dbus openssh-server sudo procps iproute2 curl ca-certificates gzip openssl \
-      nginx apache2 caddy php-fpm certbot cron ufw firewalld polkitd iptables needrestart supervisor nodejs npm \
+      nginx apache2 caddy php-fpm certbot cron ufw firewalld polkitd iptables needrestart fail2ban python3-systemd \
+      traceroute bind9-dnsutils netcat-openbsd iputils-ping supervisor nodejs npm \
  && npm install -g pm2 \
  && rm -rf /var/lib/apt/lists/* /root/.npm \
- && systemctl disable apache2 caddy ufw firewalld \
+ && systemctl disable apache2 caddy ufw firewalld fail2ban \
  && systemctl mask systemd-udevd.service systemd-modules-load.service systemd-sysctl.service \
       sys-kernel-config.mount sys-kernel-debug.mount sys-kernel-tracing.mount dev-hugepages.mount dev-mqueue.mount
 

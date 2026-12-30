@@ -7,7 +7,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       openssh-server sudo procps curl ca-certificates gzip \
-      mariadb-server mariadb-client postgresql php-cli php-mysql php-pgsql \
+      mariadb-server mariadb-client postgresql redis php-cli php-mysql php-pgsql \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /run/sshd
 
