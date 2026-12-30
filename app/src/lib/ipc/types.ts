@@ -97,9 +97,106 @@ export interface Question {
   prompts: Prompt[];
 }
 
+export type GitAuth =
+  | { kind: 'token'; token: SecretField }
+  | { kind: 'key'; private_key: SecretField; passphrase: SecretField };
+
+export interface GitAccount {
+  id: string;
+  label: string;
+  host: string;
+  username: string;
+  auth: GitAuth;
+  /** What the host said about the token. */
+  login: string | null;
+  avatar: string | null;
+}
+
+/** The account last used for a repository; `null` is the server's own login. */
+export interface GitChoice {
+  server: string;
+  path: string;
+  account: string | null;
+}
+
+export interface GitRemote {
+  url: string;
+  host: string | null;
+  has_password: boolean;
+}
+
+export interface GitCommit {
+  hash: string;
+  short: string;
+  author: string;
+  time: number;
+  refs: string;
+  subject: string;
+}
+
+export interface GitFile {
+  path: string;
+  from: string | null;
+  /** Two letters of git; `??` is a new file. */
+  state: string;
+  conflict: boolean;
+}
+
+export interface GitStatus {
+  root: string;
+  branch: string | null;
+  head: GitCommit | null;
+  described: string;
+  upstream: string | null;
+  ahead: number;
+  behind: number;
+  files: GitFile[];
+  remote: GitRemote | null;
+  stashes: number;
+  unfinished: string | null;
+}
+
+export interface GitBranch {
+  name: string;
+  remote: boolean;
+  current: boolean;
+  upstream: string;
+  track: string;
+  time: number;
+  subject: string;
+}
+
+export interface GitTag {
+  name: string;
+  time: number;
+  subject: string;
+}
+
+/** A stash, or a line of the reflog. */
+export interface GitEntry {
+  name: string;
+  hash: string;
+  time: number;
+  subject: string;
+}
+
+export interface GitBlame {
+  short: string;
+  author: string;
+  time: number;
+  text: string;
+}
+
+export interface GitDifference {
+  commits: GitCommit[];
+  files: string;
+}
+
 export interface Overview {
   servers: Server[];
   identities: Identity[];
+  git_accounts: GitAccount[];
+  git_choices: GitChoice[];
   states: Record<string, Status>;
 }
 

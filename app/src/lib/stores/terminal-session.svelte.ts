@@ -35,10 +35,10 @@ export interface TerminalEvents {
 const TOO_SHORT_MS = 3000;
 const CONNECT_LIMIT_MS = 60_000;
 
-const css = (name: string) =>
+export const css = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-function theme(): ITheme {
+export function terminalTheme(): ITheme {
   const [black, red, green, yellow, blue, magenta, cyan, white] = [
     'black',
     'red',
@@ -109,7 +109,7 @@ export class TerminalSession {
       allowProposedApi: true,
       cursorBlink: true,
       macOptionIsMeta: true,
-      theme: theme(),
+      theme: terminalTheme(),
     });
     this.applyPreferences(0);
     this.term.loadAddon(this.#fit);

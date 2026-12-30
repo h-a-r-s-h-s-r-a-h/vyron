@@ -12,8 +12,8 @@ export interface StreamEnd {
 
 export interface StreamRequest {
   kind: string;
-  columns: number;
-  rows: number;
+  columns?: number;
+  rows?: number;
   [field: string]: unknown;
 }
 

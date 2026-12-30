@@ -18,6 +18,22 @@ const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeS
 /** `seconds` since 1970. */
 export const formatTime = (seconds: number) => dateTime.format(seconds * 1000);
 
+const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto', style: 'short' });
+const STEPS = [
+  ['year', 31_536_000],
+  ['month', 2_592_000],
+  ['day', 86_400],
+  ['hour', 3600],
+  ['minute', 60],
+] as const;
+
+/** “3 days ago”. */
+export function formatAgo(seconds: number, now = Date.now() / 1000): string {
+  const past = Math.max(0, now - seconds);
+  const step = STEPS.find(([, length]) => past >= length);
+  return step ? relative.format(-Math.floor(past / step[1]), step[0]) : 'just now';
+}
+
 export function formatDuration(seconds: number): string {
   if (seconds < 60) return `${Math.max(1, Math.round(seconds))} s`;
   const minutes = Math.floor(seconds / 60);

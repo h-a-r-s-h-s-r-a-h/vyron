@@ -19,7 +19,7 @@ const parent = (path: string) => path.slice(0, Math.max(1, path.lastIndexOf('/')
 const name = (path: string) => path.slice(path.lastIndexOf('/') + 1);
 const join = (folder: string, child: string) => `${folder === '/' ? '' : folder}/${child}`;
 
-function put(path: string, text?: string, size?: number): void {
+export function put(path: string, text?: string, size?: number): void {
   if (path !== '/' && !tree[parent(path)]) put(parent(path));
   tree[path] = { folder: text === undefined, text: text ?? '', ...(size ? { size } : {}) };
 }

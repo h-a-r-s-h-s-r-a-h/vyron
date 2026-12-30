@@ -14,6 +14,12 @@ interface Shell {
   size: string;
 }
 
+type Output = Pick<Shell, 'send' | 'end'>;
+type Command = (server: string, request: Record<string, unknown>, output: Output) => () => void;
+
+/** Features add commands that are not terminals here, by the kind of their request. */
+export const mockCommands: Record<string, Command> = {};
+const commands = new Map<number, () => void>();
 const shells = new Map<number, Shell>();
 let count = 0;
 
@@ -43,7 +49,22 @@ function run(id: number, shell: Shell): void {
 }
 
 export const mockStreams: Record<string, (args: Record<string, unknown>) => unknown> = {
-  stream_open: ({ channel, request }) => {
+  stream_open: ({ server, channel, request }) => {
+    const other = mockCommands[(request as { kind: string }).kind];
+    if (other) {
+      count += 1;
+      const { onmessage } = channel as Channel<unknown>;
+      const id = count;
+      const stop = other(server as string, request as Record<string, unknown>, {
+        send: (text) => onmessage(new TextEncoder().encode(text).buffer),
+        end: (end) => {
+          if (!commands.delete(id)) return;
+          onmessage({ exit: null, signal: null, error: null, ...end });
+        },
+      });
+      commands.set(id, stop);
+      return id;
+    }
     const { folder, columns, rows } = request as { folder?: string; columns: number; rows: number };
     const { onmessage } = channel as Channel<unknown>;
     count += 1;
@@ -76,7 +97,10 @@ export const mockStreams: Record<string, (args: Record<string, unknown>) => unkn
     if (shell) shell.size = `${String(columns)}x${String(rows)}`;
   },
   stream_shown: () => null,
-  stream_close: ({ id }) => void shells.delete(id as number),
+  stream_close: ({ id }) => {
+    commands.get(id as number)?.();
+    shells.delete(id as number);
+  },
 };
 
 mockAreas['terminals'] = {

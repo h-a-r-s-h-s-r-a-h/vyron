@@ -2,7 +2,16 @@
 // server. Tests choose the starting point: ?servers=none|demo|many
 import { mockFail } from './mock-fail';
 import { mockFileAreas, mockTransfers } from './mock-files';
-import type { Activity, CoreEvent, Identity, Probe, Server, Status } from './types';
+import type {
+  Activity,
+  CoreEvent,
+  GitAccount,
+  GitChoice,
+  Identity,
+  Probe,
+  Server,
+  Status,
+} from './types';
 
 type Request = { do: string; [field: string]: unknown };
 
@@ -69,6 +78,26 @@ let servers: Server[] =
           : []),
       ];
 let identities: Identity[] = [];
+const gitAccount = (id: string, label: string, host: string): GitAccount => ({
+  id,
+  label,
+  host,
+  username: label.toLowerCase().replace(/\W+/g, '-'),
+  auth: { kind: 'token', token: true },
+  login: null,
+  avatar: null,
+});
+let gitAccounts: GitAccount[] =
+  start === 'none'
+    ? []
+    : [
+        gitAccount('g1', 'Work', 'github.com'),
+        gitAccount('g2', 'Private', 'github.com'),
+        gitAccount('g3', 'Client', 'gitlab.example.com'),
+      ];
+const gitChoices: GitChoice[] = [];
+export const rememberChoice = (choice: GitChoice) => void gitChoices.unshift(choice);
+
 const states: Record<string, Status> = {};
 const trusted = new Set<string>();
 
@@ -108,7 +137,38 @@ function setStatus(id: string, status: Partial<Status> & Pick<Status, 'state'>):
 }
 
 const appRequests: Record<string, (request: Request) => unknown> = {
-  overview: () => structuredClone({ servers, identities, states }),
+  overview: () =>
+    structuredClone({
+      servers,
+      identities,
+      states,
+      git_accounts: gitAccounts,
+      git_choices: gitChoices,
+    }),
+  save_git_account: ({ account, check }) => {
+    const edited = account as GitAccount;
+    if (edited.auth.kind === 'token' && edited.auth.token === 'expired' && check)
+      mockFail(
+        'git_auth',
+        'The host does not accept this token.',
+        'Check that it was copied completely and has not expired.',
+      );
+    const saved = {
+      ...edited,
+      id: edited.id || `g${gitAccounts.length + 1}`,
+      label: edited.label || edited.username || edited.host,
+      auth: {
+        ...edited.auth,
+        ...(edited.auth.kind === 'token' ? { token: true } : { private_key: true }),
+      } as GitAccount['auth'],
+      login: check ? edited.username : null,
+    };
+    gitAccounts = [...gitAccounts.filter((entry) => entry.id !== saved.id), saved];
+    return saved.id;
+  },
+  delete_git_account: ({ id }) => {
+    gitAccounts = gitAccounts.filter((entry) => entry.id !== id);
+  },
   save_server: (request) => {
     const edited = request['server'] as Server;
     if (!edited.host) mockFail('invalid_input', 'The host is not a valid name or address.');

@@ -5,8 +5,8 @@
 export interface IpcErrorShape {
   code: string;
   message: string;
-  hint?: string;
-  detail?: string;
+  hint?: string | undefined;
+  detail?: string | undefined;
 }
 
 export class IpcError extends Error {

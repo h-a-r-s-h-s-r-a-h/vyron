@@ -8,6 +8,7 @@ import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import type { AppInfo } from './app';
 import type { IpcErrorShape } from './errors';
 import { mockCore, mockListen } from './mock-core';
+import './mock-git';
 import { mockStreams } from './mock-streams';
 import type { Settings } from './settings';
 import type { VaultInfo, VaultStatus } from './vault';
@@ -38,6 +39,7 @@ let settings: Settings = {
   metrics_interval: 2,
   fleet_interval: 15,
   pull_mode: 'fast_forward',
+  check_git_accounts: true,
   use_trash: true,
   confirmations: 'standard',
   auto_lock_minutes: 15,

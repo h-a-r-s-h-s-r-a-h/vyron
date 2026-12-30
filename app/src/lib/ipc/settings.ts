@@ -12,6 +12,7 @@ export interface Settings {
   metrics_interval: number;
   fleet_interval: number;
   pull_mode: 'fast_forward' | 'rebase';
+  check_git_accounts: boolean;
   use_trash: boolean;
   confirmations: 'standard' | 'strict';
   auto_lock_minutes: number;

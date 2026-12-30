@@ -9,26 +9,24 @@
   import { EmptyState, IconButton, Tabs, type TabItem } from '$lib/design';
   import { DOCK_MAX_SHARE, DOCK_MIN_HEIGHT, layout, type DockTab } from '$lib/stores/layout.svelte';
   import { terminals } from '$lib/stores/terminals.svelte';
+  import { runs } from '$lib/stores/runs.svelte';
   import { transfers } from '$lib/stores/transfers.svelte';
 
   import TerminalPanel from '../terminal/TerminalPanel.svelte';
   import TransfersPanel from '../transfers/TransfersPanel.svelte';
+  import OutputPanel from './OutputPanel.svelte';
 
   const TABS: TabItem<DockTab>[] = $derived([
     { id: 'terminal', label: 'Terminal', icon: SquareTerminal, count: terminals.all.length },
-    { id: 'output', label: 'Output', icon: TextCursorInput },
+    { id: 'output', label: 'Output', icon: TextCursorInput, count: runs.active },
     { id: 'transfers', label: 'Transfers', icon: ArrowDownUp, count: transfers.active },
     { id: 'logs', label: 'Logs', icon: ScrollText },
   ]);
 
   const EMPTY: Record<
-    Exclude<DockTab, 'transfers' | 'terminal'>,
+    Exclude<DockTab, 'transfers' | 'terminal' | 'output'>,
     { message: string; detail: string }
   > = {
-    output: {
-      message: 'No command has run yet.',
-      detail: 'Output of project commands and deploys appears here.',
-    },
     logs: {
       message: 'No log is being followed.',
       detail: 'Follow a log file or a service journal to see it here.',
@@ -112,6 +110,8 @@
           <TransfersPanel />
         {:else if tab.id === 'terminal'}
           <TerminalPanel />
+        {:else if tab.id === 'output'}
+          <OutputPanel />
         {:else}
           <EmptyState message={EMPTY[tab.id].message} detail={EMPTY[tab.id].detail} />
         {/if}

@@ -2,6 +2,8 @@ import { toasts } from '$lib/design';
 import {
   appCall,
   type CoreEvent,
+  type GitAccount,
+  type GitChoice,
   type Identity,
   onCoreEvent,
   type Overview,
@@ -51,6 +53,8 @@ export function report(thrown: unknown): void {
 class Servers {
   list = $state<Server[]>([]);
   identities = $state<Identity[]>([]);
+  gitAccounts = $state<GitAccount[]>([]);
+  gitChoices = $state<GitChoice[]>([]);
   loaded = $state(false);
   #states = $state<Record<string, Status>>({});
   #probes = $state<Record<string, Probe>>({});
@@ -92,6 +96,8 @@ class Servers {
       const overview = await appCall<Overview>({ do: 'overview' });
       this.list = overview.servers;
       this.identities = overview.identities;
+      this.gitAccounts = overview.git_accounts;
+      this.gitChoices = overview.git_choices;
       this.#states = overview.states;
       this.loaded = true;
       // After unlocking, connections may be open whose probe event was missed.

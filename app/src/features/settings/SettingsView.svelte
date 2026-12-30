@@ -190,6 +190,11 @@
             onchange={store}
           />
           <Checkbox
+            label="Ask the git host who a new token belongs to"
+            bind:checked={settings.check_git_accounts}
+            onchange={store}
+          />
+          <Checkbox
             label="Rebase when pulling (otherwise fast-forward only)"
             checked={settings.pull_mode === 'rebase'}
             onchange={() => {

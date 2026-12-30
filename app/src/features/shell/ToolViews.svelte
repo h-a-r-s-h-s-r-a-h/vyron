@@ -4,19 +4,13 @@
   import { notBuiltYet } from './pending';
 
   interface Props {
-    view: 'accounts' | 'snippets';
+    view: 'snippets';
   }
 
   let { view }: Props = $props();
 
   // Each of these views is filled in by its own milestone. Until then it shows its real empty state.
   const CONTENT = {
-    accounts: {
-      title: 'Git accounts',
-      message: 'No git accounts yet.',
-      detail: 'Add an account to pull private repositories with a token or an SSH key.',
-      action: 'Add account',
-    },
     snippets: {
       title: 'Snippets',
       message: 'No snippets yet.',

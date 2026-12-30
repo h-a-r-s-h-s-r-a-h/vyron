@@ -10,6 +10,8 @@
 
   import AboutDialog from '../about/AboutDialog.svelte';
   import ActivityView from '../activity/ActivityView.svelte';
+  import AccountsView from '../git/AccountsView.svelte';
+  import GitDialogs from '../git/GitDialogs.svelte';
   import HomeView from '../home/HomeView.svelte';
   import CommandPalette from '../palette/CommandPalette.svelte';
   import ServerDialogs from '../servers/ServerDialogs.svelte';
@@ -58,12 +60,14 @@
           <WorkspaceView server={current} />
         {:else if layout.view === 'home' || layout.view === 'server'}
           {#if servers.list.length}<HomeView />{:else if servers.loaded}<Welcome />{/if}
+        {:else if layout.view === 'accounts'}
+          <AccountsView />
         {:else if layout.view === 'activity'}
           <ActivityView />
         {:else if layout.view === 'settings'}
           <SettingsView />
         {:else}
-          <ToolViews view={layout.view} />
+          <ToolViews view="snippets" />
         {/if}
       </main>
       <Dock />
@@ -72,6 +76,7 @@
 </div>
 
 <ServerDialogs />
+<GitDialogs />
 {#each transfers.conflicts.slice(0, 1) as conflict (conflict.id)}<ConflictDialog
     {conflict}
   />{/each}

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
   import Bookmark from '@lucide/svelte/icons/bookmark';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
@@ -28,16 +30,18 @@
     type Server,
     toIpcError,
   } from '$lib/ipc';
-  import { baseName, joinPath, parentOf } from '$lib/paths';
+  import { baseName, isWithin, joinPath, parentOf } from '$lib/paths';
   import type { OpenDocument } from '$lib/stores/documents.svelte';
   import type { TerminalSession } from '$lib/stores/terminal-session.svelte';
   import { files, type FilesDialog, isBookmarked } from '$lib/stores/files.svelte';
+  import { git } from '$lib/stores/git.svelte';
   import { report, servers } from '$lib/stores/servers.svelte';
   import { preferences } from '$lib/stores/settings.svelte';
   import { terminals } from '$lib/stores/terminals.svelte';
   import { transfers } from '$lib/stores/transfers.svelte';
   import { isTyped } from '$lib/terminal-focus';
 
+  import GitBar from '../git/GitBar.svelte';
   import EditorPane from '../editor/EditorPane.svelte';
   import { dropFolderAt } from './drag';
   import FileList from './FileList.svelte';
@@ -61,6 +65,16 @@
   const pane = files.pane(server.id);
   // svelte-ignore state_referenced_locally
   if (!pane.path) void pane.open(server.start_folder || probe.home || '/');
+
+  // svelte-ignore state_referenced_locally
+  const repo = git.repo(server.id);
+  const hasGit = $derived(probe.tools.includes('git'));
+  // Looks again when the folder changes, and when a document was saved.
+  $effect(() => {
+    for (const document of pane.documents) void document.saved;
+    const path = pane.path;
+    if (hasGit && path) untrack(() => void repo.look(path));
+  });
 
   let menu = $state<{ at: { x: number; y: number }; items: MenuItem[] }>();
   let closing = $state.raw<OpenDocument>();
@@ -200,6 +214,11 @@
         run: () => void pane.paste(folder),
       },
       ...terminalItems(folder),
+      {
+        label: 'Clone a repository here',
+        disabled: server.read_only || !hasGit,
+        run: () => (git.cloning = { server: server.id, folder }),
+      },
       { label: 'Search here', shortcut: 'mod+f', run: () => void here('search') },
       { label: 'Copy path', run: () => void copyText(folder) },
       { label: 'Properties', run: () => show({ kind: 'properties', path: folder }) },
@@ -239,6 +258,19 @@
       });
     if (one && entry.kind === 'folder') items.push(...terminalItems(path));
     items.push({ label: 'Copy path', run: () => void copyText(paths.join('\n')) });
+    if (one && repo.status && isWithin(path, repo.status.root) && path !== repo.status.root) {
+      const file = path.slice(repo.status.root.length + 1);
+      items.push({
+        label: 'Git history',
+        separator: true,
+        run: () => git.show(repo, 'history', file),
+      });
+      if (entry.kind === 'file')
+        items.push({
+          label: 'Who changed each line',
+          run: () => git.show(repo, 'blame', file),
+        });
+    }
     items.push({
       label: 'Create an archive',
       separator: true,
@@ -308,6 +340,21 @@
     />
   </aside>
   <div class="main">
+    {#if repo.status}
+      <GitBar {server} {repo} status={repo.status} />
+    {:else if repo.error}
+      <div class="notice" role="status">
+        <span>{repo.error.message} {repo.error.hint ?? ''}</span>
+        {#if repo.error.code === 'git_ownership'}
+          <Button
+            disabled={server.read_only}
+            onclick={() => repo.change({ do: 'trust' }, 'Git trusts this folder now.')}
+          >
+            Trust this folder
+          </Button>
+        {/if}
+      </div>
+    {/if}
     {#if pane.documents.length}
       <div class="documents" role="tablist" aria-label="Open files" data-scroll-x>
         <button
@@ -630,6 +677,16 @@
     padding: var(--s-1) var(--s-3);
     background: var(--warn-soft);
     color: var(--warn);
+  }
+  .notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: var(--s-1) var(--s-3);
+    border-bottom: var(--border);
+    background: var(--bg-1);
+    color: var(--text-1);
   }
   .content,
   .empty {

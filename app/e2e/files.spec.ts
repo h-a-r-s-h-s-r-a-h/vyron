@@ -54,7 +54,7 @@ test('ten thousand entries scroll and only the visible ones exist', async ({ pag
 
 test('create, rename, copy, move by dragging, delete and restore', async ({ page }) => {
   await site(page);
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'New folder' }).click();
   await page.getByLabel('Name', { exact: true }).fill('public');
   await page.keyboard.press('Enter');
@@ -173,7 +173,7 @@ test('large and binary files, searching and properties', async ({ page }) => {
 
 test('transfers are listed and can be cancelled', async ({ page }, info) => {
   await connected(page, 'Files');
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Fetch a web address' }).click();
   await page
     .getByRole('textbox', { name: 'Address', exact: true })
