@@ -3,6 +3,7 @@ import type { Component } from 'svelte';
 import type { Probe, Server } from '$lib/ipc';
 import type { ServerTab } from '$lib/stores/layout.svelte';
 
+import FilesTab from '../files/FilesTab.svelte';
 import OverviewTab from './OverviewTab.svelte';
 
 export interface WorkspaceTab {
@@ -14,4 +15,7 @@ export interface WorkspaceTab {
 }
 
 /** The tabs of a server, in the order they are shown. Each feature adds its own. */
-export const TABS: WorkspaceTab[] = [{ id: 'overview', label: 'Overview', view: OverviewTab }];
+export const TABS: WorkspaceTab[] = [
+  { id: 'overview', label: 'Overview', view: OverviewTab },
+  { id: 'files', label: 'Files', view: FilesTab },
+];

@@ -14,6 +14,7 @@
     vaultSetPassword,
   } from '$lib/ipc';
   import { session } from '$lib/stores/session.svelte';
+  import { preferences } from '$lib/stores/settings.svelte';
   import { ui } from '$lib/stores/ui.svelte';
 
   import PasswordForm from '../vault/PasswordForm.svelte';
@@ -50,6 +51,7 @@
     if (!settings) return;
     try {
       await settingsSet($state.snapshot(settings));
+      await preferences.load();
     } catch (thrown) {
       const error = toIpcError(thrown);
       toasts.error(error.message, error.hint ? { hint: error.hint } : {});
@@ -187,6 +189,24 @@
             onchange={() => {
               if (!settings) return;
               settings.confirmations = settings.confirmations === 'strict' ? 'standard' : 'strict';
+              void store();
+            }}
+          />
+          <Checkbox
+            label="Compare checksums after each transfer"
+            bind:checked={settings.verify_transfers}
+            onchange={store}
+          />
+          <TextField
+            label="Leave out of folder transfers"
+            hint="Names separated by commas. * and ? stand for any characters."
+            value={settings.transfer_exclude.join(', ')}
+            onchange={(event) => {
+              if (!settings) return;
+              settings.transfer_exclude = event.currentTarget.value
+                .split(',')
+                .map((name) => name.trim())
+                .filter(Boolean);
               void store();
             }}
           />

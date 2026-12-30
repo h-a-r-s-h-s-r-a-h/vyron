@@ -8,23 +8,22 @@
 
   import { EmptyState, IconButton, Tabs, type TabItem } from '$lib/design';
   import { DOCK_MAX_SHARE, DOCK_MIN_HEIGHT, layout, type DockTab } from '$lib/stores/layout.svelte';
+  import { transfers } from '$lib/stores/transfers.svelte';
 
-  const TABS: TabItem<DockTab>[] = [
+  import TransfersPanel from '../transfers/TransfersPanel.svelte';
+
+  const TABS: TabItem<DockTab>[] = $derived([
     { id: 'terminal', label: 'Terminal', icon: SquareTerminal },
     { id: 'output', label: 'Output', icon: TextCursorInput },
-    { id: 'transfers', label: 'Transfers', icon: ArrowDownUp },
+    { id: 'transfers', label: 'Transfers', icon: ArrowDownUp, count: transfers.active },
     { id: 'logs', label: 'Logs', icon: ScrollText },
-  ];
+  ]);
 
-  const EMPTY: Record<DockTab, { message: string; detail: string }> = {
+  const EMPTY: Record<Exclude<DockTab, 'transfers'>, { message: string; detail: string }> = {
     terminal: { message: 'No terminal is open.', detail: 'Open one from any folder on a server.' },
     output: {
       message: 'No command has run yet.',
       detail: 'Output of project commands and deploys appears here.',
-    },
-    transfers: {
-      message: 'No transfers.',
-      detail: 'Uploads and downloads are listed here with their progress.',
     },
     logs: {
       message: 'No log is being followed.',
@@ -105,7 +104,11 @@
         aria-label={tab.label}
         hidden={layout.dockTab !== tab.id}
       >
-        <EmptyState message={EMPTY[tab.id].message} detail={EMPTY[tab.id].detail} />
+        {#if tab.id === 'transfers'}
+          <TransfersPanel />
+        {:else}
+          <EmptyState message={EMPTY[tab.id].message} detail={EMPTY[tab.id].detail} />
+        {/if}
       </div>
     {/each}
   </div>

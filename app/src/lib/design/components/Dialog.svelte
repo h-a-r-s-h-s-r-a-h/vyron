@@ -10,7 +10,7 @@
     title: string;
     /** Called when the dialog is dismissed (Esc, the close button, a click outside). */
     onclose: () => void;
-    width?: 'sm' | 'md' | 'lg';
+    width?: 'sm' | 'md' | 'lg' | 'xl';
     children: Snippet;
     /** Buttons, right-aligned. Put the safe choice first. */
     footer?: Snippet;
@@ -75,6 +75,9 @@
   }
   dialog.lg {
     width: min(720px, calc(100vw - var(--s-8)));
+  }
+  dialog.xl {
+    width: min(1200px, calc(100vw - var(--s-8)));
   }
   dialog::backdrop {
     background: var(--scrim);

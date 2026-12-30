@@ -1,0 +1,119 @@
+import type { EditorState } from '@codemirror/state';
+
+import { type FileDocument, serverCall, toIpcError } from '$lib/ipc';
+import { baseName } from '$lib/paths';
+
+import { report } from './servers.svelte';
+
+/** An open file of the editor. */
+export class OpenDocument {
+  readonly server: string;
+  readonly path: string;
+  readonly name: string;
+  /** Read and saved with sudo. */
+  readonly root: boolean;
+  /** As it is on the server. The editor compares with it to know whether there are changes. */
+  saved = $state.raw<FileDocument>();
+  dirty = $state(false);
+  saving = $state(false);
+  failure = $state<string>();
+  /** The content on the server when somebody else changed the file. */
+  theirs = $state<FileDocument>();
+  maskValues = $state(false);
+  /** Line to show when the editor opens. */
+  line = $state<number>();
+  /** Text, cursor and undo history while the editor is not on screen. */
+  editor: { revision: number; state: EditorState } | undefined;
+  /** Counts replacements of the whole text from outside the editor. */
+  revision = $state(0);
+  /** Gives the text exactly as it will be saved. Set by the editor. */
+  text: () => string = () => this.saved?.text ?? '';
+
+  constructor(server: string, path: string, root: boolean) {
+    this.server = server;
+    this.path = path;
+    this.root = root;
+    this.name = baseName(path);
+  }
+
+  get readOnly(): boolean {
+    return !this.saved || this.saved.truncated || this.saved.size > 5 * 1024 * 1024;
+  }
+
+  get isEnv(): boolean {
+    return /(^|\.)env(\.|$)/.test(this.name);
+  }
+
+  #read = () =>
+    serverCall<FileDocument>(this.server, 'files', {
+      do: 'read',
+      path: this.path,
+      root: this.root,
+    });
+
+  /** Reads the file again and forgets local changes. */
+  async load(): Promise<void> {
+    this.failure = undefined;
+    try {
+      this.#replace(await this.#read());
+    } catch (thrown) {
+      const error = toIpcError(thrown);
+      this.failure = [error.message, error.hint].filter(Boolean).join(' ');
+    }
+  }
+
+  #replace(document: FileDocument): void {
+    this.saved = document;
+    this.dirty = false;
+    this.theirs = undefined;
+    this.revision += 1;
+  }
+
+  /** Puts another text into the editor, as a change that can be saved. */
+  restore(text: string): void {
+    if (!this.saved) return;
+    this.pending = text;
+    this.revision += 1;
+  }
+  /** Text the editor shows first instead of the saved one. */
+  pending: string | undefined;
+
+  /** Returns whether it was saved. `overwrite` ignores changes made by others. */
+  async save(overwrite = false): Promise<boolean> {
+    if (!this.saved || this.readOnly || this.saving) return false;
+    this.saving = true;
+    const text = this.text();
+    try {
+      const version = await serverCall<string>(this.server, 'files', {
+        do: 'write',
+        path: this.path,
+        text,
+        version: overwrite ? null : this.saved.version,
+        root: this.root,
+      });
+      this.saved = { ...this.saved, text, version };
+      this.theirs = undefined;
+      // More may have been typed while it was saving.
+      this.dirty = this.text() !== text;
+      return true;
+    } catch (thrown) {
+      if (toIpcError(thrown).code === 'file_changed') await this.#showTheirs();
+      else report(thrown);
+      return false;
+    } finally {
+      this.saving = false;
+    }
+  }
+
+  async #showTheirs(): Promise<void> {
+    try {
+      this.theirs = await this.#read();
+    } catch (thrown) {
+      report(thrown);
+    }
+  }
+
+  takeTheirs(): void {
+    if (this.theirs) this.#replace(this.theirs);
+  }
+}

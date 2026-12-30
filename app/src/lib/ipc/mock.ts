@@ -38,6 +38,8 @@ let settings: Settings = {
   confirmations: 'standard',
   auto_lock_minutes: 15,
   lock_on_sleep: true,
+  verify_transfers: false,
+  transfer_exclude: ['node_modules', '.git', 'vendor', '.DS_Store'],
 };
 
 function checkPassword(given: unknown) {

@@ -1,7 +1,12 @@
 <script lang="ts">
+  import { ConfirmDialog } from '$lib/design';
+  import { closeWindow, onWindowClose } from '$lib/ipc';
   import { commands } from '$lib/stores/commands.svelte';
   import { layout } from '$lib/stores/layout.svelte';
+  import { files } from '$lib/stores/files.svelte';
   import { servers } from '$lib/stores/servers.svelte';
+  import { preferences } from '$lib/stores/settings.svelte';
+  import { transfers } from '$lib/stores/transfers.svelte';
 
   import AboutDialog from '../about/AboutDialog.svelte';
   import ActivityView from '../activity/ActivityView.svelte';
@@ -9,6 +14,7 @@
   import CommandPalette from '../palette/CommandPalette.svelte';
   import ServerDialogs from '../servers/ServerDialogs.svelte';
   import SettingsView from '../settings/SettingsView.svelte';
+  import ConflictDialog from '../transfers/ConflictDialog.svelte';
   import WorkspaceView from '../workspace/WorkspaceView.svelte';
   import Dock from './Dock.svelte';
   import ServerRail from './ServerRail.svelte';
@@ -20,6 +26,17 @@
   $effect(() => registerShellCommands());
   $effect(() => registerServerCommands());
   $effect(() => servers.start());
+  $effect(() => transfers.start());
+  $effect(() => void preferences.load());
+
+  /** Files with changes that closing the window would lose. */
+  let unsaved = $state<string[]>([]);
+  $effect(() =>
+    onWindowClose(() => {
+      unsaved = files.unsaved().map((document) => document.name);
+      return unsaved.length === 0;
+    }),
+  );
 
   const current = $derived(layout.serverId ? servers.get(layout.serverId) : undefined);
 
@@ -55,6 +72,18 @@
 </div>
 
 <ServerDialogs />
+{#each transfers.conflicts.slice(0, 1) as conflict (conflict.id)}<ConflictDialog
+    {conflict}
+  />{/each}
+<ConfirmDialog
+  open={unsaved.length > 0}
+  destructive
+  title="Close VYRON without saving?"
+  message={`These files have changes that are lost:\n${unsaved.join('\n')}`}
+  confirmLabel="Close without saving"
+  onconfirm={closeWindow}
+  oncancel={() => (unsaved = [])}
+/>
 <CommandPalette />
 <AboutDialog />
 

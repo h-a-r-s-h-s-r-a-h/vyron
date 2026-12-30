@@ -40,6 +40,7 @@ export interface Server {
   keepalive_seconds: number;
   legacy_algorithms: boolean;
   notes: string;
+  bookmarks: string[];
 }
 
 export interface Identity {
@@ -122,9 +123,96 @@ export interface Activity {
   millis: number;
 }
 
+export interface FileEntry {
+  name: string;
+  kind: 'file' | 'folder' | 'other';
+  link: boolean;
+  size: number;
+  modified: number;
+  mode: number;
+  owner: string;
+  group: string;
+}
+
+export interface FileProperties {
+  mode: string;
+  owner: string;
+  group: string;
+  size: number;
+  accessed: number;
+  modified: number;
+  links: number;
+  inode: number;
+  kind: string;
+  target: string | null;
+  description: string;
+}
+
+export interface FileDocument {
+  version: string;
+  size: number;
+  text: string;
+  binary: boolean;
+  truncated: boolean;
+  writable: boolean;
+}
+
+export interface FileVersion {
+  id: number;
+  time: number;
+  size: number;
+}
+
+export interface FileMatch {
+  path: string;
+  line: number | null;
+  text: string | null;
+}
+
+export interface TrashItem {
+  id: string;
+  origin: string;
+  deleted: number;
+  folder: boolean;
+}
+
+export interface Transfer {
+  id: number;
+  server: string;
+  server_name: string;
+  direction: 'upload' | 'download' | 'fetch';
+  name: string;
+  to: string;
+  state: 'waiting' | 'running' | 'done' | 'failed' | 'cancelled';
+  bytes: number;
+  total: number | null;
+  files: number;
+  files_total: number;
+  skipped: number;
+  rate: number;
+  verified: 'no' | 'yes' | 'unavailable';
+  error: IpcErrorShape | null;
+}
+
+export interface ConflictSide {
+  size: number;
+  modified: number;
+}
+
+export interface Conflict {
+  id: number;
+  transfer: number;
+  path: string;
+  existing: ConflictSide;
+  incoming: ConflictSide;
+}
+
 export type CoreEvent =
   | { event: 'status'; server: string; status: Status }
   | { event: 'probe'; server: string; probe: Probe }
   | ({ event: 'question' } & Question)
   | { event: 'question_closed'; id: number }
-  | { event: 'servers_changed' };
+  | { event: 'servers_changed' }
+  | { event: 'transfer'; transfer: Transfer }
+  | { event: 'conflict'; conflict: Conflict }
+  | { event: 'conflict_closed'; id: number };

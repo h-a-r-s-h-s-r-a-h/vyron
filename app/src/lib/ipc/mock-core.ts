@@ -1,15 +1,10 @@
 // The part of the pretend backend that stands for the core: saved servers and one connected
 // server. Tests choose the starting point: ?servers=none|demo|many
-import type { IpcErrorShape } from './errors';
+import { mockFail } from './mock-fail';
+import { mockFileAreas, mockTransfers } from './mock-files';
 import type { Activity, CoreEvent, Identity, Probe, Server, Status } from './types';
 
 type Request = { do: string; [field: string]: unknown };
-
-export const mockFail = (code: string, message: string, hint?: string): never => {
-  const error: IpcErrorShape = { code, message };
-  if (hint) error.hint = hint;
-  throw error;
-};
 
 const listeners: number[] = [];
 
@@ -18,7 +13,7 @@ export function mockListen(args: Record<string, unknown>): number {
   return listeners.length;
 }
 
-function emit(event: CoreEvent): void {
+export function emit(event: CoreEvent): void {
   for (const id of listeners) {
     const callback = (window as unknown as Record<string, unknown>)[`_${id}`];
     if (typeof callback === 'function') callback({ event: 'core-event', id, payload: event });
@@ -50,6 +45,7 @@ const server = (fields: Partial<Server>): Server => ({
   keepalive_seconds: 15,
   legacy_algorithms: false,
   notes: '',
+  bookmarks: [],
   ...fields,
 });
 
@@ -193,6 +189,7 @@ const appRequests: Record<string, (request: Request) => unknown> = {
     );
   },
   clear_activity: () => undefined,
+  ...mockTransfers(emit),
 };
 
 type ServerRequest = (request: Request, server: Server) => unknown;
@@ -234,6 +231,8 @@ export const mockAreas: Record<string, Record<string, ServerRequest>> = {
     use_key: () => undefined,
   },
 };
+
+Object.assign(mockAreas, mockFileAreas(emit));
 
 export function mockCore(area: string, id: string | null, request: Request): unknown {
   const missing = () =>

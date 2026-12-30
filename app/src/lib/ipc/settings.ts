@@ -13,6 +13,8 @@ export interface Settings {
   confirmations: 'standard' | 'strict';
   auto_lock_minutes: number;
   lock_on_sleep: boolean;
+  verify_transfers: boolean;
+  transfer_exclude: string[];
 }
 
 export const settingsGet = () => call<Settings>('settings_get');

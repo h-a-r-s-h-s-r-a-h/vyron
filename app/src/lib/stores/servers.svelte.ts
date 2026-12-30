@@ -36,6 +36,7 @@ export const newServer = (): ServerDraft => ({
   keepalive_seconds: 15,
   legacy_algorithms: false,
   notes: '',
+  bookmarks: [],
 });
 
 /** Shows a failed action. `what` starts the sentence when the core gave no better one. */
