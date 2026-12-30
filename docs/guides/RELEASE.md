@@ -1,14 +1,13 @@
 # Make a release
 
-Nothing here has been run yet: the project has no remote repository. Read the drafts carefully the first time.
+**ci** passes on Linux, Windows and macOS. Read the first drafts of a release carefully all the same.
 
 ## 1. Once: the repository
 
 1. Create an empty, private repository on GitHub and push `main`.
 2. **Settings → Secrets and variables → Actions:** add `RULE0_WORDS` with the content of your word list ([RULE0.md](RULE0.md)).
    Without it the check of words is skipped.
-3. Wait for **ci**. It builds and starts the app on Linux, Windows and macOS. Fix what fails there first: Windows and macOS were
-   never tried.
+3. Wait for **ci**. It builds and starts the app on Linux, Windows and macOS. Changes of the guides alone do not start it.
 
 ## 2. Every release
 
