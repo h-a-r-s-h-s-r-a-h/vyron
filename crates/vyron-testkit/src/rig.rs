@@ -223,6 +223,8 @@ pub enum Flavor {
     Debian,
     /// Alpine with BusyBox and no bash.
     Alpine,
+    /// Alpine with a Docker daemon of its own and Podman.
+    Docker,
 }
 
 /// A login that exists on the SSH test servers.
@@ -269,15 +271,26 @@ pub fn alpine() -> Result<SshServer, RigError> {
     SshServer::start(Flavor::Alpine)
 }
 
+/// Starts a fresh SSH server with its own Docker daemon. It is privileged, because a daemon
+/// inside a container needs that; the containers of this computer stay out of its reach.
+pub fn docker() -> Result<SshServer, RigError> {
+    SshServer::start(Flavor::Docker)
+}
+
 impl SshServer {
     fn start(flavor: Flavor) -> Result<Self, RigError> {
         prepare()?;
         let (kind, image_name) = match flavor {
             Flavor::Debian => ("debian", "debian-ssh"),
             Flavor::Alpine => ("alpine", "alpine-ssh"),
+            Flavor::Docker => ("docker", "docker-ssh"),
         };
         let image = docker::ensure_image(image_name)?;
-        let options = ["-p".to_owned(), "127.0.0.1::22".to_owned()];
+        let mut options = vec!["-p".to_owned(), "127.0.0.1::22".to_owned()];
+        if flavor == Flavor::Docker {
+            // In memory, so that nothing is left behind.
+            options.extend(["--privileged", "--tmpfs", "/var/lib/docker"].map(str::to_owned));
+        }
         let container = Container::start(kind, &image, &options, &[])?;
         let port = container.host_port(22)?;
         let server = Self {
@@ -336,7 +349,7 @@ impl SshServer {
         };
         let pass = passphrase.unwrap_or("");
         let ppk = match (self.flavor, passphrase) {
-            (Flavor::Alpine, _) => String::new(),
+            (Flavor::Alpine | Flavor::Docker, _) => String::new(),
             (Flavor::Debian, None) => {
                 r#"puttygen "$dir/key" -O private -o "$dir/key.ppk""#.to_owned()
             }

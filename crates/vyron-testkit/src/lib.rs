@@ -24,7 +24,8 @@ mod rig;
 pub use docker::{ExecOutput, RigError};
 pub use rig::{
     Account, Database, DatabaseKind, Flavor, GeneratedKey, GitAccount, GitHttp, KeyKind, SshServer,
-    alpine, available, available_or_explain, debian, git_http, mysql, postgres,
+    alpine, available, available_or_explain, debian, docker as docker_server, git_http, mysql,
+    postgres,
 };
 
 /// Accounts that exist on both SSH test servers.
