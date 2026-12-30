@@ -70,6 +70,15 @@ Only the window `main` ([ARCHITECTURE.md](ARCHITECTURE.md)).
   they still need the password of the database.
 - Passwords of databases are in the vault. On the server they are only in the environment of the program that needs them.
 
+## Changes to the system
+
+- The firewall is not switched on without a rule for SSH, and the port you are connected through cannot be closed. The core
+  checks this, not only the interface.
+- A configuration that fails the test of its program is not loaded, and saving it brings the old one back.
+- Restarting and shutting down need the name of the server, typed, whatever the settings say.
+- Each value of a snippet is quoted as one word. Values are not logged. While the command runs, others on the server may see them
+  in the list of programs: use the vault and the environment of your app for real secrets.
+
 ## How this is tested
 
 | Claim | Test |

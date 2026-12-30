@@ -461,21 +461,85 @@ Also in: milestone 11.
 
 ## Milestone 11: Web server, certificates, cron, firewall, packages, snippets
 
-| ID | Feature | Also in | Status |
-|---|---|---|---|
-| A11-01 | Restore the previous config automatically when the test fails after an edit | - | `listed` |
-| A11-02 | Certificate expiry surfaced on the fleet overview | - | `listed` |
-| A11-03 | Cron: disable a job without deleting it, run it now with output, next run times | - | `listed` |
-| A11-04 | Firewall: refuse to enable it while the current SSH port is not allowed, offer to allow it first | - | `listed` |
-| A11-05 | Pending updates listed with security updates first; automatic-update status | - | `listed` |
-| A11-06 | Per-server variables usable in snippets | - | `listed` |
-| A11-07 | Run a snippet on the selected files (paths passed in) | - | `listed` |
-| A11-08 | Copy the fully expanded command instead of running it | - | `listed` |
-| A11-09 | Caddy | - | `listed` |
-| A11-10 | Check the certificate a site actually serves; days-left without date arithmetic | - | `listed` |
-| A11-11 | Test-then-reload for PHP-FPM; "test SSH config" | 12 | `listed` |
-| A11-12 | Show the full merged web server config (`nginx -T`, `httpd -S`) | - | `listed` |
-| A11-13 | Services that need a restart after updates | - | `listed` |
+### A11-01 Restore the previous config automatically when the test fails after an edit
+
+- **Status:** `accepted`
+- **What to build:** saving a configuration of nginx, Apache, Caddy, PHP-FPM or the SSH server runs the test of the program. When it fails, the old content comes back and the editor shows what is wrong. **Save anyway** skips the test.
+- **Accept:** `tests/files.rs`; the messages in `e2e/system.spec.ts`.
+
+### A11-02 Certificate expiry surfaced on the fleet overview
+
+- **Status:** `accepted`
+- **What to build:** **All servers** warns 14 days before a certificate ends, in red 3 days before. Read at connecting and every 6 hours.
+- **Accept:** `tests/system.rs` for reading; `attention.ts` in unit tests.
+
+### A11-03 Cron: disable a job without deleting it, run it now with output, next run times
+
+- **Status:** `accepted`
+- **What to build:** **More → Cron**: **Switch off** makes the line a comment; **More → Run now** shows the output; the next run stands under each job.
+- **Accept:** `tests/system.rs`, `e2e/system.spec.ts`, unit tests of `cron/schedule.rs`.
+
+### A11-04 Firewall: refuse to enable it while the current SSH port is not allowed, offer to allow it first
+
+- **Status:** `accepted`
+- **What to build:** **More → Firewall → Switch on** offers to allow the SSH port first. The core refuses without it, and refuses to close that port.
+- **Accept:** `tests/system.rs` with ufw and firewalld, `e2e/system.spec.ts`.
+
+### A11-05 Pending updates listed with security updates first; automatic-update status
+
+- **Status:** `accepted`
+- **What to build:** **More → Updates**: security first; a line says whether the server installs updates by itself.
+- **Accept:** `tests/system.rs`, unit tests for apt, dnf and apk, `e2e/system.spec.ts`.
+
+### A11-06 Per-server variables usable in snippets
+
+- **Status:** `accepted`
+- **What to build:** edit a server: **Variables for snippets**.
+- **Accept:** `tests/system.rs`.
+
+### A11-07 Run a snippet on the selected files (paths passed in)
+
+- **Status:** `accepted`
+- **What to build:** right-click files: **Run a snippet on it**. `{{files}}` stands for the paths.
+- **Accept:** `tests/system.rs` (names with spaces and quotes), `e2e/system.spec.ts`.
+
+### A11-08 Copy the fully expanded command instead of running it
+
+- **Status:** `accepted`
+- **What to build:** **Copy command** in the dialog that runs a snippet. **Put into the terminal** types it without pressing Enter.
+- **Accept:** `tests/system.rs` for the text; the clipboard of the real app is not verified.
+
+### A11-09 Caddy
+
+- **Status:** `accepted`
+- **What to build:** **More → Web server** lists, tests and reloads Caddy.
+- **Accept:** `tests/system.rs`.
+
+### A11-10 Check the certificate a site actually serves; days-left without date arithmetic
+
+- **Status:** `accepted`
+- **What to build:** **More → Certificates → What a site shows to visitors**.
+- **Accept:** `tests/system.rs` against nginx, `e2e/system.spec.ts`.
+
+### A11-11 Test-then-reload for PHP-FPM; "test SSH config"
+
+Also in: milestone 12.
+
+- **Status:** `accepted`
+- **What to build:** **Test** and **Test and reload** for PHP-FPM and the SSH server.
+- **Accept:** `tests/system.rs`.
+
+### A11-12 Show the full merged web server config (`nginx -T`, `httpd -S`)
+
+- **Status:** `accepted`
+- **What to build:** **Whole configuration**.
+- **Accept:** `tests/system.rs`.
+
+### A11-13 Services that need a restart after updates
+
+- **Status:** `accepted`
+- **What to build:** **More → Updates** names them after **Look for new ones**, which uses sudo.
+- **Accept:** the reading is tested in `tests/system.rs`; no server with really outdated services was tried.
 
 
 ## Milestone 12: Researched additions

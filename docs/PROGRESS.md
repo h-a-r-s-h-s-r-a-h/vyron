@@ -43,7 +43,7 @@ Consequences, stated once and referred to below:
 | 8 | Docker | **Done on Linux**; macOS and Windows not run |
 | 9 | Tunnels, database, backups | **Done on Linux**; the Adminer window in the running app and macOS/Windows not run |
 | 10 | Services, PM2, logs | Done on Linux |
-| 11 | Web server, certificates, cron, firewall, packages, power, snippets | Not started |
+| 11 | Web server, certificates, cron, firewall, packages, power, snippets | Done on Linux |
 | 12 | Researched additions | Not started |
 | 13 | Polish | Not started |
 | 14 | Final gap check, packaging, release, user docs | Not started |
@@ -337,10 +337,34 @@ real file dialog; journals of many gigabytes.
 
 ---
 
+## Milestone 11: Web server, certificates, cron, firewall, updates, power, snippets — done on Linux
+
+Checked on 30 December 2026. Guides: `docs/guides/SYSTEM.md`, `docs/guides/SNIPPETS.md`.
+
+| Item | Verified how |
+|---|---|
+| nginx, Apache, Caddy, PHP-FPM, SSH server: list, test, reload, switch a site, whole configuration; a wrong one is not loaded | `tests/system.rs` against a server that runs systemd |
+| Certificates: files, days left, what a site serves; a renewal is started | `tests/system.rs` |
+| Cron: list, words, next runs, save, refused when changed meanwhile, run now | `tests/system.rs`, unit tests |
+| Firewall: ufw and firewalld, status, add, delete, on, off; the SSH port stays open | `tests/system.rs` |
+| Updates: list, refresh, automatic updates; shutting down | `tests/system.rs`; dnf and apk lists in unit tests |
+| Snippets: placeholders, variables of servers, chosen files, sudo, quotes, two servers side by side | `tests/system.rs`, `e2e/system.spec.ts` |
+| Saving a configuration tests it and puts the old one back | `tests/files.rs`, `e2e/system.spec.ts` |
+| The screens at four window sizes | `e2e/system.spec.ts`; screenshots looked at for 800 and 1280 |
+
+Found and corrected on the way: after saving a file, the editor lost the keyboard, so that typing went nowhere
+(`e2e/system.spec.ts` now types after saving).
+
+Not verified: a renewal that gets a real certificate; a real restart of a server (only the shutdown was run); updates of dnf and
+apk on servers with pending ones; services that run old versions;
+copying to the clipboard of the real app.
+
+---
+
 ## Unverified or unfinished (running list)
 
 1. Everything on macOS and Windows: untested.
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. Milestones 11–14: see the table above.
+5. Milestones 12–14: see the table above.

@@ -98,7 +98,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `nc -zv` | More → Network tools: Port check | 12 | |
 | `hostname` | Overview: Server facts; More → System: change hostname | 7, 12 | yes |
 | `/etc/hosts` | More → Network: open hosts file in the editor (sudo) | 12 | |
-| `iptables -L`, `nft list ruleset` | More → Firewall: raw rules, read-only | 11 | |
+| `iptables -L`, `nft list ruleset` | More → Firewall: raw rules, read-only | 11 | yes |
 | `tcpdump` | Terminal only: needs a package and root; its output is only useful live | - | |
 
 ## Disks
@@ -134,11 +134,11 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `apt list --upgradable`, `dnf check-update`, `apk list -u` | More → Packages: pending updates, security first | 11 | |
-| `apt upgrade`, `dnf upgrade`, `apk upgrade` | More → Packages: Update (runs in a terminal tab you can watch) | 11 | |
-| `dnf updateinfo list --security` | More → Packages: security updates | 11 | |
-| unattended-upgrades / `dnf-automatic` status | More → Packages: automatic updates on or off | 11 | |
-| `needrestart -b`, `dnf needs-restarting` | More → Packages: reboot or service restarts needed | 11 | |
+| `apt list --upgradable`, `dnf check-update`, `apk list -u` | More → Packages: pending updates, security first | 11 | yes |
+| `apt upgrade`, `dnf upgrade`, `apk upgrade` | More → Packages: Update (runs in a terminal tab you can watch) | 11 | yes |
+| `dnf updateinfo list --security` | More → Packages: security updates | 11 | yes |
+| unattended-upgrades / `dnf-automatic` status | More → Packages: automatic updates on or off | 11 | yes |
+| `needrestart -b`, `dnf needs-restarting` | More → Packages: reboot or service restarts needed | 11 | yes |
 | `apt-get clean`, `dnf clean all`, `apk cache clean` | More → Disk analyser: Reclaim space | 12 | |
 | `apt install`, `remove`, `search`; `snap` | Terminal only: installing software is a deliberate act with prompts; VYRON opens the terminal for it | - | |
 | `apt-mark hold`, `dnf versionlock` | Terminal only for v1 (roadmap) | - | |
@@ -159,7 +159,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `rc-status`, `rc-service`, `rc-update` (Alpine) | Services: OpenRC mode | 10 | yes |
 | `pm2 list, restart, reload, stop, delete, logs, save` | Services → PM2 | 10 | yes |
 | `supervisorctl status, start, stop, restart, reread, update` | Services → Supervisor | 10 | yes |
-| `crontab -l`, `crontab -e`, `crontab -l -u root` | More → Cron: view and edit (schedule in words, syntax check, disable, run now, next runs) | 11 | |
+| `crontab -l`, `crontab -e`, `crontab -l -u root` | More → Cron: view and edit (schedule in words, syntax check, disable, run now, next runs) | 11 | yes |
 | `systemctl list-timers` | More → Cron → Timers | 10 | yes |
 | `at`, `atq`, `atrm` | Terminal only: rarely installed | - | |
 | `systemd-analyze blame` | Terminal only: boot-time tuning is rare on servers | - | |
@@ -215,14 +215,14 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `nginx -t`, `nginx -s reload` | More → Web server: Test and reload (never reloads on a failed test) | 11 | |
-| `nginx -T`, `nginx -V` | More → Web server: Show full config, build info | 11 | |
-| `apachectl configtest`, `apachectl -k graceful`, `httpd -S` | More → Web server (Apache): Test and reload, list sites | 11 | |
-| `caddy validate`, `caddy reload` | More → Web server (Caddy): Test and reload | 11 | |
+| `nginx -t`, `nginx -s reload` | More → Web server: Test and reload (never reloads on a failed test) | 11 | yes |
+| `nginx -T`, `nginx -V` | More → Web server: Show full config, build info | 11 | yes |
+| `apachectl configtest`, `apachectl -k graceful`, `httpd -S` | More → Web server (Apache): Test and reload, list sites | 11 | yes |
+| `caddy validate`, `caddy reload` | More → Web server (Caddy): Test and reload | 11 | yes |
 | `php-fpm -t`, reload PHP-FPM | More → Web server → PHP-FPM: Test and reload; Laravel preset | 6, 11 | yes |
-| `certbot certificates`, `certbot renew --dry-run` | More → Certificates | 11 | |
-| `openssl x509 -enddate`, `-checkend` | More → Certificates: expiry and warning | 11 | |
-| `openssl s_client -connect` | More → Certificates: "Check what the site serves" | 11 | |
+| `certbot certificates`, `certbot renew --dry-run` | More → Certificates | 11 | yes |
+| `openssl x509 -enddate`, `-checkend` | More → Certificates: expiry and warning | 11 | yes |
+| `openssl s_client -connect` | More → Certificates: "Check what the site serves" | 11 | yes |
 | access-log summary (`awk`, `sort`, `uniq -c`) | Logs → access log → Summary | 12 | |
 
 ## Databases
@@ -241,8 +241,8 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `ufw status`, `ufw allow`, `deny`, `delete` | More → Firewall | 11 | |
-| `firewall-cmd --list-all`, `--add-port`, `--remove-port` | More → Firewall (firewalld) | 11 | |
+| `ufw status`, `ufw allow`, `deny`, `delete` | More → Firewall | 11 | yes |
+| `firewall-cmd --list-all`, `--add-port`, `--remove-port` | More → Firewall (firewalld) | 11 | yes |
 | `fail2ban-client status`, `set <jail> unbanip` | More → Security → fail2ban | 12 | |
 | listening-port audit | More → Security check-up | 12 | |
 | permissions of secret files | More → Security check-up | 12 | |
@@ -259,7 +259,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `env`, `printenv` | Projects: Edit .env. The shell environment itself: Terminal | 6 | yes |
 | `dmesg` | Logs: Kernel log | 10 | yes |
 | `sysctl` | Terminal only: kernel tuning is rare and easy to get wrong | - | |
-| `reboot`, `shutdown` | More → Power (typed confirmation) | 11 | |
+| `reboot`, `shutdown` | More → Power (typed confirmation) | 11 | yes |
 
 ## Runtimes
 

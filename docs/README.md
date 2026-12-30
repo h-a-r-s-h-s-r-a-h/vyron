@@ -17,6 +17,8 @@ something, start with the table below.
 | work with containers and stacks, read logs | [guides/DOCKER.md](guides/DOCKER.md) |
 | look into a database, back it up, open a tunnel | [guides/DATABASES.md](guides/DATABASES.md) |
 | start and stop services, follow and search logs | [guides/SERVICES.md](guides/SERVICES.md) |
+| change a web server, certificates, cron, the firewall, install updates | [guides/SYSTEM.md](guides/SYSTEM.md) |
+| save commands and run them on several servers | [guides/SNIPPETS.md](guides/SNIPPETS.md) |
 | set a master password, back up, move to another computer | [guides/VAULT.md](guides/VAULT.md) |
 | set up a machine to build VYRON | [guides/SETUP.md](guides/SETUP.md) |
 | run the checks, commit, add a command | [guides/DEVELOPMENT.md](guides/DEVELOPMENT.md) |

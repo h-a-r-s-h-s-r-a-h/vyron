@@ -376,3 +376,8 @@ itself, because Adminer does that.
 
 Compared with the service managers and log viewers listed above. No new candidate. Not taken over: writing new units with a form,
 because the editor and the drop-in files cover it.
+
+### Milestone 11, 30 December 2026
+
+One search over the news of the server panels of 2026 (<https://webmin.com/uchanges.html>, <https://1panel.pro/blog/>). It named
+nothing for cron, firewall or certificates that is missing here. No new candidate.

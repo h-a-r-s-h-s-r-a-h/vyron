@@ -92,5 +92,10 @@ Available as BusyBox applets and therefore safe to rely on after a `command -v` 
 | Services | `services/list.sh`: `systemctl list-units, list-unit-files, show`, `rc-status`, `rc-update show`, `service --status-all`; `detail.sh`: `systemctl status, cat`; `services/mod.rs`: `systemctl start, stop, …` | 10 |
 | Supervisor, PM2 | `supervisorctl status, start, stop, restart, update`; `services/pm2.sh`: `pm2 jlist, restart, save, …` | 10 |
 | Logs | `logs/follow.sh`: `tail -F`, `journalctl -f`, `dmesg`, `supervisorctl tail`; `logs/search.sh`: `grep` through `gzip`, `xz`, `bzip2`, `zstd`; `logs/common.sh`: `stat` | 10 |
-| Web server, certificates, cron, firewall, packages, power | - | 11 |
+| Web servers | `web/list.sh`: reads the folders of sites, `nginx -v`, …; `web/tools.sh`: `nginx -t`, `apachectl configtest`, `caddy validate`, `php-fpm -t`, `sshd -t`, then the reload; `web/show.sh`: `nginx -T`, `apachectl -S`, `sshd -T`; `web/switch.sh`: the link in `sites-enabled` | 11 |
+| Certificates | `web/certificates.sh`: `openssl x509`; `web/served.sh`: `openssl s_client -connect`; `certbot renew`, with `--dry-run` for a try | 11 |
+| Cron | `cron/list.sh`: `crontab -l`, `/etc/crontab`, `/etc/cron.d`; `cron/save.sh`: `crontab -` | 11 |
+| Firewall | `firewall/read.sh`: `ufw status`, `firewall-cmd --list-…`, `iptables -S`, `nft list ruleset`; `firewall/mod.rs`: the changes | 11 |
+| Updates, power | `packages/list.sh`: `apt list --upgradable`, `dnf check-update`, `apk version -l`, `needrestart -b`; `apt-get update`; `systemctl reboot, poweroff`, else `/sbin/reboot`, `shutdown` | 11 |
+| Snippets | your own text, with each value quoted | 11 |
 | Researched additions | - | 12 |

@@ -40,7 +40,7 @@ with room for large images; `load_image("postgres:18-alpine")` hands it an image
 ### Server with systemd
 
 `systemd()` starts a Debian SSH server on which systemd runs as the first process, without a privileged container. It has nginx,
-Apache (switched off), cron, certbot, ufw (switched off), Supervisor and PM2, and three units of its own: `ticker.service` writes
+PHP-FPM, cron, certbot, needrestart, Supervisor and PM2; Apache, Caddy, ufw and firewalld are there but switched off; and three units of its own: `ticker.service` writes
 a line every second, `broken.service` always fails, `nightly.timer` runs at three in the morning.
 
 ### Git server

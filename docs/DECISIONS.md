@@ -282,3 +282,23 @@ TLS uses the certificates of the operating system.
 
 - **Decision:** a log is read as the user first. When the server refuses or says that lines are hidden, a button reads it with
   sudo. Files in the usual places that the user cannot read are marked "uses sudo" before they are opened.
+
+## D-051 — A failed test after saving brings the old file back (2026-12-30)
+
+- **Decision:** saving a configuration of a web server, PHP-FPM or SSH runs its test at once. **Save anyway** skips it.
+- **Reason:** a broken file does no harm until the next restart, and that may come at night.
+
+## D-052 — Variables stand outside quotes in snippets (2026-12-30)
+
+- **Decision:** a placeholder inside quotes is refused when the snippet runs.
+- **Reason:** VYRON quotes each value itself. Inside other quotes that would break the command or let the value run as one.
+
+## D-053 — Snippets have no "ask first" switch (2026-12-30)
+
+- **Decision:** the dialog with the command, the values and the servers always comes first; it names production servers.
+- **Reason:** a second question after it would only be clicked away.
+
+## D-054 — Updates run in a terminal (2026-12-30)
+
+- **Decision:** the command is typed into a new terminal instead of running unseen.
+- **Reason:** package managers ask questions, for example about changed configuration files.
