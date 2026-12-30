@@ -7,7 +7,7 @@
 // Lanes run at the same time; the checks inside a lane run one after another, because they
 // share a build folder or need the result of the one before.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,6 +34,14 @@ const words = process.env.VYRON_RULE0_WORDS ?? join(homedir(), '.config/vyron-de
 const noWords = !existsSync(words) && 'the word list is not set up (docs/guides/RULE0.md)';
 const isQuick = quick && 'left out by --quick';
 
+// Each file is a program of its own.
+const coreTests = readdirSync(join(root, 'crates/vyron-core/tests'))
+  .filter((file) => file.endsWith('.rs'))
+  .map((file) => file.slice(0, -3))
+  .map((name) => [`core: ${name}`, cargo('test', '-p', 'vyron-core', '--test', name)]);
+/** More at the same time would only wait for each other's containers. */
+const MAX_TOGETHER = 4;
+
 const lanes = [
   [
     ['banned words', node('scripts/rule0-scan.mjs', '--tree'), noWords],
@@ -46,7 +54,8 @@ const lanes = [
     // Separate programs with containers of their own, so they can run side by side.
     {
       together: [
-        ['rust tests', cargo('test', '-p', 'vyron-core')],
+        ['rust unit tests', cargo('test', '-p', 'vyron-core', '--lib', '--bins')],
+        ...coreTests,
         ['test servers', cargo('test', '-p', 'vyron-testkit')],
       ],
     },
@@ -69,7 +78,7 @@ const lanes = [
 
 // Starting a container adds a network interface, and the browser then drops the requests it is
 // making (ERR_NETWORK_CHANGED). So checks that use containers wait for the browser tests.
-const USES_CONTAINERS = ['rust tests', 'test servers', 'desktop lint', 'desktop tests'];
+const USES_CONTAINERS = [...coreTests.map(([name]) => name), 'test servers', 'desktop lint', 'desktop tests'];
 let browserTestsEnded;
 const afterBrowserTests = new Promise((resolve) => (browserTestsEnded = resolve));
 
@@ -111,7 +120,13 @@ async function runInTurn(check) {
 
 await Promise.all(
   lanes.map(async (lane) => {
-    for (const step of lane) await Promise.all(together(step).map(runInTurn));
+    for (const step of lane) {
+      const waiting = [...together(step)];
+      const worker = async () => {
+        for (let check = waiting.shift(); check; check = waiting.shift()) await runInTurn(check);
+      };
+      await Promise.all(Array.from({ length: MAX_TOGETHER }, worker));
+    }
   }),
 );
 

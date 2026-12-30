@@ -114,16 +114,15 @@ test('hidden output and the bell are marked, tabs move and close', async ({ page
 
 test('a lost terminal opens again in the same folder', async ({ page }) => {
   await open(page);
+  const folders = () =>
+    page.evaluate(() => (window as unknown as { shellFolders: () => string[] }).shellFolders());
   await send(page, 'cd /etc/nginx');
+  await expect.poll(folders).toEqual(['/etc/nginx']);
   await page.evaluate(() => (window as unknown as { loseTerminals: () => void }).loseTerminals());
   expect(await typed(page)).toEqual([]);
   await page.keyboard.press('Enter');
   await expect.poll(() => typed(page)).toEqual(['']);
-  expect(
-    await page.evaluate(() =>
-      (window as unknown as { shellFolders: () => string[] }).shellFolders(),
-    ),
-  ).toEqual(['/etc/nginx']);
+  expect(await folders()).toEqual(['/etc/nginx']);
   await page.getByRole('treeitem', { name: 'etc' }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Go here in the terminal' }).click();
   await expect.poll(() => typed(page)).toEqual(["cd -- '/etc'\r"]);
