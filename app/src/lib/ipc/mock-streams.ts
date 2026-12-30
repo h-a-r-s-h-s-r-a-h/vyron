@@ -43,7 +43,7 @@ function run(id: number, shell: Shell): void {
     shell.send(
       `${Array.from({ length: 16 }, (_, n) => `\x1b[${n < 8 ? 30 + n : 82 + n}mcolor ${n}\x1b[0m`).join(' ')}\r\n`,
     );
-  else if (line === 'bell') setTimeout(() => shell.send('\x07ding\r\n'), 300);
+  else if (line === 'bell') Object.assign(window, { ringBell: () => shell.send('\x07ding\r\n') });
   else if (line) shell.send(`ran ${line}\r\n`);
   prompt(shell);
 }

@@ -97,6 +97,11 @@ test('hidden output and the bell are marked, tabs move and close', async ({ page
   await send(page, 'bell');
   await page.keyboard.press('ControlOrMeta+Shift+T');
   await expect(page.getByRole('tab', { name: /web-eu/ })).toHaveCount(2);
+  await expect(page.getByRole('tab', { name: /web-eu/ }).last()).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await page.evaluate(() => (window as unknown as { ringBell: () => void }).ringBell());
   await expect(page.getByLabel('The bell rang')).toBeVisible();
   await page.getByRole('tab', { name: 'web-eu: site' }).click();
   await expect(page.getByLabel('The bell rang')).toHaveCount(0);
