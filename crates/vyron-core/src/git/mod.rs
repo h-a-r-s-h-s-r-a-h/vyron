@@ -276,6 +276,13 @@ pub(crate) async fn status(session: &Session, path: &RemotePath) -> Result<read:
     )?))
 }
 
+/// Moves the branch and the files to a commit.
+pub(crate) async fn reset(session: &Session, path: &RemotePath, commit: &str) -> Result<String> {
+    let target = commit.to_owned();
+    let (title, script) = change(path, Action::Reset { target })?;
+    text(session, title, script).await
+}
+
 /// A name of a commit, branch or tag that git cannot mistake for an option.
 fn reference(name: &str) -> Result<&str> {
     let allowed =

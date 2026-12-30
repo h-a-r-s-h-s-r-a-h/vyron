@@ -25,7 +25,7 @@ use serde_json::Value;
 use tokio::sync::oneshot;
 
 use crate::error::{Error, ErrorCode, Result};
-use crate::history::{BlobKey, History};
+use crate::history::{BlobKey, History, Run};
 use crate::redact::Redactor;
 use crate::secret::Secret;
 use crate::ssh::{Probe, Prompt};
@@ -64,6 +64,8 @@ pub enum Event {
     Transfer { transfer: transfer::View },
     /// A file is already there; answered with the request `resolve`.
     Conflict { conflict: transfer::Conflict },
+    /// A run of a project started, went on or ended.
+    Run { run: Run },
     /// A conflict that no longer needs an answer.
     ConflictClosed { id: u64 },
 }
@@ -79,6 +81,8 @@ pub(crate) struct Inner {
     next_id: AtomicU64,
     pub(crate) transfers: Transfers,
     streams: Mutex<HashMap<u64, stream::Stream>>,
+    /// What runs for each project.
+    pub(crate) runs: Mutex<HashMap<String, Run>>,
     /// Kept while the vault is locked, because running commands still write to the log.
     redactor: Mutex<Redactor>,
     listener: Listener,
@@ -137,6 +141,7 @@ impl Core {
             next_id: AtomicU64::new(1),
             transfers: Transfers::default(),
             streams: Mutex::default(),
+            runs: Mutex::default(),
             redactor: Mutex::default(),
             listener: Box::new(listener),
         })))
@@ -290,6 +295,7 @@ impl Core {
         match area {
             "server" => dispatch::<session::Request>(&session, request).await,
             "files" => dispatch::<crate::files::Request>(&session, request).await,
+            "projects" => dispatch::<crate::projects::Request>(&session, request).await,
             "git" => dispatch::<crate::git::Request>(&session, request).await,
             "transfers" => dispatch::<crate::transfer::Request>(&session, request).await,
             "terminals" => dispatch::<stream::Request>(&session, request).await,

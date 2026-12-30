@@ -2,6 +2,7 @@
 //! they come here, and larger content is encrypted by the caller.
 
 mod blob;
+mod runs;
 
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -13,6 +14,7 @@ use serde::Serialize;
 use crate::error::{Error, ErrorCode, Result};
 
 pub(crate) use blob::BlobKey;
+pub use runs::{Run, RunKind, RunState, RunStep};
 
 /// Each entry brings the file one version further. Never change one that was released.
 const MIGRATIONS: &[&str] = &[
@@ -24,6 +26,11 @@ const MIGRATIONS: &[&str] = &[
         id INTEGER PRIMARY KEY, server TEXT NOT NULL, path TEXT NOT NULL, time INTEGER NOT NULL,
         size INTEGER NOT NULL, content BLOB NOT NULL);
     CREATE INDEX file_versions_path ON file_versions (server, path);",
+    "CREATE TABLE runs (
+        id INTEGER PRIMARY KEY, project TEXT NOT NULL, server TEXT NOT NULL, kind TEXT NOT NULL,
+        title TEXT NOT NULL, user TEXT NOT NULL, time INTEGER NOT NULL, millis INTEGER NOT NULL,
+        state TEXT NOT NULL, before_commit TEXT, after_commit TEXT, steps TEXT NOT NULL, output BLOB);
+    CREATE INDEX runs_project ON runs (project, id);",
 ];
 
 /// Older activity is removed at the start.

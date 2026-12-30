@@ -19,6 +19,7 @@ use super::{Core, Session, json, read, take};
 use crate::error::{Error, ErrorCode, Result};
 use crate::files::RemotePath;
 use crate::git::{NetworkRequest, run_network};
+use crate::projects::{RunRequest, Runner};
 use crate::ssh::{Exit, Input, Script, Shell, TerminalRun};
 use crate::vault::Status as VaultStatus;
 
@@ -111,6 +112,8 @@ enum Open {
     },
     /// Git talking to its host.
     Git(NetworkRequest),
+    /// A command, deploy or rollback of a project.
+    Project(RunRequest),
 }
 
 /// The login shell of the user, in a folder.
@@ -211,6 +214,16 @@ impl Core {
                     .await
                 };
                 (Box::pin(run), from_server, Some(stop))
+            }
+            Open::Project(request) => {
+                let stop = CancellationToken::new();
+                let (output, from_server) = mpsc::channel(4096);
+                let runner = Runner::new(session, request, input)?;
+                (
+                    Box::pin(runner.run(stop.clone(), output)),
+                    from_server,
+                    Some(stop),
+                )
             }
         };
 

@@ -83,6 +83,8 @@ pub enum ErrorCode {
     GitPasswordInUrl,
     /// Both sides have commits of their own.
     GitDiverged,
+    /// Another run of the same thing is not over yet.
+    Busy,
 }
 
 impl ErrorCode {
@@ -119,6 +121,7 @@ impl ErrorCode {
             Self::GitConflict => "git_conflict",
             Self::GitPasswordInUrl => "git_password_in_url",
             Self::GitDiverged => "git_diverged",
+            Self::Busy => "busy",
         }
     }
 }

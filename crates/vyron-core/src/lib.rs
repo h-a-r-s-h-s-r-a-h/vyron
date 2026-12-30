@@ -29,6 +29,7 @@ pub mod error;
 mod files;
 mod git;
 pub mod history;
+mod projects;
 mod redact;
 pub mod secret;
 pub mod ssh;

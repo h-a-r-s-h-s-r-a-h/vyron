@@ -12,8 +12,8 @@ use crate::error::{Error, ErrorCode, Result};
 use crate::secret::Secret;
 use crate::ssh::read_key;
 use crate::store::{
-    Auth, Data, GitAccount, GitAuth, Identity, Login, Server, Sudo, TrustedKey, check_username,
-    hide, restore,
+    Auth, Data, GitAccount, GitAuth, Identity, Login, Project, Server, Sudo, TrustedKey,
+    check_username, hide, restore,
 };
 use crate::transfer::Choice;
 
@@ -69,6 +69,13 @@ pub(super) enum Request {
         check: bool,
     },
     DeleteGitAccount {
+        id: String,
+    },
+    /// Adds or changes a project.
+    SaveProject {
+        project: Box<Project>,
+    },
+    DeleteProject {
         id: String,
     },
     Activity {
@@ -159,12 +166,13 @@ fn home() -> Result<PathBuf> {
 
 impl super::Core {
     fn overview(&self) -> Result<Value> {
-        let (servers, identities, accounts, choices) = self.data(|data| {
+        let (servers, identities, accounts, choices, projects) = self.data(|data| {
             Ok::<_, Error>((
                 hide(&data.servers)?,
                 hide(&data.identities)?,
                 hide(&data.git_accounts)?,
                 json(&data.git_choices)?,
+                json(&data.projects)?,
             ))
         })??;
         let mut states = serde_json::Map::new();
@@ -176,6 +184,8 @@ impl super::Core {
             "identities": identities,
             "git_accounts": accounts,
             "git_choices": choices,
+            "projects": projects,
+            "last_runs": self.history().last_runs().unwrap_or_default(),
             "states": states,
         }))
     }
@@ -227,6 +237,9 @@ impl super::Core {
         self.update(|data| {
             data.servers.retain(|server| server.id != id);
             data.git_choices.retain(|choice| choice.server != id);
+            for project in data.projects.extract_if(.., |project| project.server == id) {
+                let _ = self.history().clear_runs(&project.id, true);
+            }
             Ok(())
         })?;
         self.emit(Event::ServersChanged);
@@ -298,6 +311,31 @@ impl super::Core {
                 data.git_accounts.push(account.clone());
             }
             Ok(account.id)
+        })?;
+        self.emit(Event::ServersChanged);
+        Ok(id)
+    }
+
+    fn save_project(&self, mut project: Project) -> Result<String> {
+        project.validate()?;
+        self.server(&project.server)?;
+        let id = self.update(|data| {
+            // An account that was deleted meanwhile is simply forgotten.
+            if !data
+                .git_accounts
+                .iter()
+                .any(|a| Some(&a.id) == project.account.as_ref())
+            {
+                project.account = None;
+            }
+            if project.id.is_empty() {
+                project.id = new_id();
+                data.projects.push(project.clone());
+            } else {
+                let old = data.projects.iter_mut().find(|old| old.id == project.id);
+                *old.ok_or_else(|| missing("project"))? = project.clone();
+            }
+            Ok(project.id)
         })?;
         self.emit(Event::ServersChanged);
         Ok(id)
@@ -487,8 +525,23 @@ impl Request {
                     data.git_accounts.retain(|account| account.id != id);
                     data.git_choices
                         .retain(|choice| choice.account.as_deref() != Some(id.as_str()));
+                    for project in &mut data.projects {
+                        if project.account.as_deref() == Some(id.as_str()) {
+                            project.account = None;
+                        }
+                    }
                     Ok(())
                 })?;
+                core.emit(Event::ServersChanged);
+                json(())
+            }
+            Self::SaveProject { project } => json(core.save_project(*project)?),
+            Self::DeleteProject { id } => {
+                core.update(|data| {
+                    data.projects.retain(|project| project.id != id);
+                    Ok(())
+                })?;
+                core.history().clear_runs(&id, true)?;
                 core.emit(Event::ServersChanged);
                 json(())
             }

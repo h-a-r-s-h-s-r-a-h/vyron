@@ -32,6 +32,20 @@ pub fn quote(value: impl AsRef<[u8]>) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+/// One shell word for a command that the user reads and edits: quoted only where it has to be.
+/// A value with a NUL character becomes an empty word.
+pub(crate) fn shown_word(value: &str) -> String {
+    let plain =
+        |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '/' | '@' | ':');
+    if !value.is_empty() && !value.starts_with('-') && value.chars().all(plain) {
+        return value.to_owned();
+    }
+    quote(value).map_or_else(
+        |_| "''".to_owned(),
+        |word| String::from_utf8_lossy(&word).into_owned(),
+    )
+}
+
 /// The status a script ends with when `sudo` refused the password.
 pub(super) const SUDO_REFUSED: i32 = 97;
 

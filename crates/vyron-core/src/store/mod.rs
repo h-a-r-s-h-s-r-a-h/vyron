@@ -2,6 +2,7 @@
 
 mod git;
 mod hidden;
+mod project;
 mod server;
 mod settings;
 
@@ -13,6 +14,7 @@ use crate::secret::Secret;
 
 pub use git::{GitAccount, GitAuth, GitChoice};
 pub(crate) use hidden::{hide, restore};
+pub use project::{Command, Health, Project, Step, Work};
 pub(crate) use server::check_username;
 pub use server::{Auth, Identity, Login, Server, Sudo, TrustedKey};
 pub use settings::{Confirmations, PullMode, Settings};
@@ -38,6 +40,8 @@ pub struct Data {
     pub git_accounts: Vec<GitAccount>,
     #[serde(default)]
     pub git_choices: Vec<GitChoice>,
+    #[serde(default)]
+    pub projects: Vec<Project>,
     /// Encrypts content in `history.sqlite`. Created when it is first needed.
     #[serde(default)]
     pub history_key: Option<Secret>,
@@ -53,6 +57,7 @@ impl Default for Data {
             trusted_keys: Vec::new(),
             git_accounts: Vec::new(),
             git_choices: Vec::new(),
+            projects: Vec::new(),
             history_key: None,
         }
     }

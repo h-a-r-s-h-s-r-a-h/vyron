@@ -48,6 +48,8 @@ pub struct Settings {
     pub pull_mode: PullMode,
     /// Ask the git host who a new token belongs to.
     pub check_git_accounts: bool,
+    /// Runs per project whose output is kept.
+    pub keep_run_output: u16,
     pub use_trash: bool,
     pub confirmations: Confirmations,
     /// Minutes without input before the app locks. 0 switches it off.
@@ -74,6 +76,7 @@ impl Default for Settings {
             fleet_interval: 15,
             pull_mode: PullMode::default(),
             check_git_accounts: true,
+            keep_run_output: 50,
             use_trash: true,
             confirmations: Confirmations::default(),
             auto_lock_minutes: 15,
@@ -120,6 +123,7 @@ impl Settings {
             ("Editor font size", u32::from(self.editor_font_size), 8, 32),
             ("Metrics interval", u32::from(self.metrics_interval), 1, 60),
             ("Fleet interval", u32::from(self.fleet_interval), 10, 300),
+            ("Runs with output", u32::from(self.keep_run_output), 1, 500),
             ("Auto-lock", u32::from(self.auto_lock_minutes), 0, 1440),
         ];
         for (name, value, low, high) in ranges {
