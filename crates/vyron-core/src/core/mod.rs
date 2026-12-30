@@ -24,14 +24,16 @@ use serde_json::Value;
 use tokio::sync::oneshot;
 
 use crate::error::{Error, ErrorCode, Result};
-use crate::history::History;
+use crate::history::{BlobKey, History};
 use crate::redact::Redactor;
 use crate::secret::Secret;
 use crate::ssh::{Probe, Prompt};
 use crate::store::{Data, Server};
+use crate::transfer::{self, Transfers};
 use crate::vault::{IdleLock, KeyStore, Status as VaultStatus, Vault};
 
 pub use job::Job;
+pub(crate) use job::failure;
 pub use session::{Session, State, Status};
 
 /// How long a question to the user stays open.
@@ -56,24 +58,31 @@ pub enum Event {
     QuestionClosed { id: u64 },
     /// The saved servers or logins changed.
     ServersChanged,
+    /// Progress of an upload or download.
+    Transfer { transfer: transfer::View },
+    /// A file is already there; answered with the request `resolve`.
+    Conflict { conflict: transfer::Conflict },
+    /// A conflict that no longer needs an answer.
+    ConflictClosed { id: u64 },
 }
 
 type Listener = Box<dyn Fn(Event) + Send + Sync>;
 
-struct Inner {
+pub(crate) struct Inner {
     vault: Mutex<Vault>,
     idle: Mutex<IdleLock>,
     history: History,
     sessions: Mutex<HashMap<String, Arc<Session>>>,
     questions: Mutex<HashMap<u64, oneshot::Sender<Option<Vec<Secret>>>>>,
     next_id: AtomicU64,
+    pub(crate) transfers: Transfers,
     /// Kept while the vault is locked, because running commands still write to the log.
     redactor: Mutex<Redactor>,
     listener: Listener,
 }
 
 #[derive(Clone)]
-pub struct Core(Arc<Inner>);
+pub struct Core(pub(crate) Arc<Inner>);
 
 impl std::fmt::Debug for Core {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -123,6 +132,7 @@ impl Core {
             sessions: Mutex::default(),
             questions: Mutex::default(),
             next_id: AtomicU64::new(1),
+            transfers: Transfers::default(),
             redactor: Mutex::default(),
             listener: Box::new(listener),
         })))
@@ -156,6 +166,19 @@ impl Core {
         let result = self.vault().update(change)?;
         self.refresh_secrets();
         Ok(result)
+    }
+
+    /// Encrypts content of the history. Created when it is first needed.
+    pub(crate) fn blob_key(&self) -> Result<BlobKey> {
+        if let Some(key) = self.data(|data| data.history_key.clone())? {
+            return BlobKey::from_secret(&key);
+        }
+        let key = BlobKey::generate()?;
+        self.update(|data| {
+            data.history_key = Some(key.clone());
+            Ok(())
+        })?;
+        BlobKey::from_secret(&key)
     }
 
     /// Learns the secrets of the vault, so that they can be removed from logs.
@@ -262,6 +285,8 @@ impl Core {
         let session = self.session(server.unwrap_or_default())?;
         match area {
             "server" => dispatch::<session::Request>(&session, request).await,
+            "files" => dispatch::<crate::files::Request>(&session, request).await,
+            "transfers" => dispatch::<crate::transfer::Request>(&session, request).await,
             _ => Err(Error::invalid_input("VYRON has no such area.")),
         }
     }

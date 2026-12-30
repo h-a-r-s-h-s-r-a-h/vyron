@@ -92,6 +92,22 @@ impl Script {
             .try_fold(self, |script, value| script.text(" ").arg(value))
     }
 
+    /// Sets a shell variable for the rest of the script.
+    ///
+    /// # Errors
+    /// When the value contains a NUL character.
+    pub fn set(self, name: &'static str, value: impl AsRef<[u8]>) -> Result<Self> {
+        Ok(self.text(name).text("=").arg(value)?.text("\n"))
+    }
+
+    /// Makes the values the positional parameters: `for p; do … "$p" … done`.
+    ///
+    /// # Errors
+    /// When a value contains a NUL character.
+    pub fn list<T: AsRef<[u8]>>(self, values: impl IntoIterator<Item = T>) -> Result<Self> {
+        Ok(self.text("set --").args(values)?.text("\n"))
+    }
+
     /// Adds a literal.
     #[must_use]
     pub fn text(self, text: &'static str) -> Self {

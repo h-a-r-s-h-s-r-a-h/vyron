@@ -23,6 +23,7 @@ pub struct Job<'a> {
     root: bool,
     limit: Option<Duration>,
     once: bool,
+    shown: Option<&'static str>,
     cancel: CancellationToken,
 }
 
@@ -36,10 +37,11 @@ pub(crate) fn failure(action: &str, output: &Output) -> Error {
     };
     let tail: Vec<&str> = text.trim().lines().rev().take(20).collect();
     let detail = tail.into_iter().rev().collect::<Vec<_>>().join("\n");
-    let error = Error::new(ErrorCode::Remote, format!("{action} failed."));
+    let mut error = Error::new(ErrorCode::Remote, format!("{action} failed."));
     let lower = detail.to_lowercase();
     let error = if lower.contains("permission denied") || lower.contains("operation not permitted")
     {
+        error.code = ErrorCode::PermissionDenied;
         error.with_hint("This user may not do that. Try again with sudo.")
     } else if lower.contains("no space left") {
         error.with_hint("The disk of the server is full.")
@@ -62,6 +64,7 @@ impl<'a> Job<'a> {
             root: false,
             limit: Some(DEFAULT_LIMIT),
             once: false,
+            shown: None,
             cancel: CancellationToken::new(),
         }
     }
@@ -85,6 +88,12 @@ impl<'a> Job<'a> {
     /// Repeated by itself (metrics): logged the first time per connection only.
     pub fn repeated(mut self) -> Self {
         self.once = true;
+        self
+    }
+
+    /// Logs this instead of the script, when the script contains content of the user.
+    pub fn log_as(mut self, text: &'static str) -> Self {
+        self.shown = Some(text);
         self
     }
 
@@ -114,7 +123,10 @@ impl<'a> Job<'a> {
                 Ok(Exit::Code(code)) => Some(*code),
                 _ => None,
             };
-            let mut command = self.script.to_text().to_string();
+            let mut command = self.shown.map_or_else(
+                || self.script.to_text().to_string(),
+                |shown| format!("# {shown}"),
+            );
             if self.root {
                 command.insert_str(0, "# as root\n");
             }

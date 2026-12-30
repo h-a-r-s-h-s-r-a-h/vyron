@@ -40,6 +40,7 @@ impl Redactor {
                 all.add(password);
             }
         }
+        all.add_optional(data.history_key.as_ref());
         all
     }
 

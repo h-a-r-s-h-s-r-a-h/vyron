@@ -61,6 +61,14 @@ pub enum ErrorCode {
     ServerReadOnly,
     /// A command on the server failed.
     Remote,
+    /// The user of this login may not do that; `sudo` may help.
+    PermissionDenied,
+    /// Something with this name is already there.
+    Exists,
+    /// The file on the server is not the one that was opened.
+    FileChanged,
+    /// This cannot go to the trash (another disk, no permission).
+    CannotTrash,
 }
 
 impl ErrorCode {
@@ -86,6 +94,10 @@ impl ErrorCode {
             Self::SudoRefused => "sudo_refused",
             Self::ServerReadOnly => "server_read_only",
             Self::Remote => "remote",
+            Self::PermissionDenied => "permission_denied",
+            Self::Exists => "exists",
+            Self::FileChanged => "file_changed",
+            Self::CannotTrash => "cannot_trash",
         }
     }
 }
@@ -202,6 +214,10 @@ mod tests {
             ErrorCode::SudoRefused,
             ErrorCode::ServerReadOnly,
             ErrorCode::Remote,
+            ErrorCode::PermissionDenied,
+            ErrorCode::Exists,
+            ErrorCode::FileChanged,
+            ErrorCode::CannotTrash,
         ] {
             let json = serde_json::to_value(code).unwrap();
             assert_eq!(json, serde_json::Value::String(code.as_str().to_owned()));

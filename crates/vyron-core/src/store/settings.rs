@@ -45,6 +45,10 @@ pub struct Settings {
     /// Minutes without input before the app locks. 0 switches it off.
     pub auto_lock_minutes: u16,
     pub lock_on_sleep: bool,
+    /// Compare checksums after each transfer.
+    pub verify_transfers: bool,
+    /// Names that folder transfers leave out; `*` and `?` stand for any characters.
+    pub transfer_exclude: Vec<String>,
 }
 
 impl Default for Settings {
@@ -62,6 +66,10 @@ impl Default for Settings {
             confirmations: Confirmations::default(),
             auto_lock_minutes: 15,
             lock_on_sleep: true,
+            verify_transfers: false,
+            transfer_exclude: ["node_modules", ".git", "vendor", ".DS_Store"]
+                .map(str::to_owned)
+                .to_vec(),
         }
     }
 }
@@ -78,6 +86,15 @@ impl Settings {
         if font.trim().is_empty() || font.chars().count() > 100 || !font.chars().all(allowed) {
             return Err(Error::invalid_input(
                 "Terminal font must be the name of one font.",
+            ));
+        }
+        if self
+            .transfer_exclude
+            .iter()
+            .any(|name| name.trim().is_empty() || name.contains(['/', '\0']))
+        {
+            return Err(Error::invalid_input(
+                "Names to leave out must not be empty or contain a slash.",
             ));
         }
         let ranges = [

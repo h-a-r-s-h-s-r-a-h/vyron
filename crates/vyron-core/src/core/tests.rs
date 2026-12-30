@@ -14,7 +14,10 @@ fn every_secret_is_hidden_and_redacted() {
             passphrase: marked(3),
         },
     ];
-    let mut data = Data::default();
+    let mut data = Data {
+        history_key: marked(5),
+        ..Data::default()
+    };
     for auth in auths {
         data.identities.push(Identity {
             id: "i".into(),

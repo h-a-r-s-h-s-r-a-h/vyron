@@ -14,6 +14,7 @@ use crate::ssh::read_key;
 use crate::store::{
     Auth, Data, Identity, Login, Server, Sudo, TrustedKey, check_username, hide, restore,
 };
+use crate::transfer::Choice;
 
 /// Larger files are not private keys.
 const MAX_KEY_FILE: u64 = 256 * 1024;
@@ -66,6 +67,18 @@ pub(super) enum Request {
         before: Option<i64>,
     },
     ClearActivity,
+    Transfers,
+    CancelTransfer {
+        id: u64,
+    },
+    /// Forgets the transfers that are over.
+    ClearTransfers,
+    /// What to do with a file that is already there; `all` answers the rest of the transfer.
+    Resolve {
+        id: u64,
+        choice: Choice,
+        all: bool,
+    },
 }
 
 fn new_id() -> String {
@@ -264,6 +277,7 @@ impl super::Core {
                 keepalive_seconds: 15,
                 legacy_algorithms: false,
                 notes: String::new(),
+                bookmarks: Vec::new(),
             };
             server.validate()?;
             servers.push(server);
@@ -404,6 +418,24 @@ impl Request {
             Self::ClearActivity => {
                 core.data(|_| ())?;
                 json(core.history().clear_activity()?)
+            }
+            Self::Transfers => {
+                core.data(|_| ())?;
+                json(core.transfers())
+            }
+            Self::CancelTransfer { id } => {
+                core.data(|_| ())?;
+                json(core.cancel_transfer(id)?)
+            }
+            Self::ClearTransfers => {
+                core.data(|_| ())?;
+                core.clear_transfers();
+                json(())
+            }
+            Self::Resolve { id, choice, all } => {
+                core.data(|_| ())?;
+                core.resolve_conflict(id, choice, all);
+                json(())
             }
         }
     }

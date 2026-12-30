@@ -1,6 +1,8 @@
 //! `history.sqlite`: what VYRON did. Holds no secret in clear text: commands are redacted before
 //! they come here, and larger content is encrypted by the caller.
 
+mod blob;
+
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -10,11 +12,19 @@ use serde::Serialize;
 
 use crate::error::{Error, ErrorCode, Result};
 
+pub(crate) use blob::BlobKey;
+
 /// Each entry brings the file one version further. Never change one that was released.
-const MIGRATIONS: &[&str] = &["CREATE TABLE activity (
+const MIGRATIONS: &[&str] = &[
+    "CREATE TABLE activity (
         id INTEGER PRIMARY KEY, time INTEGER NOT NULL, server TEXT NOT NULL, name TEXT NOT NULL,
         action TEXT NOT NULL, command TEXT NOT NULL, exit INTEGER, millis INTEGER NOT NULL);
-    CREATE INDEX activity_time ON activity (time);"];
+    CREATE INDEX activity_time ON activity (time);",
+    "CREATE TABLE file_versions (
+        id INTEGER PRIMARY KEY, server TEXT NOT NULL, path TEXT NOT NULL, time INTEGER NOT NULL,
+        size INTEGER NOT NULL, content BLOB NOT NULL);
+    CREATE INDEX file_versions_path ON file_versions (server, path);",
+];
 
 /// Older activity is removed at the start.
 const KEEP_ACTIVITY_ROWS: i64 = 50_000;
@@ -175,6 +185,85 @@ impl History {
             .execute("DELETE FROM activity", [])
             .map_err(failed)?;
         Ok(())
+    }
+}
+
+/// How many earlier versions of a file are kept.
+const KEEP_VERSIONS: i64 = 20;
+
+/// An earlier version of a file, without its content.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct FileVersion {
+    pub id: i64,
+    pub time: i64,
+    pub size: i64,
+}
+
+impl History {
+    /// Keeps a version of a file, encrypted, and forgets the oldest ones.
+    pub(crate) fn add_version(
+        &self,
+        key: &BlobKey,
+        server: &str,
+        path: &str,
+        content: &[u8],
+    ) -> Result<()> {
+        let sealed = key.seal(content)?;
+        let connection = self.lock();
+        connection
+            .execute(
+                "INSERT INTO file_versions (server, path, time, size, content)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![
+                    server,
+                    path,
+                    now(),
+                    i64::try_from(content.len()).unwrap_or(i64::MAX),
+                    sealed
+                ],
+            )
+            .and_then(|_| {
+                connection.execute(
+                    "DELETE FROM file_versions WHERE server = ?1 AND path = ?2 AND id NOT IN
+                     (SELECT id FROM file_versions WHERE server = ?1 AND path = ?2
+                      ORDER BY id DESC LIMIT ?3)",
+                    params![server, path, KEEP_VERSIONS],
+                )
+            })
+            .map_err(failed)?;
+        Ok(())
+    }
+
+    pub(crate) fn versions(&self, server: &str, path: &str) -> Result<Vec<FileVersion>> {
+        self.lock()
+            .prepare_cached(
+                "SELECT id, time, size FROM file_versions WHERE server = ?1 AND path = ?2
+                 ORDER BY id DESC",
+            )
+            .and_then(|mut statement| {
+                statement
+                    .query_map(params![server, path], |row| {
+                        Ok(FileVersion {
+                            id: row.get(0)?,
+                            time: row.get(1)?,
+                            size: row.get(2)?,
+                        })
+                    })
+                    .and_then(Iterator::collect)
+            })
+            .map_err(failed)
+    }
+
+    pub(crate) fn version(&self, key: &BlobKey, server: &str, id: i64) -> Result<Vec<u8>> {
+        let sealed: Vec<u8> = self
+            .lock()
+            .query_row(
+                "SELECT content FROM file_versions WHERE server = ?1 AND id = ?2",
+                params![server, id],
+                |row| row.get(0),
+            )
+            .map_err(failed)?;
+        key.open(&sealed)
     }
 }
 

@@ -10,7 +10,13 @@ use serde_json::Value;
 use crate::error::{Error, Result};
 
 /// Every field that holds a [`crate::secret::Secret`]. A test checks that none is missing.
-const SECRET_FIELDS: [&str; 4] = ["password", "private_key", "passphrase", "token"];
+const SECRET_FIELDS: [&str; 5] = [
+    "password",
+    "private_key",
+    "passphrase",
+    "token",
+    "history_key",
+];
 
 fn is_secret(name: &str) -> bool {
     SECRET_FIELDS.contains(&name)

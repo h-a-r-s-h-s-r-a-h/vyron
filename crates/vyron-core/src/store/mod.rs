@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::{Error, ErrorCode, Result};
+use crate::secret::Secret;
 
 pub(crate) use hidden::{hide, restore};
 pub(crate) use server::check_username;
@@ -31,6 +32,9 @@ pub struct Data {
     pub identities: Vec<Identity>,
     #[serde(default)]
     pub trusted_keys: Vec<TrustedKey>,
+    /// Encrypts content in `history.sqlite`. Created when it is first needed.
+    #[serde(default)]
+    pub history_key: Option<Secret>,
 }
 
 impl Default for Data {
@@ -41,6 +45,7 @@ impl Default for Data {
             servers: Vec::new(),
             identities: Vec::new(),
             trusted_keys: Vec::new(),
+            history_key: None,
         }
     }
 }

@@ -10,15 +10,19 @@ workspace = true
 
 [dependencies]
 argon2 = "0.6.0"
+base64 = "0.23.1"
 chacha20poly1305 = "0.11.0"
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
 getrandom = "0.4.4"
 keyring = "4.2.0"
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 russh = "0.67.1"
+russh-sftp = { version = "4.0.0", features = ["raw-string"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.11.3"
 thiserror = "2"
-tokio = { version = "1.55.1", features = ["rt-multi-thread", "net", "time", "sync", "macros", "io-util"] }
+tokio = { version = "1.55.1", features = ["rt-multi-thread", "net", "time", "sync", "macros", "io-util", "fs"] }
 tokio-util = "0.7.20"
 uuid = { version = "1.30.0", features = ["v4"] }
 zeroize = "1.9.2"

@@ -5,6 +5,7 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use russh_sftp::client::SftpSession;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tokio::sync::{Notify, OnceCell};
@@ -13,6 +14,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::{Core, Event, Job, json, take};
 use crate::error::{Error, ErrorCode, Result};
+use crate::files::{Names, load_names};
 use crate::secret::Secret;
 use crate::ssh::{
     ConnectFailure, Connection, Elevation, HostKey, Probe, Prompt, Questions, Report, Script,
@@ -47,11 +49,19 @@ pub struct Status {
 }
 
 /// What exists only while a connection is up.
-#[derive(Debug)]
 pub(crate) struct Live {
     pub connection: Arc<Connection>,
     probe: OnceCell<Probe>,
+    sftp: OnceCell<Arc<SftpSession>>,
+    root_sftp: OnceCell<Arc<SftpSession>>,
+    names: OnceCell<Arc<Names>>,
     logged: Mutex<HashSet<String>>,
+}
+
+impl std::fmt::Debug for Live {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Live").finish_non_exhaustive()
+    }
 }
 
 impl Live {
@@ -263,6 +273,36 @@ impl Session {
             .cloned()
     }
 
+    /// The file service of this connection; the one for root is opened when first needed.
+    pub(crate) async fn sftp(&self, root: bool) -> Result<Arc<SftpSession>> {
+        let live = self.live()?;
+        let cell = if root { &live.root_sftp } else { &live.sftp };
+        let result = cell
+            .get_or_try_init(|| async {
+                let elevation = if root {
+                    self.elevation().await?
+                } else {
+                    Elevation::None
+                };
+                live.connection.sftp(&elevation).await.map(Arc::new)
+            })
+            .await
+            .cloned();
+        if matches!(&result, Err(error) if error.code == ErrorCode::SudoRefused) {
+            self.forget_sudo_password();
+        }
+        result
+    }
+
+    /// Names of users and groups, read once per connection.
+    pub(crate) async fn names(&self) -> Result<Arc<Names>> {
+        let live = self.live()?;
+        live.names
+            .get_or_try_init(|| async { load_names(self).await.map(Arc::new) })
+            .await
+            .cloned()
+    }
+
     pub(super) fn forget_sudo_password(&self) {
         *take(&self.sudo_password) = None;
     }
@@ -373,6 +413,9 @@ impl Session {
                     let live = Arc::new(Live {
                         connection: Arc::new(connection),
                         probe: OnceCell::new(),
+                        sftp: OnceCell::new(),
+                        root_sftp: OnceCell::new(),
+                        names: OnceCell::new(),
                         logged: Mutex::default(),
                     });
                     *take(&self.live) = Some(live.clone());

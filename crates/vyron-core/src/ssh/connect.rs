@@ -7,13 +7,16 @@ use std::time::Duration;
 use russh::client::{self, Handle};
 use russh::keys::ssh_key::{Algorithm, HashAlg};
 use russh::keys::{PublicKey, PublicKeyOrCertificate};
-use russh::{Disconnect, Preferred, cipher, kex, mac};
+use russh::{ChannelMsg, Disconnect, Preferred, cipher, kex, mac};
+use russh_sftp::client::SftpSession;
 use serde::Serialize;
 use tokio::net::TcpStream;
 use tokio::time::timeout;
 use tokio_util::sync::{CancellationToken, DropGuard};
+use zeroize::Zeroizing;
 
 use super::auth::{Questions, log_in};
+use super::exec::Elevation;
 use crate::error::{Error, ErrorCode, Result};
 use crate::store::{Auth, TrustedKey};
 
@@ -149,6 +152,37 @@ impl std::fmt::Debug for Connection {
     }
 }
 
+const SFTP_MARKER: &str = "vyron-sftp-starts";
+
+/// Starts the file service as root. Contains nothing of the user, so it may be an argument.
+const ROOT_SFTP: &str = r#"sh -c 'export LC_ALL=C
+for s in /usr/lib/openssh/sftp-server /usr/libexec/openssh/sftp-server /usr/lib/ssh/sftp-server /usr/libexec/sftp-server; do
+  [ -x "$s" ] && exec sudo -S -p "" sh -c "while IFS= read -r l && [ \"\$l\" != vyron-sftp-starts ]; do :; done; echo ready; exec $s"
+done
+echo "no sftp-server" >&2; exit 1'"#;
+
+/// Waits until the root file service speaks. The error is what the server said instead.
+async fn until_ready(
+    channel: &mut russh::Channel<russh::client::Msg>,
+) -> std::result::Result<(), String> {
+    let mut said = String::new();
+    while let Some(message) = channel.wait().await {
+        match message {
+            ChannelMsg::Data { .. } => return Ok(()),
+            ChannelMsg::ExtendedData { data, .. } => {
+                said.push_str(&String::from_utf8_lossy(&data));
+                // It would ask again and wait.
+                if said.contains("try again") {
+                    let _ = channel.close().await;
+                    return Err(said);
+                }
+            }
+            _ => {}
+        }
+    }
+    Err(said)
+}
+
 impl Connection {
     /// Resolves when the connection has ended, for whatever reason.
     pub async fn closed(&self) {
@@ -158,6 +192,65 @@ impl Connection {
     #[must_use]
     pub fn is_closed(&self) -> bool {
         self.closed.is_cancelled() || self.handle.is_closed()
+    }
+
+    /// Opens the file service of the server, as this user or as root.
+    ///
+    /// # Errors
+    /// When the server has none, or `SudoRefused`.
+    pub(crate) async fn sftp(&self, elevation: &Elevation) -> Result<SftpSession> {
+        let missing = |error: String| {
+            Error::new(
+                ErrorCode::Remote,
+                "This server offers no file access (SFTP).",
+            )
+            .with_hint("Enable the sftp subsystem in the SSH settings of the server.")
+            .with_detail(error)
+        };
+        let lost = |error: russh::Error| missing(error.to_string());
+        let mut channel = self.handle.channel_open_session().await.map_err(lost)?;
+        let password = match elevation {
+            Elevation::None => {
+                channel
+                    .request_subsystem(true, "sftp")
+                    .await
+                    .map_err(lost)?;
+                None
+            }
+            Elevation::Sudo => Some(""),
+            Elevation::SudoPassword(password) => Some(password.expose()),
+        };
+        if let Some(password) = password {
+            channel.exec(true, ROOT_SFTP).await.map_err(lost)?;
+            // sudo may not want the password; the marker shows where the protocol begins.
+            let greeting = Zeroizing::new(format!("{password}\n{SFTP_MARKER}\n"));
+            channel.data(greeting.as_bytes()).await.map_err(lost)?;
+            let ready = tokio::time::timeout(Duration::from_secs(20), until_ready(&mut channel));
+            match ready.await {
+                Ok(Ok(())) => {}
+                Ok(Err(said)) if said.contains("no sftp-server") => return Err(missing(said)),
+                Ok(Err(said)) => {
+                    return Err(
+                        Error::new(ErrorCode::SudoRefused, "sudo did not accept this.")
+                            .with_hint("Check the sudo password, and that this user may use sudo.")
+                            .with_detail(said),
+                    );
+                }
+                Err(_) => {
+                    return Err(Error::new(ErrorCode::Timeout, "The server took too long."));
+                }
+            }
+        }
+        let config = russh_sftp::client::Config {
+            max_concurrent_reads: 64,
+            max_concurrent_writes: 64,
+            // The default of 10 seconds breaks healthy transfers on slow lines.
+            request_timeout_secs: 120,
+            ..Default::default()
+        };
+        SftpSession::new_with_config(channel.into_stream(), config)
+            .await
+            .map_err(|error| missing(error.to_string()))
     }
 
     /// Says goodbye to the server.

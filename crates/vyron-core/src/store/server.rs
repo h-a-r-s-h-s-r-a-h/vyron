@@ -90,6 +90,9 @@ pub struct Server {
     pub legacy_algorithms: bool,
     #[serde(default)]
     pub notes: String,
+    /// Folders the user marked.
+    #[serde(default)]
+    pub bookmarks: Vec<String>,
 }
 
 fn default_keepalive() -> u16 {

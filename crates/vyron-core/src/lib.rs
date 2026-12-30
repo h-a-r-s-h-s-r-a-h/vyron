@@ -12,6 +12,7 @@
 //! | [`vault`] | 1 | The encrypted file that holds everything the user saves |
 //! | [`core`] | 2 | Ties everything together; the one entrance for the desktop shell |
 //! | [`history`] | 2 | What VYRON did, kept in `history.sqlite` |
+//! | `files`, `transfer` | 3 | Files on the server, the editor, uploads and downloads |
 //! | [`secret`] | 2 | Text that is wiped from memory and never printed |
 //! | [`ssh`] | 2 | Connecting, logging in, checking host keys, running scripts |
 //! | [`store`] | 1 | What is inside the vault: settings now, servers and the rest later |
@@ -25,11 +26,13 @@
 
 pub mod core;
 pub mod error;
+mod files;
 pub mod history;
 mod redact;
 pub mod secret;
 pub mod ssh;
 pub mod store;
+mod transfer;
 pub mod vault;
 
 pub use redact::Redactor;
