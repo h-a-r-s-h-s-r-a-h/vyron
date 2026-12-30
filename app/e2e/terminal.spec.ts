@@ -24,10 +24,10 @@ for (const size of SIZES) {
     await page.setViewportSize(size);
     await open(page);
     await send(page, 'colors');
-    await page.keyboard.press('Control+Shift+D');
+    await page.keyboard.press('ControlOrMeta+Shift+D');
     await expect(page.locator('.xterm')).toHaveCount(2);
     await expect(page.locator('.xterm-helper-textarea').nth(1)).toBeFocused();
-    await page.keyboard.press('Control+Shift+E');
+    await page.keyboard.press('ControlOrMeta+Shift+E');
     await expect(page.locator('.xterm')).toHaveCount(3);
     expect(await overflowing(page)).toEqual([]);
     await page.waitForTimeout(200);
@@ -76,7 +76,7 @@ test('a paste with several lines asks first', async ({ page }) => {
 
 test('typing into several terminals', async ({ page }, info) => {
   await open(page);
-  await page.keyboard.press('Control+Shift+D');
+  await page.keyboard.press('ControlOrMeta+Shift+D');
   await expect(page.locator('.xterm')).toHaveCount(2);
   await page.getByRole('button', { name: 'More ways to open' }).click();
   await page.getByRole('menuitem', { name: 'Type into several' }).click();
@@ -95,7 +95,7 @@ test('typing into several terminals', async ({ page }, info) => {
 test('hidden output and the bell are marked, tabs move and close', async ({ page }) => {
   await open(page);
   await send(page, 'bell');
-  await page.keyboard.press('Control+Shift+T');
+  await page.keyboard.press('ControlOrMeta+Shift+T');
   await expect(page.getByRole('tab', { name: /web-eu/ })).toHaveCount(2);
   await expect(page.getByLabel('The bell rang')).toBeVisible();
   await page.getByRole('tab', { name: 'web-eu: site' }).click();

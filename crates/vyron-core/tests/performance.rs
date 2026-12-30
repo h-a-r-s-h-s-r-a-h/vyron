@@ -22,6 +22,7 @@ fn milliseconds(duration: Duration) -> f64 {
 }
 
 /// How often the interface asks, unless it is changed in Settings.
+#[cfg(target_os = "linux")]
 const EVERY: Duration = Duration::from_secs(2);
 
 /// The middle and the 95th of a hundred.
@@ -270,12 +271,14 @@ async fn a_keystroke_against_ssh() {
     );
 }
 
+#[cfg(target_os = "linux")]
 fn used(server: &SshServer) -> f64 {
     let script = "awk '/^usage_usec/ { print $2 }' /sys/fs/cgroup/cpu.stat";
     let out = server.exec_root(script).unwrap().into_stdout().unwrap();
     out.trim().parse::<f64>().unwrap() / 1_000_000.0
 }
 
+#[cfg(target_os = "linux")]
 fn memory(name: &str) -> f64 {
     let status = std::fs::read_to_string("/proc/self/status").unwrap();
     let line = status.lines().find(|line| line.starts_with(name)).unwrap();

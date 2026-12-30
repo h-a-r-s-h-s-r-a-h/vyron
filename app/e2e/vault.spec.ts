@@ -37,7 +37,7 @@ test('locked: a wrong password is refused and cleared, the right one opens', asy
   await field.fill('mock password');
   await page.keyboard.press('Enter');
   await expect(app(page)).toBeVisible();
-  await page.keyboard.press('Control+Shift+L');
+  await page.keyboard.press('ControlOrMeta+Shift+L');
   await expect(field).toBeVisible();
   await expect(page.getByRole('navigation')).toBeHidden();
 });

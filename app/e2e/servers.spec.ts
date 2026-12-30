@@ -31,7 +31,7 @@ for (const size of SIZES) {
     await connected(page);
     expect(await overflowing(page)).toEqual([]);
     await shot(page, info, `workspace-${size.width}.png`);
-    await page.keyboard.press('Control+k');
+    await page.keyboard.press('ControlOrMeta+k');
     await page.keyboard.type('add server');
     await page.keyboard.press('Enter');
     expect(await overflowing(page)).toEqual([]);
@@ -68,7 +68,7 @@ test('notes are found by the palette and shown as text', async ({ page }) => {
   await connected(page);
   await expect(page.getByText('Renew the <b>contract</b> in May.')).toBeVisible();
   await page.getByRole('button', { name: 'All servers' }).first().click();
-  await page.keyboard.press('Control+k');
+  await page.keyboard.press('ControlOrMeta+k');
   await page.keyboard.type('contract');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'web-eu' })).toBeVisible();

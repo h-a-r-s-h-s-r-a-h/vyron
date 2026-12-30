@@ -55,7 +55,7 @@ for (const size of SIZES) {
 
 test('two keys pull with the account that was used last', async ({ page }) => {
   await site(page);
-  await page.keyboard.press('Control+Shift+P');
+  await page.keyboard.press('ControlOrMeta+Shift+P');
   // The account of another host is offered last, greyed, with the reason.
   await expect(popup(page).getByRole('option').last()).toContainText(
     'For gitlab.example.com, not for github.com',
@@ -68,7 +68,7 @@ test('two keys pull with the account that was used last', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByText('site is now at')).toBeVisible();
   await expect(bar(page)).toContainText('Fix the total of the cart');
-  await page.keyboard.press('Control+Shift+P');
+  await page.keyboard.press('ControlOrMeta+Shift+P');
   await expect(popup(page).getByRole('option', { name: 'Private' })).toHaveAttribute(
     'aria-selected',
     'true',
@@ -95,7 +95,7 @@ test('failures offer what helps', async ({ page }) => {
   await site(page);
   const fail = async (code: string, message: string) => {
     await page.evaluate(([c, m]) => window.gitFailsWith(c ?? '', m ?? ''), [code, message]);
-    await page.keyboard.press('Control+Shift+P');
+    await page.keyboard.press('ControlOrMeta+Shift+P');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog', { name: 'Pull failed' })).toContainText(message);
   };
@@ -187,7 +187,7 @@ test('history loads more, and a tag can be checked out', async ({ page }) => {
 
 test('undoing a pull needs the name of the branch', async ({ page }) => {
   await site(page);
-  await page.keyboard.press('Control+Shift+P');
+  await page.keyboard.press('ControlOrMeta+Shift+P');
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Undo' }).click();
   const reset = page.getByRole('button', { name: 'Reset', exact: true });
@@ -223,7 +223,7 @@ test('history and authors of one file', async ({ page }) => {
 test('add, check and delete a git account', async ({ page }, info) => {
   await page.goto('/?servers=none');
   await expect(page.getByRole('button', { name: 'Add server' }).first()).toBeVisible();
-  await page.keyboard.press('Control+k');
+  await page.keyboard.press('ControlOrMeta+k');
   await page.keyboard.type('git accounts');
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Add account' }).click();

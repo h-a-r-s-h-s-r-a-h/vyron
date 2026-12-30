@@ -79,8 +79,8 @@ test('create, rename, copy, move by dragging, delete and restore', async ({ page
   await expect(row(page, 'a name with')).toBeVisible();
 
   await row(page, 'a name with').click();
-  await page.keyboard.press('Control+c');
-  await page.keyboard.press('Control+v');
+  await page.keyboard.press('ControlOrMeta+c');
+  await page.keyboard.press('ControlOrMeta+v');
   await expect(row(page, '(2)')).toBeVisible();
   await row(page, '(2)').click();
   await page.keyboard.press('Delete');
@@ -112,7 +112,7 @@ test('editing: masking, saving, and a change made by somebody else', async ({ pa
   await expect(page.locator('.masked').first()).toHaveText('Shop');
   await shot(page, info, 'masked.png');
   await text.click();
-  await page.keyboard.press('Control+End');
+  await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.type('NEW=1');
   await expect(page.getByLabel('Not saved')).toBeVisible();
   // Another tab and back keeps the change.
@@ -131,7 +131,7 @@ test('editing: masking, saving, and a change made by somebody else', async ({ pa
   );
   await text.click();
   await page.keyboard.type('X');
-  await page.keyboard.press('Control+s');
+  await page.keyboard.press('ControlOrMeta+s');
   await expect(page.getByText('Somebody changed this file')).toBeVisible();
   await page.getByRole('button', { name: 'Compare' }).click();
   await expect(page.getByRole('dialog')).toContainText('THEIRS=1');

@@ -129,13 +129,15 @@ pub(crate) fn run_with_input(args: &[&str], input: &[u8]) -> Result<ExecOutput, 
 /// Whether a Docker daemon answers. Checked once per process.
 pub(crate) fn daemon_status() -> &'static Result<(), String> {
     static STATUS: OnceLock<Result<(), String>> = OnceLock::new();
-    STATUS.get_or_init(
-        || match run(&["version", "--format", "{{.Server.Version}}"]) {
-            Ok(version) if !version.trim().is_empty() => Ok(()),
-            Ok(_) => Err("the docker daemon returned no version".to_owned()),
-            Err(error) => Err(error.to_string()),
-        },
-    )
+    STATUS.get_or_init(|| match run(&["version", "--format", "{{.Server.Os}}"]) {
+        Ok(system) if system.trim() == "linux" => Ok(()),
+        // Docker on Windows can be set to containers of Windows.
+        Ok(system) => Err(format!(
+            "the test servers need Linux containers, docker runs those of {:?}",
+            system.trim()
+        )),
+        Err(error) => Err(error.to_string()),
+    })
 }
 
 /// Folder that holds the image definitions (`crates/vyron-testkit/docker`).

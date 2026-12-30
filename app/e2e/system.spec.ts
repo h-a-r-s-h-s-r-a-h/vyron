@@ -193,13 +193,13 @@ test('a wrong configuration is put back, a right one can be reloaded', async ({ 
   const text = page.locator('.cm-content');
   await expect(text).toBeVisible();
   await text.click();
-  await page.keyboard.press('Control+End');
+  await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.type('nonsense');
-  await page.keyboard.press('Control+s');
+  await page.keyboard.press('ControlOrMeta+s');
   await expect(page.getByText(/The old content was put back/).first()).toBeVisible();
   for (let i = 0; i < 'nonsense'.length; i += 1) await page.keyboard.press('Backspace');
   await page.keyboard.type('# right');
-  await page.keyboard.press('Control+s');
+  await page.keyboard.press('ControlOrMeta+s');
   await page.getByRole('button', { name: 'Reload now' }).click();
   await expect(page.getByText('nginx uses the new configuration.')).toBeVisible();
 });

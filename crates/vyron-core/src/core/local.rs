@@ -185,12 +185,41 @@ mod tests {
         assert_eq!(run.await.unwrap().unwrap(), Exit::Code(3));
     }
 
-    #[cfg(unix)]
+    /// The console of Windows asks where the text starts before it shows anything.
+    #[cfg(windows)]
+    const HERE_IT_STARTS: &[u8] = b"\x1b[1;1R";
+
+    #[cfg(windows)]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_shell_answers_and_ends() {
+        let (send, input) = mpsc::unbounded_channel();
+        let (run, mut output) = start((97, 31), input).unwrap();
+        let run = tokio::spawn(run);
+        send.send(Input::Bytes(HERE_IT_STARTS.to_vec())).unwrap();
+        send.send(Input::Bytes(
+            b"\"$(40 + 2)-$($Host.UI.RawUI.WindowSize.Width)-$env:TERM\"; exit 3\r".to_vec(),
+        ))
+        .unwrap();
+        let mut said = Vec::new();
+        let listen = async {
+            while let Some(bytes) = output.recv().await {
+                said.extend(bytes);
+            }
+        };
+        let ended = tokio::time::timeout(std::time::Duration::from_secs(60), listen).await;
+        let said = String::from_utf8_lossy(&said);
+        assert!(ended.is_ok(), "it did not end: {said}");
+        assert!(said.contains("42-97-xterm-256color"), "{said}");
+        assert_eq!(run.await.unwrap().unwrap(), Exit::Code(3));
+    }
+
     #[tokio::test(flavor = "multi_thread")]
     async fn closing_ends_the_shell() {
         let (send, input) = mpsc::unbounded_channel();
         let (run, mut output) = start((80, 24), input).unwrap();
         let run = tokio::spawn(run);
+        #[cfg(windows)]
+        send.send(Input::Bytes(HERE_IT_STARTS.to_vec())).unwrap();
         output.recv().await.unwrap();
         send.send(Input::HangUp).unwrap();
         let drain = async { while output.recv().await.is_some() {} };

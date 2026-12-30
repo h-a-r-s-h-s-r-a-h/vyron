@@ -124,9 +124,9 @@ test('editing the env file offers a restart', async ({ page }) => {
   await expect(card(page)).toContainText('.env lacks QUEUE');
   await card(page).getByRole('button', { name: 'Edit .env' }).click();
   await page.locator('.cm-content').click();
-  await page.keyboard.press('Control+End');
+  await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.type('QUEUE=redis');
-  await page.keyboard.press('Control+s');
+  await page.keyboard.press('ControlOrMeta+s');
   await page.getByRole('button', { name: 'Restart now' }).click();
   await expect.poll(async () => (await asked(page)).at(-1)?.['id']).toBe('c3');
 });
@@ -149,7 +149,7 @@ test('a project is changed, used from the palette and removed', async ({ page })
   await expect(card(page).getByRole('button', { name: 'Warm up' })).toBeVisible();
 
   // Nothing is asked any more.
-  await page.keyboard.press('Control+k');
+  await page.keyboard.press('ControlOrMeta+k');
   await page.getByRole('combobox').fill('site deploy');
   await page.keyboard.press('Enter');
   await expect(status(page)).toContainText('Deploy finished');

@@ -31,7 +31,7 @@ test('the palette opens, searches and runs a command with the keyboard alone', a
   page,
 }, info) => {
   await open(page);
-  await page.keyboard.press('Control+k');
+  await page.keyboard.press('ControlOrMeta+k');
   await expect(page.getByRole('combobox')).toBeFocused();
   await shot(page, info, 'palette.png');
   await page.keyboard.type('github');

@@ -9,7 +9,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const dialog = (page: Page) => page.getByRole('dialog');
 
 async function palette(page: Page, text: string) {
-  await page.keyboard.press('Control+k');
+  await page.keyboard.press('ControlOrMeta+k');
   await page.keyboard.type(text);
 }
 
@@ -30,7 +30,7 @@ test('the shortcuts sheet opens with a question mark, but not while typing', asy
   page,
 }, info) => {
   await connected(page);
-  await page.keyboard.press('Control+k');
+  await page.keyboard.press('ControlOrMeta+k');
   await page.keyboard.type('?');
   await expect(page.getByRole('combobox')).toHaveValue('?');
   await page.keyboard.press('Escape');
@@ -156,7 +156,7 @@ test('the first steps lead from a server to a project and then go away', async (
 
 test('updates are only offered by a build that knows where they are', async ({ page }) => {
   const open = async () => {
-    await page.keyboard.press('Control+k');
+    await page.keyboard.press('ControlOrMeta+k');
     await page.keyboard.type('about');
     await page.keyboard.press('Enter');
   };
