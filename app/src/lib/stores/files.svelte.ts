@@ -236,11 +236,14 @@ class Files {
 
   /** The files of a server. They stay as they were when the user looks at something else. */
   pane(server: string): FilePane {
-    let pane = this.#panes.get(server);
-    if (!pane) {
+    const known = this.#panes.get(server);
+    if (known) return known;
+    // Not owned by the component that asks first, or it would stop working with it.
+    let pane!: FilePane;
+    $effect.root(() => {
       pane = new FilePane(server);
-      this.#panes.set(server, pane);
-    }
+    });
+    this.#panes.set(server, pane);
     return pane;
   }
 
