@@ -16,8 +16,20 @@ A database on another machine: press **Add** and enter the address **as the serv
 
 ## Open it in Adminer
 
-Press **Open in Adminer**. A window opens with the address and the user filled in. Type the password there: VYRON never puts it
-into a web address.
+Press **Open in Adminer**. A window opens on your databases, already logged in: look at the tables and edit them there. VYRON
+uses the first login it has:
+
+1. the one you saved for this database under **Login**,
+2. for a container, the one the container was started with,
+3. for a database of the server itself, the user and password of the **server**. When it fits, VYRON remembers it for this
+   database.
+
+When none fits, VYRON asks for a user and a password **once**, saves them in the encrypted vault, and opens Adminer. This is
+needed when you log in to the server with a key and no login was saved. **Administrator of the server** has no password, so
+Adminer cannot use it.
+
+The password never appears in a web address, and the window never gets it: VYRON fills in the login form itself, through the SSH
+connection, and hands the window only the finished session.
 
 What happens on the server:
 
@@ -82,6 +94,7 @@ For a container: **Docker →** right-click it **→ Open port … in the browse
 | *This server allows no tunnels* | set `AllowTcpForwarding yes` in `/etc/ssh/sshd_config` and reload SSH |
 | *Port … of this computer is already used* | choose another port, or leave it empty |
 | *The database did not accept the login* | press **Login** and check user and password |
+| Adminer asks for a login every time | press **Login** and save a user of the database with a password; Adminer refuses empty passwords |
 | *Containers could not be looked at* | press **Use sudo for them** |
 | the backup program is older than the database | install the matching client, such as `postgresql-client-18` |
 | a port for other computers is reachable only on the server | set `GatewayPorts clientspecified` in the SSH server |

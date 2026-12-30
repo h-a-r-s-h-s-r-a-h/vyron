@@ -7,6 +7,8 @@
 - **Dock:** the **+** button opens one on the server you look at. The arrow beside it lists other servers and the `tmux` and
   `screen` sessions you can join.
 
+- **On this computer:** the arrow button, then **New terminal on this computer**. It needs no server.
+
 **Go here in the terminal** (menu of a folder) moves the terminal you already have to that folder.
 
 ## Keys

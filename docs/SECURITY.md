@@ -65,9 +65,13 @@ Only the window `main` ([ARCHITECTURE.md](ARCHITECTURE.md)).
 
 - Ports that VYRON opens on this computer listen on `127.0.0.1` only.
 - The window of Adminer shows a page of the server. It may call no command of VYRON, cannot leave its address, opens no other
-  window and keeps no cookies.
+  window and keeps its cookies only while it is open.
 - Adminer listens on `127.0.0.1` of the server. While its window is open, other users **of that server** can reach its login page;
   they still need the password of the database.
+- VYRON logs in to Adminer from the core. The password goes through the SSH tunnel to Adminer on the server; the window and the
+  interface get only the cookies of that session, and the session ends with Adminer.
+- For a database on the server itself without a login of its own, the user and password of the server are tried. They are sent to
+  no other machine and to no container.
 - Passwords of databases are in the vault. On the server they are only in the environment of the program that needs them.
 
 ## Changes to the system
@@ -78,6 +82,15 @@ Only the window `main` ([ARCHITECTURE.md](ARCHITECTURE.md)).
 - Restarting and shutting down need the name of the server, typed, whatever the settings say.
 - Each value of a snippet is quoted as one word. Values are not logged. While the command runs, others on the server may see them
   in the list of programs: use the vault and the environment of your app for real secrets.
+
+- System files opened from the pages under **More** are read and written with sudo. The editor says so.
+- Copying between two servers goes through this computer. No server gets a login of the other.
+
+## This computer
+
+- A terminal on this computer runs as your user, like any other terminal program. It opens only while the vault is open.
+- The updater is switched off. With a key and an address ([guides/RELEASE.md](guides/RELEASE.md)) it asks only when you click, and
+  installs nothing whose signature does not match.
 
 ## How this is tested
 

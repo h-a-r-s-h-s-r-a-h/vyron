@@ -20,10 +20,13 @@ something, start with the table below.
 | change a web server, certificates, cron, the firewall, install updates | [guides/SYSTEM.md](guides/SYSTEM.md) |
 | save commands and run them on several servers | [guides/SNIPPETS.md](guides/SNIPPETS.md) |
 | set a master password, back up, move to another computer | [guides/VAULT.md](guides/VAULT.md) |
+| use the keyboard, see all keys | [guides/KEYBOARD.md](guides/KEYBOARD.md) |
 | set up a machine to build VYRON | [guides/SETUP.md](guides/SETUP.md) |
 | run the checks, commit, add a command | [guides/DEVELOPMENT.md](guides/DEVELOPMENT.md) |
 | start, use or clean up the Docker test rig | [guides/TEST_RIG.md](guides/TEST_RIG.md) |
 | understand why a commit was refused | [guides/RULE0.md](guides/RULE0.md) |
+| make a release, sign it, switch on updates | [guides/RELEASE.md](guides/RELEASE.md) |
+| see how fast it is and measure again | [PERFORMANCE.md](PERFORMANCE.md) |
 | replace the logo, re-check the mark, rebuild icons | [guides/BRAND.md](guides/BRAND.md) |
 | know why something was decided | [DECISIONS.md](DECISIONS.md) |
 | know which library versions and APIs are in use | [TECH_NOTES.md](TECH_NOTES.md) |
@@ -57,6 +60,7 @@ something, start with the table below.
 | Document | Contents |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the parts fit together |
+| [PERFORMANCE.md](PERFORMANCE.md) | Speed, memory and size against the budgets, and how they are measured |
 | [SECURITY.md](SECURITY.md) | How your data is protected, and the limits |
 | [REMOTE_COMMANDS.md](REMOTE_COMMANDS.md) | Rules for remote scripts, GNU versus BusyBox differences, and every command per feature |
 

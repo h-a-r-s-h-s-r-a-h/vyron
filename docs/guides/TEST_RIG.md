@@ -34,13 +34,13 @@ authorised for that user and handed to the test. No key is ever stored in the re
 ### Server with databases
 
 `databases()` starts a Debian SSH server on which MariaDB, PostgreSQL and PHP are installed as services. Both have the user
-`vyron` with the password `vyron-db-pw` and the database `vyrondb`. `docker_on_disk()` is the server with its own Docker engine,
+`vyron` with the password `vyron-db-pw` and the database `vyrondb`. Redis runs there with the same password. `docker_on_disk()` is the server with its own Docker engine,
 with room for large images; `load_image("postgres:18-alpine")` hands it an image of this computer.
 
 ### Server with systemd
 
 `systemd()` starts a Debian SSH server on which systemd runs as the first process, without a privileged container. It has nginx,
-PHP-FPM, cron, certbot, needrestart, Supervisor and PM2; Apache, Caddy, ufw and firewalld are there but switched off; and three units of its own: `ticker.service` writes
+PHP-FPM, fail2ban, network tools, cron, certbot, needrestart, Supervisor and PM2; Apache, Caddy, ufw and firewalld are there but switched off; and three units of its own: `ticker.service` writes
 a line every second, `broken.service` always fails, `nightly.timer` runs at three in the morning.
 
 ### Git server
@@ -149,6 +149,21 @@ docker exec -it vyron-test-manual sh
 docker rm -f vyron-test-manual
 docker rmi vyron-test/debian-ssh:manual
 ```
+
+### Drive the real app against it
+
+This starts the built app on a virtual screen, connects to the server with the keyboard, visits every view, edits a file, and
+saves a picture of each step.
+
+```sh
+# the address of the container, not of a published port
+docker inspect vyron-test-manual --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'
+
+node scripts/desktop/run.mjs xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session \
+  sh scripts/desktop/server-check.sh target/desktop/release/vyron-app target/pictures <address>
+```
+
+Use it only with a container of the rig. The server with databases needs `docker run -d -i`: it lives while its input is open.
 
 ## 7. See and remove everything the rig created
 

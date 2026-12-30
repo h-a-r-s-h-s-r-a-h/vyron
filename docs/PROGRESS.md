@@ -41,12 +41,12 @@ Consequences, stated once and referred to below:
 | 6 | Projects, commands, deploy, history, rollback | **Done on Linux**; real frameworks and macOS/Windows not run |
 | 7 | Overview metrics, spikes, processes, ports, fleet home | **Done on Linux**; macOS and Windows not run |
 | 8 | Docker | **Done on Linux**; macOS and Windows not run |
-| 9 | Tunnels, database, backups | **Done on Linux**; the Adminer window in the running app and macOS/Windows not run |
+| 9 | Tunnels, database, backups | **Done on Linux**; macOS and Windows not run |
 | 10 | Services, PM2, logs | Done on Linux |
 | 11 | Web server, certificates, cron, firewall, packages, power, snippets | Done on Linux |
 | 12 | Researched additions | Done on Linux |
-| 13 | Polish | Not started |
-| 14 | Final gap check, packaging, release, user docs | Not started |
+| 13 | Polish | **Done on Linux**, except memory: 464 MB with one terminal instead of 250 MB |
+| 14 | Final gap check, packaging, release, user docs | **Done on Linux**, except the size of the AppImage; workflows never run |
 
 ---
 
@@ -120,7 +120,7 @@ not notice. They now fail on any page error (confirmed by putting the bug back: 
 Not verified:
 
 - **The brief's own condition, "builds and launches on all three systems in CI", is not met.** The workflows are written and
-  parse, but have never run: nothing is pushed without the owner asking. The versions of the actions they use were not checked.
+  parse, but have never run: nothing is pushed without the owner asking. The versions of the actions they use were checked in milestone 14.
 - 150% and 200% scaling. Installing the packages. Single instance and remembered window position.
 
 Over budget (section 9 of the brief), to be handled in milestone 13:
@@ -313,7 +313,11 @@ Checked on 30 December 2026. Guide: `docs/guides/DATABASES.md`.
 | Adminer asks no other website | the page in Chrome: one request without the script of the window, none with it |
 | The tabs at four window sizes | `e2e/databases.spec.ts`; screenshots looked at for 800 and 1280 |
 
-Not verified: the Adminer window itself in the running app (WebKit, downloads from it); the download of the Adminer file on a
+Checked again after VYRON learned to log in to Adminer itself (D-065): `tests/databases.rs` with the login of the server, of a
+container and a saved one; and in the built app against a test server: opened without typing a login, asked once when none fits,
+a table made in the window was in the database, closing the window ended Adminer on the server.
+
+Not verified: downloads from the Adminer window; the download of the Adminer file on a
 server with PHP only (the test puts the file there); the 30 idle minutes in real time (only the rule); MongoDB and Redis with
 their own programs; databases larger than a few kilobytes.
 
@@ -379,10 +383,60 @@ none); a wrong clock; denials of SELinux or AppArmor; a broken fstab; shrinking 
 
 ---
 
+## Milestone 13: Polish — done on Linux, one budget missed
+
+Checked on 30 December 2026. Guides: `docs/guides/KEYBOARD.md`, `docs/guides/TERMINAL.md`. Numbers: `docs/PERFORMANCE.md`.
+
+| Item | Verified how |
+|---|---|
+| Palette for servers, paths, tabs, views, bookmarks, snippets; list of shortcuts | `e2e/polish.spec.ts` |
+| First steps: shown once, can be shown again | `e2e/polish.spec.ts` |
+| Terminal on this computer | unit tests of the core with a real shell; `e2e/polish.spec.ts` for the interface |
+| Accessibility: every view against the rules of axe; contrast of 59 colour pairs | `e2e/polish.spec.ts`, `scripts` in `pnpm check` |
+| Scaling of 150% and 200%, small windows | `e2e/polish.spec.ts` |
+| Start, click, keystroke, listing, transfers, cost of the metrics | measured, see `PERFORMANCE.md` |
+| Memory of the whole app under 250 MB | **missed**: 464 MB with one terminal. An empty page of the same web engine needs 122 MB here |
+| The built app with a real test server | `scripts/desktop/server-check.sh`: host key, every view, edit and save, terminal; pictures looked at |
+
+Found in the built app and corrected: an opened file did not get the keyboard, a path with a dot did not offer editing first, and
+menus and tick boxes were drawn grey by the web engine.
+
+---
+
+## Milestone 14: Final gap check, packages, release, guides — done on Linux
+
+Checked on 30 December 2026. Guide: `docs/guides/RELEASE.md`.
+
+| Item | Verified how |
+|---|---|
+| Final comparison with other tools | `RESEARCH.md` |
+| `.deb` 8.0 MB, `.rpm` 8.7 MB | built. The app from the build was used; the packages were not installed |
+| AppImage under the budget | **missed**: 95 MB, because it brings the web engine |
+| Updater: signed, only when asked, off without a key | unit tests and `e2e/polish.spec.ts`; never with a real key |
+| Workflows | written and read again with the current versions of the actions; **never run** |
+| Known weaknesses of dependencies | `pnpm audit --prod` and `cargo audit`: none. Three packages of the desktop shell are no longer maintained (`zbus_names`, `zvariant`, `zvariant_derive`) |
+| Guides, README with pictures | written; the commands in them were run on Linux |
+
+---
+
 ## Unverified or unfinished (running list)
 
 1. Everything on macOS and Windows: untested.
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. Milestones 13–14: see the table above.
+5. Two budgets are missed: memory of the whole app and size of the AppImage (`PERFORMANCE.md`).
+6. In the running app: locking by itself and on sleep, file pickers, dropping files, notifications, input methods, the clipboard.
+7. Logins: SSH agent, a second factor after a key, old algorithms, import of a real `~/.ssh/config`.
+8. Git: tokens at real hosts, submodules with content. Projects: the proposed commands with real frameworks.
+9. Installing the packages, and the warnings of the systems about unsigned builds.
+10. The updater with a real key: it is off until the owner makes one (`guides/RELEASE.md`).
+11. Screen readers with a person who uses one. Rules and names are checked by a program only.
+12. What each milestone lists under "Not verified".
+
+Known limits:
+
+- BusyBox `find` cannot search for names that are not valid text, and such names cannot be copied to another server.
+- Terminals open again in their last folder only with bash and fish.
+- When the app locks in the middle of a deploy, a pull that comes later in it fails.
+- Alerts pause while the window is hidden.

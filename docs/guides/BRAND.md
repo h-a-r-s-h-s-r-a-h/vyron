@@ -4,7 +4,8 @@ Everything in `brand/` and how to rebuild or re-check it.
 
 | File | What it is | Used for |
 |---|---|---|
-| `brand/vyron-logo.png` | The owner's logo, 1536×1024: mark above the wordmark on a near-black indigo background | Splash and unlock screen, About dialog, README header |
+| `brand/vyron-logo.png` | The owner's logo, 1536×1024: mark above the wordmark on a near-black indigo background | README header; source of the next one |
+| `brand/vyron-logo-small.png` | The same picture at 768×512 | Splash and unlock screen, About dialog |
 | `brand/vyron-icon.svg`, `brand/vyron-icon-small.svg` | Generated app icon, large and small composition | Platform icons, favicon |
 | `brand/vyron-mark.svg` | Vector trace of the mark only (the folded V joined to the terminal frame with the `>_` prompt) | Sidebar mark, favicon, source of the app icon |
 
@@ -35,7 +36,9 @@ Do this whenever the owner supplies a new logo file.
 3. Do **not** copy the supplied file into the repository under any other name. If it sits in the project folder,
    add its name to `.git/info/exclude` (never to `.gitignore`) or delete it once step 1 is verified.
 
-4. If the artwork changed, redo the trace (section 2) and the icons (section 3).
+4. Make the smaller picture of the interface: `node scripts/brand/build-ui-logo.mjs`
+
+5. If the artwork changed, redo the trace (section 2) and the icons (section 3).
 
 ## 2. The mark (`brand/vyron-mark.svg`)
 

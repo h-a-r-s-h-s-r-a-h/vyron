@@ -326,3 +326,44 @@ TLS uses the certificates of the operating system.
 
 - **Decision:** the check-up explains and leads to the right place, it changes nothing.
 - **Reason:** switching off passwords or closing ports with one click can lock the owner out.
+
+## D-059 — The local shell uses `portable-pty` (2026-12-30)
+
+- **Decision:** a terminal on this computer uses `portable-pty` 0.9.
+- **Reason:** it covers Linux, macOS and the ConPTY of Windows. Writing that ourselves needs unsafe code, which the project forbids.
+- **Note:** inside an AppImage, the variables that point to the libraries of the AppImage are taken out, or programs would break.
+
+## D-060 — `@axe-core/playwright` for tests (2026-12-30)
+
+- **Decision:** a development dependency that checks every view for accessibility. It is not part of the app.
+
+## D-061 — Uploads use packets of 128 KB (2026-12-30)
+
+- **Decision:** 16 writes of 128 KB at a time instead of 64 of 32 KB. The amount on the way stays 2 MB.
+- **Reason:** uploads reached 59 to 65% of `scp`; now about 82%. OpenSSH accepts 256 KB in all versions.
+- **Risk:** a different SFTP server without the `limits` extension may refuse them. None was tested.
+
+## D-062 — The updater exists but has no key (2026-12-30)
+
+- **Decision:** `tauri-plugin-updater` starts only when `tauri.conf.json` has a public key and an address.
+- **Reason:** the brief asks for it wired but disabled. Without both, no request can happen.
+
+## D-063 — The first steps are a bar, not a dialog (2026-12-30)
+
+- **Decision:** a bar above the dock names the next of three steps. A step is done when the thing exists.
+- **Reason:** a dialog would stand in front of what it explains.
+
+## D-064 — macOS builds are signed ad hoc (2026-12-30)
+
+- **Decision:** `signingIdentity: "-"` until there is a certificate; the workflow checks the result.
+- **Reason:** macOS calls a downloaded app with an incomplete signature "damaged" and offers no way to open it.
+
+## D-065 — VYRON logs in to Adminer itself (2026-12-30)
+
+- **Decision:** the core fills in the login form of Adminer through the tunnel and gives the window only the cookies of the
+  session. It uses the saved login of the database, then that of the container, and for a database of the server itself the user
+  and password of the server. Only when none fits does VYRON ask, once.
+- **Reason:** the owner wants to open a database and edit it without logging in twice. The brief had the password typed into
+  Adminer; its rules stay: no password in an address, and none sent to the interface.
+- **Limits:** the login of the server is tried only on the server it belongs to, and only at a database on the loopback address.
+  A login with a key has no password to try. Adminer refuses empty passwords.

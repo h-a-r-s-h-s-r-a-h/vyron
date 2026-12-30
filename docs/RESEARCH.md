@@ -387,3 +387,9 @@ nothing for cron, firewall or certificates that is missing here. No new candidat
 One search over the news of server panels of December 2026 (<https://webmin.com/changelog/>, <https://xcloud.host/changelog/>). It
 named nothing for disks, users or fail2ban that belongs in this version. Not taken over: checking whether fail2ban watches the
 port SSH really uses. That is on the roadmap.
+
+### Milestones 13 and 14, final check, 30 December 2026
+
+One search over the releases of SSH clients in December 2026 (<https://github.com/Termix-SSH/Termix/releases>,
+<https://github.com/binaricat/Netcatty/releases>). They named app lock, unpacking archives and local terminals, which are here. Not
+taken over: serial consoles, which the brief excludes. No new candidate.
