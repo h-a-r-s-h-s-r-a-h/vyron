@@ -29,6 +29,8 @@ pub(crate) struct Running {
     saved: bool,
     counts: Arc<Counts>,
     stop: CancellationToken,
+    /// Cancelled when the port on this computer is free again.
+    closed: CancellationToken,
 }
 
 /// Shared with every connection through the tunnel.
@@ -140,8 +142,12 @@ fn serve(
     target: Target,
     counts: Arc<Counts>,
     stop: CancellationToken,
+    closed: CancellationToken,
 ) {
     tokio::spawn(async move {
+        // Variables are dropped in reverse, so the port is free before this says so.
+        let _closed = closed.drop_guard();
+        let listener = listener;
         loop {
             let accepted = tokio::select! {
                 accepted = listener.accept() => accepted,
@@ -294,6 +300,7 @@ pub(crate) async fn passage(
         Target::Fixed(host.to_owned(), port),
         counts.clone(),
         stop.clone(),
+        CancellationToken::new(),
     );
     Ok(Passage {
         port: local,
@@ -315,6 +322,7 @@ async fn start(session: &Arc<Session>, tunnel: Tunnel, saved: bool) -> Result<()
         return Ok(());
     }
     let (counts, stop) = (Counts::new(), CancellationToken::new());
+    let closed = CancellationToken::new();
     let port = match &tunnel.route {
         Route::Local {
             local_port: port, ..
@@ -332,6 +340,7 @@ async fn start(session: &Arc<Session>, tunnel: Tunnel, saved: bool) -> Result<()
                 target,
                 counts.clone(),
                 stop.clone(),
+                closed.clone(),
             );
             port
         }
@@ -355,6 +364,7 @@ async fn start(session: &Arc<Session>, tunnel: Tunnel, saved: bool) -> Result<()
             started
                 .await
                 .map_err(|_| Error::new(ErrorCode::Disconnected, "The connection was lost."))??;
+            closed.cancel();
             *remote_port
         }
     };
@@ -370,6 +380,7 @@ async fn start(session: &Arc<Session>, tunnel: Tunnel, saved: bool) -> Result<()
         saved,
         counts,
         stop,
+        closed,
     };
     let id = running.tunnel.id.clone();
     if let Some(other) = take(&session.tunnels).insert(id, running) {
@@ -405,9 +416,11 @@ fn changed(session: &Session) {
     });
 }
 
-fn stop(session: &Session, id: &str) {
-    if let Some(running) = take(&session.tunnels).remove(id) {
+async fn stop(session: &Session, id: &str) {
+    let running = take(&session.tunnels).remove(id);
+    if let Some(running) = running {
         running.stop.cancel();
+        running.closed.cancelled().await;
         changed(session);
     }
 }
@@ -525,12 +538,12 @@ impl crate::core::Request for Request {
                     }
                     Ok(tunnel.id)
                 })?;
-                stop(session, &id);
+                stop(session, &id).await;
                 changed(session);
                 json(id)
             }
             Self::Delete { id } => {
-                stop(session, &id);
+                stop(session, &id).await;
                 session.core.update(|data| {
                     data.tunnels.retain(|tunnel| tunnel.id != id);
                     Ok(())
@@ -545,7 +558,7 @@ impl crate::core::Request for Request {
                 json(start(session, saved.ok_or_else(missing)?, true).await?)
             }
             Self::Stop { id } => {
-                stop(session, &id);
+                stop(session, &id).await;
                 json(())
             }
             Self::Open {
