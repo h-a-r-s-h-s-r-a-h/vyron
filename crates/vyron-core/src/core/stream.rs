@@ -110,6 +110,9 @@ enum Open {
         folder: Option<RemotePath>,
         #[serde(default)]
         attach: Option<Attach>,
+        /// A command the user saw and confirmed; the shell follows it.
+        #[serde(default)]
+        run: Option<String>,
         columns: u16,
         rows: u16,
     },
@@ -129,6 +132,11 @@ enum Open {
     Docker(docker::Open),
     /// A file, the journal, the kernel.
     Log(crate::logs::Open),
+    /// Renewing certificates.
+    Certificates(crate::web::Open),
+    /// A job of cron, run now.
+    CronJob(crate::cron::Open),
+    Snippet(crate::snippets::Open),
     /// A backup or restore.
     Database(databases::Open),
 }
@@ -255,6 +263,7 @@ impl Core {
             Open::Docker(request) => request.changes(),
             Open::Database(request) => request.changes(),
             Open::Log(_) => false,
+            Open::Certificates(request) => request.changes(),
             _ => true,
         };
         if changes {
@@ -265,10 +274,14 @@ impl Core {
             Open::Terminal {
                 folder,
                 attach,
+                run,
                 columns,
                 rows,
             } => {
-                let start = session.server().terminal_command;
+                let mut start = session.server().terminal_command;
+                if let Some(run) = run {
+                    start = format!("{start}\n{run}");
+                }
                 let script = terminal_script(folder.as_ref(), attach.as_ref(), &start)?;
                 session.log("Open a terminal", &script.to_text(), None, Instant::now());
                 let (run, from_server) = in_terminal(live, script, (columns, rows), input);
@@ -299,6 +312,21 @@ impl Core {
             Open::Log(request) => {
                 let stop = CancellationToken::new();
                 let (run, from_server) = request.command()?.start(session, stop.clone());
+                (run, from_server, Some(stop))
+            }
+            Open::Certificates(request) => {
+                let stop = CancellationToken::new();
+                let (run, from_server) = request.command().start(session, stop.clone());
+                (run, from_server, Some(stop))
+            }
+            Open::CronJob(request) => {
+                let stop = CancellationToken::new();
+                let (run, from_server) = request.command()?.start(session, stop.clone());
+                (run, from_server, Some(stop))
+            }
+            Open::Snippet(request) => {
+                let stop = CancellationToken::new();
+                let (run, from_server) = request.run(session, stop.clone(), input)?;
                 (run, from_server, Some(stop))
             }
             Open::Database(request) => {

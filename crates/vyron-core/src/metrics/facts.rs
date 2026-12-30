@@ -18,6 +18,14 @@ pub struct Facts {
     pub security: Option<usize>,
     pub reboot: bool,
     pub failed_units: Vec<String>,
+    /// Names of sites on this server and when their certificates end, in seconds since 1970.
+    pub certificates: Vec<Expiry>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Expiry {
+    pub name: String,
+    pub expires: i64,
 }
 
 fn word(line: &str, index: usize) -> Option<&str> {
@@ -76,6 +84,16 @@ impl Facts {
             updates,
             security,
             reboot: lines("reboot").contains(&"yes"),
+            certificates: lines("certificates")
+                .iter()
+                .filter_map(|line| {
+                    let (name, date) = line.split_once(' ')?;
+                    Some(Expiry {
+                        name: name.to_owned(),
+                        expires: crate::calendar::openssl_time(date)?,
+                    })
+                })
+                .collect(),
             failed_units: lines("units")
                 .iter()
                 .filter_map(|line| word(line, 0).map(str::to_owned))

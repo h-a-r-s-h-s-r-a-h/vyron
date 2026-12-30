@@ -12,7 +12,7 @@ use crate::error::{Error, ErrorCode, Result};
 use crate::secret::Secret;
 use crate::ssh::read_key;
 use crate::store::{
-    Auth, Data, GitAccount, GitAuth, Identity, Login, Project, Server, Sudo, TrustedKey,
+    Auth, Data, GitAccount, GitAuth, Identity, Login, Project, Server, Snippet, Sudo, TrustedKey,
     check_username, hide, restore,
 };
 use crate::transfer::Choice;
@@ -76,6 +76,13 @@ pub(super) enum Request {
         project: Box<Project>,
     },
     DeleteProject {
+        id: String,
+    },
+    /// Adds or changes a snippet.
+    SaveSnippet {
+        snippet: Snippet,
+    },
+    DeleteSnippet {
         id: String,
     },
     Activity {
@@ -166,15 +173,17 @@ fn home() -> Result<PathBuf> {
 
 impl super::Core {
     fn overview(&self) -> Result<Value> {
-        let (servers, identities, accounts, choices, projects) = self.data(|data| {
-            Ok::<_, Error>((
-                hide(&data.servers)?,
-                hide(&data.identities)?,
-                hide(&data.git_accounts)?,
-                json(&data.git_choices)?,
-                json(&data.projects)?,
-            ))
-        })??;
+        let (servers, identities, accounts, choices, projects, snippets) =
+            self.data(|data| {
+                Ok::<_, Error>((
+                    hide(&data.servers)?,
+                    hide(&data.identities)?,
+                    hide(&data.git_accounts)?,
+                    json(&data.git_choices)?,
+                    json(&data.projects)?,
+                    json(&data.snippets)?,
+                ))
+            })??;
         let mut states = serde_json::Map::new();
         for (id, session) in take(&self.0.sessions).iter() {
             states.insert(id.clone(), json(session.status())?);
@@ -185,6 +194,7 @@ impl super::Core {
             "git_accounts": accounts,
             "git_choices": choices,
             "projects": projects,
+            "snippets": snippets,
             "last_runs": self.history().last_runs().unwrap_or_default(),
             "states": states,
             "spikes": self.history().open_spikes().unwrap_or_default(),
@@ -240,6 +250,8 @@ impl super::Core {
             data.git_choices.retain(|choice| choice.server != id);
             data.tunnels.retain(|tunnel| tunnel.server != id);
             data.databases.retain(|database| database.server != id);
+            data.snippets
+                .retain(|snippet| snippet.server.as_deref() != Some(id));
             data.leftovers.retain(|leftover| leftover.server != id);
             let _ = self.history().clear_spikes(id);
             for project in data.projects.extract_if(.., |project| project.server == id) {
@@ -346,6 +358,22 @@ impl super::Core {
         Ok(id)
     }
 
+    fn save_snippet(&self, mut snippet: Snippet) -> Result<String> {
+        snippet.validate()?;
+        let id = self.update(|data| {
+            if snippet.id.is_empty() {
+                snippet.id = new_id();
+                data.snippets.push(snippet.clone());
+            } else {
+                let old = data.snippets.iter_mut().find(|old| old.id == snippet.id);
+                *old.ok_or_else(|| missing("snippet"))? = snippet.clone();
+            }
+            Ok(snippet.id)
+        })?;
+        self.emit(Event::ServersChanged);
+        Ok(id)
+    }
+
     fn import_ssh_config(&self, aliases: &[String]) -> Result<usize> {
         let home = home()?;
         let mut entries = sshconfig::load(&home)?;
@@ -392,6 +420,7 @@ impl super::Core {
                 legacy_algorithms: false,
                 notes: String::new(),
                 bookmarks: Vec::new(),
+                variables: Vec::new(),
             };
             server.validate()?;
             servers.push(server);
@@ -542,6 +571,15 @@ impl Request {
                 json(())
             }
             Self::SaveProject { project } => json(core.save_project(*project)?),
+            Self::SaveSnippet { snippet } => json(core.save_snippet(snippet)?),
+            Self::DeleteSnippet { id } => {
+                core.update(|data| {
+                    data.snippets.retain(|snippet| snippet.id != id);
+                    Ok(())
+                })?;
+                core.emit(Event::ServersChanged);
+                json(())
+            }
             Self::DeleteProject { id } => {
                 core.update(|data| {
                     data.projects.retain(|project| project.id != id);

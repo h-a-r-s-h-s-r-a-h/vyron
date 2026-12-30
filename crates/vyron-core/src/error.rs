@@ -87,6 +87,8 @@ pub enum ErrorCode {
     Busy,
     /// The server lacks what this needs.
     NotSupported,
+    /// A changed configuration was refused by the program it is for.
+    TestFailed,
 }
 
 impl ErrorCode {
@@ -125,6 +127,7 @@ impl ErrorCode {
             Self::GitDiverged => "git_diverged",
             Self::Busy => "busy",
             Self::NotSupported => "not_supported",
+            Self::TestFailed => "test_failed",
         }
     }
 }

@@ -186,12 +186,13 @@ async fn saving_loses_nothing() {
         let before = sum();
         let document = files(read()).await;
         assert_eq!(document["writable"], true);
-        let version = files(write(
+        let saved = files(write(
             document["text"].as_str().unwrap(),
             &document["version"],
         ))
         .await;
         assert_eq!(sum(), before);
+        let version = saved["version"].clone();
         assert_eq!(version, document["version"]);
 
         // Somebody else changes it: refused, nothing is lost, and overwriting on purpose works.

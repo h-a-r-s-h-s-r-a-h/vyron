@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 use crate::secret::Secret;
+use crate::store::Variable;
 
 /// How VYRON proves who the user is.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -99,6 +100,9 @@ pub struct Server {
     /// Folders the user marked.
     #[serde(default)]
     pub bookmarks: Vec<String>,
+    /// Values for the placeholders of snippets. Not for passwords.
+    #[serde(default)]
+    pub variables: Vec<Variable>,
 }
 
 fn default_keepalive() -> u16 {
@@ -116,7 +120,7 @@ pub struct TrustedKey {
 
 /// Checks what is typed as a host name or address. It never reaches a shell, but a clear
 /// message now is better than a confusing connection error later.
-pub(super) fn check_host(host: &str) -> Result<()> {
+pub(crate) fn check_host(host: &str) -> Result<()> {
     let allowed = |c: char| c.is_alphanumeric() || matches!(c, '.' | '-' | '_' | ':' | '%');
     if host.is_empty() || host.starts_with('-') || !host.chars().all(allowed) {
         return Err(
@@ -168,6 +172,15 @@ impl Server {
             return Err(Error::invalid_input(
                 "The container command must be docker, sudo docker or podman.",
             ));
+        }
+        for variable in &self.variables {
+            if !super::is_name(&variable.name) {
+                return Err(Error::invalid_input(format!(
+                    "“{}” cannot be the name of a variable.",
+                    variable.name
+                ))
+                .with_hint("Use letters, digits, - and _, beginning with a letter."));
+            }
         }
         Ok(())
     }

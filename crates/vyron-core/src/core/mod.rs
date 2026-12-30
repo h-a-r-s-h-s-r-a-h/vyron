@@ -317,6 +317,11 @@ impl Core {
         let session = self.session(server.unwrap_or_default())?;
         match area {
             "server" => dispatch::<session::Request>(&session, request).await,
+            "cron" => dispatch::<crate::cron::Request>(&session, request).await,
+            "firewall" => dispatch::<crate::firewall::Request>(&session, request).await,
+            "packages" => dispatch::<crate::packages::Request>(&session, request).await,
+            "snippets" => dispatch::<crate::snippets::Request>(&session, request).await,
+            "web" => dispatch::<crate::web::Request>(&session, request).await,
             "services" => dispatch::<crate::services::Request>(&session, request).await,
             "logs" => dispatch::<crate::logs::Request>(&session, request).await,
             "databases" => dispatch::<crate::databases::Request>(&session, request).await,

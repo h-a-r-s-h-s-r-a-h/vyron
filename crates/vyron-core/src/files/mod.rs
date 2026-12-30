@@ -327,6 +327,9 @@ pub(crate) enum Request {
         version: Option<String>,
         #[serde(default)]
         root: bool,
+        /// Tests the configuration of a web server, and puts the old one back when it is wrong.
+        #[serde(default)]
+        test: bool,
     },
     Versions {
         path: RemotePath,
@@ -633,9 +636,10 @@ impl crate::core::Request for Request {
                 text,
                 version,
                 root,
+                test,
             } => {
                 path.check()?;
-                json(edit::write(session, &path, &text, version.as_deref(), root).await?)
+                json(edit::write(session, &path, &text, version.as_deref(), root, test).await?)
             }
             Self::Versions { path } => json(
                 session

@@ -5,6 +5,7 @@ mod hidden;
 mod project;
 mod server;
 mod settings;
+mod snippet;
 mod tunnel;
 
 use serde::{Deserialize, Serialize};
@@ -16,9 +17,11 @@ use crate::secret::Secret;
 pub use git::{GitAccount, GitAuth, GitChoice};
 pub(crate) use hidden::{hide, restore};
 pub use project::{Command, Health, Project, Step, Work};
-pub(crate) use server::check_username;
 pub use server::{Auth, Identity, Login, Server, Sudo, TrustedKey};
+pub(crate) use server::{check_host, check_username};
 pub use settings::{AlertRule, Confirmations, Metric, PullMode, Settings};
+pub(crate) use snippet::is_name;
+pub use snippet::{Snippet, Variable};
 pub use tunnel::{Database, DatabaseLogin, Engine, Leftover, Route, Tunnel};
 
 /// Version of the content written by this build. Raise it together with a new
@@ -45,6 +48,8 @@ pub struct Data {
     #[serde(default)]
     pub projects: Vec<Project>,
     #[serde(default)]
+    pub snippets: Vec<Snippet>,
+    #[serde(default)]
     pub tunnels: Vec<Tunnel>,
     #[serde(default)]
     pub databases: Vec<Database>,
@@ -66,6 +71,7 @@ impl Default for Data {
             git_accounts: Vec::new(),
             git_choices: Vec::new(),
             projects: Vec::new(),
+            snippets: Vec::new(),
             tunnels: Vec::new(),
             databases: Vec::new(),
             leftovers: Vec::new(),

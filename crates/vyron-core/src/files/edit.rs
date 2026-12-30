@@ -5,6 +5,8 @@ use serde::Serialize;
 use super::{RemotePath, scripts};
 use crate::core::Session;
 use crate::error::{Error, ErrorCode, Result};
+use crate::ssh::Script;
+use crate::web::Kind;
 
 /// Larger files open read-only.
 const MAX_EDITABLE: u64 = 5 * 1024 * 1024;
@@ -22,6 +24,14 @@ pub(super) struct Document {
     /// Only the beginning is shown.
     truncated: bool,
     writable: bool,
+}
+
+/// What saving did.
+#[derive(Debug, Serialize)]
+pub(super) struct Saved {
+    version: String,
+    /// The program that found the new configuration right; it has not read it yet.
+    tested: Option<Kind>,
 }
 
 struct Found {
@@ -85,7 +95,8 @@ pub(super) async fn write(
     text: &str,
     version: Option<&str>,
     root: bool,
-) -> Result<String> {
+    test: bool,
+) -> Result<Saved> {
     if text.len() as u64 > MAX_EDITABLE {
         return Err(
             Error::invalid_input("The text is too large to be saved here.")
@@ -98,6 +109,7 @@ pub(super) async fn write(
         Err(error) if error.code == ErrorCode::Remote => None,
         Err(error) => return Err(error),
     };
+    let old = before.as_ref().map(|before| before.content.clone());
     if let (Some(before), Some(version)) = (&before, version)
         && before.version != version
     {
@@ -124,5 +136,39 @@ pub(super) async fn write(
         .output()
         .await?;
     let out = scripts::check("Save a file", output)?;
-    Ok(String::from_utf8_lossy(&out).trim().to_owned())
+    let version = String::from_utf8_lossy(&out).trim().to_owned();
+    // Only root may read all that belongs to a configuration.
+    let kind = Kind::of_file(&path.to_text()).filter(|_| test && root);
+    let Some(kind) = kind else {
+        return Ok(Saved {
+            version,
+            tested: None,
+        });
+    };
+    match kind.test(session).await {
+        Ok(_) => Ok(Saved {
+            version,
+            tested: Some(kind),
+        }),
+        Err(error) if error.code == ErrorCode::TestFailed => {
+            let script = match old.as_deref().map(std::str::from_utf8) {
+                Some(Ok(old)) => scripts::write(path, old, Some(&version))?,
+                // A new file.
+                _ => Script::new("rm -f --").args([path])?,
+            };
+            session
+                .job("Put a file back", script)
+                .log_as("write the old content to the file")
+                .root(root)
+                .limit(300)
+                .done()
+                .await?;
+            Err(error.with_hint("The old content was put back. Your text is still in the editor."))
+        }
+        // The program is not there; nothing can be said.
+        Err(_) => Ok(Saved {
+            version,
+            tested: None,
+        }),
+    }
 }

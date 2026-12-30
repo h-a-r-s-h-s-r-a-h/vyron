@@ -28,25 +28,31 @@
 //!   function ([`ssh::quote`]).
 //! - Nothing here talks to a real server in tests: tests use the rig in `vyron-testkit`.
 
+mod calendar;
 pub mod core;
+mod cron;
 mod databases;
 mod docker;
 pub mod error;
 mod files;
+mod firewall;
 mod git;
 pub mod history;
 mod logs;
 mod metrics;
+mod packages;
 mod processes;
 mod projects;
 mod redact;
 pub mod secret;
 mod services;
+mod snippets;
 pub mod ssh;
 pub mod store;
 mod transfer;
 mod tunnels;
 pub mod vault;
+mod web;
 
 pub use redact::Redactor;
 
