@@ -225,6 +225,8 @@ pub enum Flavor {
     Alpine,
     /// Alpine with a Docker daemon of its own and Podman.
     Docker,
+    /// Debian with MariaDB, PostgreSQL and PHP as services.
+    Databases,
 }
 
 /// A login that exists on the SSH test servers.
@@ -277,19 +279,38 @@ pub fn docker() -> Result<SshServer, RigError> {
     SshServer::start(Flavor::Docker)
 }
 
+/// Like [`docker`], with room for large images: they would not fit into memory.
+pub fn docker_on_disk() -> Result<SshServer, RigError> {
+    SshServer::start_with(Flavor::Docker, true)
+}
+
+/// Starts a fresh Debian SSH server that also runs MariaDB and PostgreSQL. Both have the user
+/// and database of [`Database`].
+pub fn databases() -> Result<SshServer, RigError> {
+    SshServer::start(Flavor::Databases)
+}
+
 impl SshServer {
     fn start(flavor: Flavor) -> Result<Self, RigError> {
+        Self::start_with(flavor, false)
+    }
+
+    fn start_with(flavor: Flavor, on_disk: bool) -> Result<Self, RigError> {
         prepare()?;
         let (kind, image_name) = match flavor {
             Flavor::Debian => ("debian", "debian-ssh"),
             Flavor::Alpine => ("alpine", "alpine-ssh"),
             Flavor::Docker => ("docker", "docker-ssh"),
+            Flavor::Databases => ("databases", "database-ssh"),
         };
         let image = docker::ensure_image(image_name)?;
         let mut options = vec!["-p".to_owned(), "127.0.0.1::22".to_owned()];
         if flavor == Flavor::Docker {
-            // In memory, so that nothing is left behind.
-            options.extend(["--privileged", "--tmpfs", "/var/lib/docker"].map(str::to_owned));
+            options.push("--privileged".to_owned());
+            if !on_disk {
+                // Faster, and nothing waits for the disk of this computer.
+                options.extend(["--tmpfs", "/var/lib/docker"].map(str::to_owned));
+            }
         }
         let container = Container::start(kind, &image, &options, &[])?;
         let port = container.host_port(22)?;
@@ -334,6 +355,34 @@ impl SshServer {
         self.container.exec(Some(user), script)
     }
 
+    /// Gives an image of this computer to the server's own Docker daemon, which so needs no
+    /// internet. It is fetched when this computer does not have it yet.
+    pub fn load_image(&self, image: &str) -> Result<(), RigError> {
+        ensure_pulled(image)?;
+        let mut save = Command::new("docker")
+            .args(["save", image])
+            .stdout(Stdio::piped())
+            .spawn()?;
+        let content = save
+            .stdout
+            .take()
+            .ok_or_else(|| RigError::Other("docker save has no output".to_owned()))?;
+        let load = Command::new("docker")
+            .args(["exec", "-i", &self.container.name, "docker", "load", "-q"])
+            .stdin(content)
+            .output()?;
+        save.wait()?;
+        if load.status.success() {
+            Ok(())
+        } else {
+            Err(RigError::Command {
+                command: format!("docker load {image}"),
+                status: load.status.code(),
+                stderr: String::from_utf8_lossy(&load.stderr).into_owned(),
+            })
+        }
+    }
+
     /// Generates a key pair on the server, authorises it for `user` and
     /// returns it. Nothing is written to the repository or the host.
     pub fn generate_key(
@@ -349,7 +398,7 @@ impl SshServer {
         };
         let pass = passphrase.unwrap_or("");
         let ppk = match (self.flavor, passphrase) {
-            (Flavor::Alpine | Flavor::Docker, _) => String::new(),
+            (Flavor::Alpine | Flavor::Docker | Flavor::Databases, _) => String::new(),
             (Flavor::Debian, None) => {
                 r#"puttygen "$dir/key" -O private -o "$dir/key.ppk""#.to_owned()
             }
@@ -663,6 +712,21 @@ impl Database {
     pub fn exec(&self, script: &str) -> Result<ExecOutput, RigError> {
         self.container.exec(None, script)
     }
+}
+
+/// A file of an image, for servers that would fetch it from the internet.
+pub fn file_of_image(image: &str, path: &str) -> Result<String, RigError> {
+    ensure_pulled(image)?;
+    docker::run(&[
+        "run",
+        "--rm",
+        "--label",
+        LABEL,
+        "--entrypoint",
+        "cat",
+        image,
+        path,
+    ])
 }
 
 fn ensure_pulled(image: &str) -> Result<(), RigError> {

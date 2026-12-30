@@ -399,7 +399,7 @@ async fn the_server_fetches_an_address() {
                     open F, "/tmp/www/data"; binmode F; { local $/; $d = <F> }
                     while ($c = $s->accept) { while (<$c>) { last } print $c "HTTP/1.0 200 OK\r\nContent-Length: 100000\r\n\r\n$d"; close $c }' >/dev/null 2>&1 &"#
             }
-            Flavor::Alpine | Flavor::Docker => {
+            Flavor::Alpine | Flavor::Docker | Flavor::Databases => {
                 r#"printf '#!/bin/sh\nread -r line\nprintf "HTTP/1.0 200 OK\\r\\nContent-Length: 100000\\r\\n\\r\\n"\ncat /tmp/www/data\nsleep 1\n' > /tmp/www/answer; chmod 755 /tmp/www/answer
                     nc -lk -s 127.0.0.1 -p 8099 -e /tmp/www/answer >/dev/null 2>&1 &"#
             }
