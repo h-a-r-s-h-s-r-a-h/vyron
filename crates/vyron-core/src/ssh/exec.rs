@@ -3,12 +3,13 @@
 use std::time::Duration;
 
 use russh::ChannelMsg;
+use tokio::io::{AsyncRead, AsyncReadExt as _};
 use tokio::sync::mpsc;
 use tokio::time::{Instant, sleep_until};
 use tokio_util::sync::CancellationToken;
 
 use super::connect::Connection;
-use super::script::{SUDO_REFUSED, Script};
+use super::script::{DATA_MARK, SUDO_REFUSED, Script};
 use crate::error::{Error, ErrorCode, Result};
 use crate::secret::Secret;
 
@@ -91,6 +92,13 @@ pub struct TerminalRun<'a> {
     pub output: mpsc::Sender<Vec<u8>>,
 }
 
+/// Content for a program on the server, sent after the script.
+pub(crate) struct Data {
+    pub content: Box<dyn AsyncRead + Send + Unpin>,
+    /// Sent after the content, only when all of it was read.
+    pub trailer: &'static [u8],
+}
+
 fn broken(error: impl std::fmt::Display) -> Error {
     Error::new(ErrorCode::Disconnected, "The connection was lost.").with_detail(error.to_string())
 }
@@ -112,29 +120,62 @@ impl Connection {
         elevation: &Elevation,
         limit: Option<Duration>,
         cancel: &CancellationToken,
+        on_chunk: impl FnMut(Chunk<'_>) + Send,
+    ) -> Result<Exit> {
+        self.run_with(script, None, elevation, limit, cancel, on_chunk)
+            .await
+    }
+
+    /// Like [`Self::run`]. The script finds `data` on its standard input.
+    pub(crate) async fn run_with(
+        &self,
+        script: &Script,
+        data: Option<Data>,
+        elevation: &Elevation,
+        limit: Option<Duration>,
+        cancel: &CancellationToken,
         mut on_chunk: impl FnMut(Chunk<'_>) + Send,
     ) -> Result<Exit> {
+        let with_data = data.is_some();
+        let mark = with_data.then_some(DATA_MARK);
         let elevated;
         let (script, with_password) = match elevation {
             Elevation::None => (script, false),
             Elevation::Sudo => {
-                elevated = script.with_sudo()?;
+                elevated = script.with_sudo(with_data)?;
                 (&elevated, false)
             }
             Elevation::SudoPassword(password) => {
-                elevated = script.with_sudo_password(password)?;
+                elevated = script.with_sudo_password(password, with_data)?;
                 (&elevated, true)
             }
         };
         let deadline = limit.map(|limit| Instant::now() + limit);
         let channel = self.handle.channel_open_session().await.map_err(broken)?;
-        channel.exec(true, "sh -s").await.map_err(broken)?;
+        channel
+            .exec(true, Script::receiver(mark)?.for_command_line())
+            .await
+            .map_err(broken)?;
         let (mut from_server, to_server) = channel.split();
 
-        let stdin = script.for_stdin();
+        let stdin = script.sent(mark);
         // Reading and writing at once: a long script and long output could block each other.
         let send = async {
             to_server.data(&stdin[..]).await?;
+            if let Some(mut data) = data {
+                let mut buffer = vec![0; 64 * 1024];
+                loop {
+                    // Without the end of the file the trailer is missing, and the script knows.
+                    let Ok(size) = data.content.read(&mut buffer).await else {
+                        return to_server.close().await;
+                    };
+                    if size == 0 {
+                        break;
+                    }
+                    to_server.data(&buffer[..size]).await?;
+                }
+                to_server.data(data.trailer).await?;
+            }
             to_server.eof().await
         };
         let receive = async {

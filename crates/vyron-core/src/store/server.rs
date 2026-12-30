@@ -116,7 +116,7 @@ pub struct TrustedKey {
 
 /// Checks what is typed as a host name or address. It never reaches a shell, but a clear
 /// message now is better than a confusing connection error later.
-fn check_host(host: &str) -> Result<()> {
+pub(super) fn check_host(host: &str) -> Result<()> {
     let allowed = |c: char| c.is_alphanumeric() || matches!(c, '.' | '-' | '_' | ':' | '%');
     if host.is_empty() || host.starts_with('-') || !host.chars().all(allowed) {
         return Err(

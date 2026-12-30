@@ -14,6 +14,8 @@
 //! | [`history`] | 2 | What VYRON did, kept in `history.sqlite` |
 //! | `files`, `transfer` | 3 | Files on the server, the editor, uploads and downloads |
 //! | `metrics`, `processes` | 7 | Live values, spikes, alerts, programs and ports |
+//! | `docker` | 8 | Containers, images, volumes, networks and stacks |
+//! | `tunnels`, `databases` | 9 | Tunnels, Adminer, backups |
 //! | [`secret`] | 2 | Text that is wiped from memory and never printed |
 //! | [`ssh`] | 2 | Connecting, logging in, checking host keys, running scripts |
 //! | [`store`] | 1 | What is inside the vault: settings now, servers and the rest later |
@@ -26,6 +28,7 @@
 //! - Nothing here talks to a real server in tests: tests use the rig in `vyron-testkit`.
 
 pub mod core;
+mod databases;
 mod docker;
 pub mod error;
 mod files;
@@ -39,6 +42,7 @@ pub mod secret;
 pub mod ssh;
 pub mod store;
 mod transfer;
+mod tunnels;
 pub mod vault;
 
 pub use redact::Redactor;

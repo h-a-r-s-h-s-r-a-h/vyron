@@ -1,7 +1,7 @@
 //! One command on a server, with everything that belongs to it: rights, time limit, log entry.
 
 use std::io::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use tokio_util::sync::CancellationToken;
@@ -9,14 +9,17 @@ use tokio_util::sync::CancellationToken;
 use super::Session;
 use crate::error::{Error, ErrorCode, Result};
 use crate::history::{Activity, now};
-use crate::ssh::{Chunk, Elevation, Exit, Output, Script};
+use crate::ssh::{Chunk, Data, Elevation, Exit, Output, Script};
 
 const DEFAULT_LIMIT: Duration = Duration::from_secs(60);
 /// Longer scripts are cut in the activity log.
 const MAX_LOGGED: usize = 4000;
 
 /// Built with [`Session::job`].
-#[derive(Debug)]
+#[allow(
+    missing_debug_implementations,
+    reason = "holds a reader, and nobody prints a job"
+)]
 #[must_use = "a job does nothing until it is run"]
 pub struct Job<'a> {
     session: &'a Session,
@@ -27,6 +30,7 @@ pub struct Job<'a> {
     once: bool,
     shown: Option<&'a str>,
     cancel: CancellationToken,
+    data: Option<Data>,
 }
 
 /// What a failed command said, for the user.
@@ -68,6 +72,7 @@ impl<'a> Job<'a> {
             once: false,
             shown: None,
             cancel: CancellationToken::new(),
+            data: None,
         }
     }
 
@@ -104,6 +109,12 @@ impl<'a> Job<'a> {
         self
     }
 
+    /// Content the script finds on its standard input.
+    pub(crate) fn data(mut self, data: Data) -> Self {
+        self.data = Some(data);
+        self
+    }
+
     /// Runs and passes output on as it arrives.
     pub async fn stream(self, on_chunk: impl FnMut(Chunk<'_>) + Send) -> Result<Exit> {
         let live = self.session.live()?;
@@ -115,7 +126,14 @@ impl<'a> Job<'a> {
         let started = Instant::now();
         let result = live
             .connection
-            .run(&self.script, &elevation, self.limit, &self.cancel, on_chunk)
+            .run_with(
+                &self.script,
+                self.data,
+                &elevation,
+                self.limit,
+                &self.cancel,
+                on_chunk,
+            )
             .await;
         if matches!(&result, Err(error) if error.code == ErrorCode::SudoRefused) {
             self.session.forget_sudo_password();
@@ -186,6 +204,16 @@ impl<'a> Job<'a> {
 
     /// Writes the output to a file on this computer. Returns how many bytes there were.
     pub async fn to_file(self, path: &Path) -> Result<u64> {
+        self.to_file_with(path, |_| {}).await
+    }
+
+    /// Like [`Self::to_file`], and tells how many bytes there are so far. A file that is
+    /// already there is replaced only when everything went well.
+    pub async fn to_file_with(
+        self,
+        path: &Path,
+        mut progress: impl FnMut(u64) + Send,
+    ) -> Result<u64> {
         let action = self.action;
         let local = |error: std::io::Error| {
             Error::new(
@@ -194,7 +222,10 @@ impl<'a> Job<'a> {
             )
             .with_detail(error.to_string())
         };
-        let mut file = std::io::BufWriter::new(std::fs::File::create(path).map_err(local)?);
+        let mut part = path.as_os_str().to_owned();
+        part.push(".part");
+        let part = PathBuf::from(part);
+        let mut file = std::io::BufWriter::new(std::fs::File::create(&part).map_err(local)?);
         let (mut size, mut err, mut broken) = (0, Vec::new(), None);
         let stop = self.cancel.child_token();
         let job = self.cancel(&stop);
@@ -202,6 +233,7 @@ impl<'a> Job<'a> {
             .stream(|chunk| match chunk {
                 Chunk::Out(data) if broken.is_none() => {
                     size += data.len() as u64;
+                    progress(size);
                     if let Err(error) = file.write_all(data) {
                         broken = Some(error);
                         stop.cancel();
@@ -215,7 +247,11 @@ impl<'a> Job<'a> {
         let result = match (broken, exit) {
             (Some(error), _) => Err(local(error)),
             (None, Err(error)) => Err(error),
-            (None, Ok(exit)) if exit.is_success() => file.flush().map(|()| size).map_err(local),
+            (None, Ok(exit)) if exit.is_success() => file
+                .flush()
+                .and_then(|()| std::fs::rename(&part, path))
+                .map(|()| size)
+                .map_err(local),
             (None, Ok(exit)) => Err(failure(
                 action,
                 &Output {
@@ -226,7 +262,7 @@ impl<'a> Job<'a> {
             )),
         };
         if result.is_err() {
-            let _ = std::fs::remove_file(path);
+            let _ = std::fs::remove_file(&part);
         }
         result
     }

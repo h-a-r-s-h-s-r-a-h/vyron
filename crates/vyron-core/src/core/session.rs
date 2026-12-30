@@ -8,7 +8,7 @@ use std::time::Duration;
 use russh_sftp::client::SftpSession;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tokio::sync::{Notify, OnceCell};
+use tokio::sync::{Notify, OnceCell, watch};
 use tokio::time::sleep;
 use tokio_util::sync::CancellationToken;
 
@@ -21,7 +21,7 @@ use crate::ssh::{
     Target, connect,
 };
 use crate::store::{Auth, Data, Login, Server, Sudo, TrustedKey};
-use crate::{metrics, processes};
+use crate::{databases, metrics, processes, tunnels};
 
 /// Seconds between attempts to repair a lost connection; the last one repeats.
 const BACKOFF: [u64; 5] = [1, 2, 5, 10, 30];
@@ -90,6 +90,9 @@ pub struct Session {
     typed: Mutex<HashMap<String, Secret>>,
     pub(crate) metrics: metrics::State,
     pub(crate) processes: Mutex<processes::Times>,
+    pub(crate) tunnels: Mutex<HashMap<String, tunnels::Running>>,
+    pub(crate) adminers: Mutex<Vec<databases::Adminer>>,
+    changes: watch::Sender<State>,
 }
 
 impl std::fmt::Debug for Session {
@@ -200,6 +203,9 @@ impl Session {
             typed: Mutex::default(),
             metrics: metrics::State::default(),
             processes: Mutex::default(),
+            tunnels: Mutex::default(),
+            adminers: Mutex::default(),
+            changes: watch::Sender::default(),
         }
     }
 
@@ -235,6 +241,7 @@ impl Session {
 
     fn set_status(&self, status: Status) {
         *take(&self.status) = status.clone();
+        self.changes.send_replace(status.state);
         self.core.emit(Event::Status {
             server: self.id(),
             status,
@@ -246,6 +253,11 @@ impl Session {
             state,
             ..Status::default()
         });
+    }
+
+    /// Tells whoever waits for the connection.
+    pub(crate) fn watch_state(&self) -> watch::Receiver<State> {
+        self.changes.subscribe()
     }
 
     /// The open connection.
@@ -376,6 +388,8 @@ impl Session {
             }
             // A newer task may already have taken over after a disconnect.
             if !stop.is_cancelled() {
+                tunnels::stop_all(&session);
+                databases::stop_all(&session).await;
                 *take(&session.running) = None;
                 *take(&session.target) = None;
                 session.set_status(last);
@@ -386,6 +400,9 @@ impl Session {
 
     /// Ends the connection and forgets what was only typed.
     pub async fn disconnect(&self) {
+        tunnels::stop_all(self);
+        // Without a connection they stay noted, and the next one stops them.
+        databases::stop_all(self).await;
         let stop = take(&self.running).take();
         if let Some(stop) = stop {
             stop.cancel();
@@ -414,6 +431,7 @@ impl Session {
             };
             let error = match result {
                 Ok(connection) => {
+                    let first = !was_connected;
                     (attempt, was_connected) = (0, true);
                     let live = Arc::new(Live {
                         connection: Arc::new(connection),
@@ -432,6 +450,10 @@ impl Session {
                                 server: session.id(),
                                 probe,
                             });
+                        }
+                        if first {
+                            databases::clean_up(&session).await;
+                            tunnels::start_automatic(&session).await;
                         }
                     });
                     tokio::select! {

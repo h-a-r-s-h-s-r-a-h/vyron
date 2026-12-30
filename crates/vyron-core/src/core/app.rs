@@ -238,6 +238,9 @@ impl super::Core {
         self.update(|data| {
             data.servers.retain(|server| server.id != id);
             data.git_choices.retain(|choice| choice.server != id);
+            data.tunnels.retain(|tunnel| tunnel.server != id);
+            data.databases.retain(|database| database.server != id);
+            data.leftovers.retain(|leftover| leftover.server != id);
             let _ = self.history().clear_spikes(id);
             for project in data.projects.extract_if(.., |project| project.server == id) {
                 let _ = self.history().clear_runs(&project.id, true);

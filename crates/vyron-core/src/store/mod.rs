@@ -5,6 +5,7 @@ mod hidden;
 mod project;
 mod server;
 mod settings;
+mod tunnel;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -18,6 +19,7 @@ pub use project::{Command, Health, Project, Step, Work};
 pub(crate) use server::check_username;
 pub use server::{Auth, Identity, Login, Server, Sudo, TrustedKey};
 pub use settings::{AlertRule, Confirmations, Metric, PullMode, Settings};
+pub use tunnel::{Database, DatabaseLogin, Engine, Leftover, Route, Tunnel};
 
 /// Version of the content written by this build. Raise it together with a new
 /// entry in [`MIGRATIONS`].
@@ -42,6 +44,12 @@ pub struct Data {
     pub git_choices: Vec<GitChoice>,
     #[serde(default)]
     pub projects: Vec<Project>,
+    #[serde(default)]
+    pub tunnels: Vec<Tunnel>,
+    #[serde(default)]
+    pub databases: Vec<Database>,
+    #[serde(default)]
+    pub leftovers: Vec<Leftover>,
     /// Encrypts content in `history.sqlite`. Created when it is first needed.
     #[serde(default)]
     pub history_key: Option<Secret>,
@@ -58,6 +66,9 @@ impl Default for Data {
             git_accounts: Vec::new(),
             git_choices: Vec::new(),
             projects: Vec::new(),
+            tunnels: Vec::new(),
+            databases: Vec::new(),
+            leftovers: Vec::new(),
             history_key: None,
         }
     }

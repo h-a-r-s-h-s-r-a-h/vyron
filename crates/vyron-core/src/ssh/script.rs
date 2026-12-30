@@ -52,6 +52,26 @@ pub(super) const SUDO_REFUSED: i32 = 97;
 /// Marks where the script starts in what is sent through `sudo`.
 const MARK: &str = "--vyron-script--";
 
+/// Marks the end of the script when data for it follows.
+pub(super) const DATA_MARK: &str = "--vyron-data--";
+
+/// The same for a script inside a script. One mark for both would end the outer one too early.
+const INNER_DATA_MARK: &str = "--vyron-inner-data--";
+
+/// Reads a script line by line up to the mark, so that the rest of the input is left for it.
+/// `sh -s` would swallow the beginning of the data. Runs nothing when the mark never comes.
+const READ_SCRIPT: [&str; 2] = [
+    "script=
+while :; do
+  IFS= read -r line || exit 1
+  [ \"$line\" = ",
+    " ] && break
+  script=\"$script$line
+\"
+done
+eval \"$script\"",
+];
+
 /// Shell text under construction. Wiped from memory when dropped, because values may be secret.
 #[derive(Clone, Default)]
 pub struct Script(Zeroizing<Vec<u8>>);
@@ -175,15 +195,45 @@ impl Script {
         Self::new("{\n").push(&self.0).text("\n} </dev/null\n").0
     }
 
+    /// What is sent to [`Self::receiver`].
+    pub(super) fn sent(&self, mark: Option<&'static str>) -> Zeroizing<Vec<u8>> {
+        if let Some(mark) = mark {
+            let script = self.clone().text("\n").text(mark).text("\n");
+            script.0
+        } else {
+            self.for_stdin()
+        }
+    }
+
+    /// The program that takes a script from its standard input. Always the same text.
+    ///
+    /// # Errors
+    /// Never.
+    pub(super) fn receiver(mark: Option<&'static str>) -> Result<Self> {
+        if let Some(mark) = mark {
+            let [before, after] = READ_SCRIPT;
+            Self::new("sh -c ").script(&Self::new(before).text(mark).text(after))
+        } else {
+            Ok(Self::new("sh -s"))
+        }
+    }
+
+    pub(super) fn for_command_line(&self) -> Vec<u8> {
+        self.0.to_vec()
+    }
+
     /// Runs this script as root without a password.
     ///
     /// # Errors
     /// When the script contains a NUL character.
-    pub(super) fn with_sudo(&self) -> Result<Self> {
-        let inner = Self::default().push(&self.for_stdin());
-        Ok(Self::new("printf %s ")
+    pub(super) fn with_sudo(&self, with_data: bool) -> Result<Self> {
+        let mark = with_data.then_some(INNER_DATA_MARK);
+        let inner = Self::default().push(&self.sent(mark));
+        Ok(Self::new("{ printf %s ")
             .script(&inner)?
-            .text(" | sudo -n -- sh -s"))
+            .text(if with_data { "; cat; }" } else { "; }" })
+            .text(" | sudo -n -- ")
+            .then(&Self::receiver(mark)?))
     }
 
     /// Runs this script as root. Neither the password nor the script appears in the argument
@@ -195,14 +245,17 @@ impl Script {
     ///
     /// # Errors
     /// When the password or the script contains a NUL character.
-    pub(super) fn with_sudo_password(&self, password: &Secret) -> Result<Self> {
+    pub(super) fn with_sudo_password(&self, password: &Secret, with_data: bool) -> Result<Self> {
         if password.expose().contains('\n') {
             return Err(Error::invalid_input("The sudo password must be one line."));
         }
-        let inner = Self::default().push(&self.for_stdin());
+        let mark = with_data.then_some(INNER_DATA_MARK);
+        let inner = Self::default().push(&self.sent(mark));
         let reader = Self::new("while IFS= read -r line; do [ \"$line\" = ")
             .text(MARK)
-            .text(" ] && exec sh -s; done; exit 1");
+            .text(" ] && exec ")
+            .then(&Self::receiver(mark)?)
+            .text("; done; exit 1");
         Self::new("p=")
             .arg(password.expose())?
             .text("\nif ! printf '%s\\n' \"$p\" | sudo -S -p '' -v >/dev/null 2>&1; then exit 97; fi\n")
@@ -210,6 +263,7 @@ impl Script {
             .text(MARK)
             .text("; printf %s ")
             .script(&inner)?
+            .text(if with_data { "; cat" } else { "" })
             .text("; } | sudo -S -p '' -- sh -c ")
             .script(&reader)
     }

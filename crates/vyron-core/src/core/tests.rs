@@ -1,5 +1,7 @@
 use super::*;
-use crate::store::{Auth, GitAccount, GitAuth, Identity, Login, Server, hide};
+use crate::store::{
+    Auth, Database, DatabaseLogin, Engine, GitAccount, GitAuth, Identity, Login, Server, hide,
+};
 
 /// A new kind of secret must be added to the hidden fields, the redaction and this test.
 #[test]
@@ -56,6 +58,19 @@ fn every_secret_is_hidden_and_redacted() {
             avatar: None,
         });
     }
+    data.databases.push(Database {
+        id: "d".into(),
+        server: "s".into(),
+        name: "n".into(),
+        engine: Engine::Mysql,
+        container: String::new(),
+        host: "h".into(),
+        port: 1,
+        login: DatabaseLogin::Password {
+            username: "u".into(),
+            password: marked(9),
+        },
+    });
     let shown = hide(&data).unwrap().to_string();
     assert!(!shown.contains("SENTINEL"), "{shown}");
     let everything = serde_json::to_string(&data).unwrap();

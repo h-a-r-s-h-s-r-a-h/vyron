@@ -2,7 +2,7 @@
 
 use crate::secret::Secret;
 use crate::ssh::quote;
-use crate::store::{Auth, Data, GitAuth, Login, Sudo};
+use crate::store::{Auth, Data, DatabaseLogin, GitAuth, Login, Sudo};
 
 /// Shorter secrets are not searched for: they would blank out ordinary text.
 const MIN_LENGTH: usize = 4;
@@ -50,6 +50,11 @@ impl Redactor {
                     all.add(private_key);
                     all.add_optional(passphrase.as_ref());
                 }
+            }
+        }
+        for database in &data.databases {
+            if let DatabaseLogin::Password { password, .. } = &database.login {
+                all.add_optional(password.as_ref());
             }
         }
         all.add_optional(data.history_key.as_ref());

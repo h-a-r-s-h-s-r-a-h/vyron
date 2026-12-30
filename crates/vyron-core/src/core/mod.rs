@@ -69,6 +69,16 @@ pub enum Event {
     Run { run: Run },
     /// A server is overloaded, or no longer.
     Spike { spike: Spike },
+    /// Tunnels of a server started or ended.
+    Tunnels { server: String },
+    /// One that should start by itself did not.
+    TunnelFailed {
+        server: String,
+        name: String,
+        error: Error,
+    },
+    /// An Adminer ended; its window has to go.
+    AdminerClosed { id: u64 },
     /// A conflict that no longer needs an answer.
     ConflictClosed { id: u64 },
 }
@@ -236,7 +246,9 @@ impl Core {
     /// that a running deploy is not cut off; nobody can use them while the vault is locked.
     pub fn lock(&self) {
         self.vault().lock();
-        for session in take(&self.0.sessions).values() {
+        for session in self.sessions() {
+            // Nobody should use them while VYRON is locked.
+            crate::databases::stop_all_soon(&session);
             session.forget_sudo_password();
         }
     }
@@ -293,6 +305,7 @@ impl Core {
         // What the interface asks by itself must not keep the app unlocked.
         let by_itself = area == "metrics"
             || (area == "processes" && matches!(request["do"].as_str(), Some("list" | "ports")))
+            || (area == "tunnels" && request["do"] == "list")
             || (area == "docker" && matches!(request["do"].as_str(), Some("list" | "stats")));
         if !by_itself {
             self.input();
@@ -303,6 +316,8 @@ impl Core {
         let session = self.session(server.unwrap_or_default())?;
         match area {
             "server" => dispatch::<session::Request>(&session, request).await,
+            "databases" => dispatch::<crate::databases::Request>(&session, request).await,
+            "tunnels" => dispatch::<crate::tunnels::Request>(&session, request).await,
             "docker" => dispatch::<crate::docker::Request>(&session, request).await,
             "files" => dispatch::<crate::files::Request>(&session, request).await,
             "metrics" => dispatch::<crate::metrics::Request>(&session, request).await,
@@ -315,12 +330,18 @@ impl Core {
         }
     }
 
+    pub(crate) fn sessions(&self) -> Vec<Arc<Session>> {
+        take(&self.0.sessions).values().cloned().collect()
+    }
+
     /// Ends every connection, for when the app closes.
     pub async fn shut_down(&self) {
-        let sessions: Vec<_> = take(&self.0.sessions).values().cloned().collect();
-        for session in sessions {
-            session.disconnect().await;
+        // At once, because the time for it is short.
+        let mut all = tokio::task::JoinSet::new();
+        for session in self.sessions() {
+            all.spawn(async move { session.disconnect().await });
         }
+        all.join_all().await;
     }
 }
 

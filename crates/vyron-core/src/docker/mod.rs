@@ -19,14 +19,14 @@ pub(crate) use stream::Open;
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
 pub(crate) struct Place {
     #[serde(default)]
-    podman: bool,
+    pub(crate) podman: bool,
     #[serde(default)]
-    root: bool,
+    pub(crate) root: bool,
 }
 
 impl Place {
     /// Defines `engine` for the rest of the script.
-    fn script(self, text: &'static str) -> Script {
+    pub(crate) fn script(self, text: &'static str) -> Script {
         Script::new(if self.podman {
             "engine() { podman \"$@\"; }\nengine_is_podman() { :; }\n"
         } else {

@@ -17,6 +17,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::session::Live;
 use super::{Core, Session, json, read, take};
+use crate::databases;
 use crate::docker;
 use crate::error::{Error, ErrorCode, Result};
 use crate::files::RemotePath;
@@ -126,6 +127,8 @@ enum Open {
     },
     /// Logs, pulls and compose.
     Docker(docker::Open),
+    /// A backup or restore.
+    Database(databases::Open),
 }
 
 /// A command without a terminal that shows its output while it runs.
@@ -246,7 +249,12 @@ impl Core {
         let live = session.live()?;
         let request: Open = read(request)?;
         // Also for terminals: nobody can tell what will be typed into one.
-        if !matches!(&request, Open::Docker(request) if !request.changes()) {
+        let changes = match &request {
+            Open::Docker(request) => request.changes(),
+            Open::Database(request) => request.changes(),
+            _ => true,
+        };
+        if changes {
             session.check_writable()?;
         }
         let (send_input, input) = mpsc::unbounded_channel();
@@ -284,6 +292,16 @@ impl Core {
                 let command = request.command()?;
                 let (run, from_server) = command.start(session, stop.clone());
                 (run, from_server, Some(stop))
+            }
+            Open::Database(request) => {
+                let stop = CancellationToken::new();
+                let (output, from_server) = mpsc::channel(64);
+                let worker = databases::Worker::new(session, request)?;
+                (
+                    Box::pin(worker.run(stop.clone(), output)),
+                    from_server,
+                    Some(stop),
+                )
             }
             Open::Git(request) => {
                 let stop = CancellationToken::new();

@@ -4,10 +4,10 @@ use std::borrow::Cow;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use russh::client::{self, Handle};
+use russh::client::{self, ChannelOpenHandle, Handle, Msg, Session};
 use russh::keys::ssh_key::{Algorithm, HashAlg};
 use russh::keys::{PublicKey, PublicKeyOrCertificate};
-use russh::{ChannelMsg, Disconnect, Preferred, cipher, kex, mac};
+use russh::{Channel, ChannelMsg, Disconnect, Preferred, cipher, kex, mac};
 use russh_sftp::client::SftpSession;
 use serde::Serialize;
 use tokio::net::TcpStream;
@@ -17,6 +17,7 @@ use zeroize::Zeroizing;
 
 use super::auth::{Questions, log_in};
 use super::exec::Elevation;
+use super::forward::{Doors, Visitor};
 use crate::error::{Error, ErrorCode, Result};
 use crate::store::{Auth, TrustedKey};
 
@@ -97,6 +98,7 @@ pub(super) struct Client {
     trusted: Option<PublicKey>,
     /// Filled when the key is not the trusted one.
     problem: Arc<Mutex<Option<HostKey>>>,
+    doors: Doors,
     /// Dropped together with the connection, which is how the end is noticed.
     _closed: DropGuard,
 }
@@ -134,11 +136,26 @@ impl client::Handler for Client {
         });
         Ok(false)
     }
+
+    async fn server_channel_open_forwarded_tcpip(
+        &mut self,
+        channel: Channel<Msg>,
+        _: &str,
+        port: u32,
+        _: &str,
+        _: u32,
+        reply: ChannelOpenHandle,
+        _: &mut Session,
+    ) -> std::result::Result<(), Self::Error> {
+        self.doors.arrived(port, Visitor::new(channel, reply));
+        Ok(())
+    }
 }
 
 /// A logged-in connection. Dropping it closes it.
 pub struct Connection {
     pub(super) handle: Handle<Client>,
+    pub(super) doors: Doors,
     closed: CancellationToken,
     /// The jump host has to stay connected as long as this one.
     via: Option<Box<Connection>>,
@@ -346,11 +363,13 @@ pub async fn connect(
 
     let closed = CancellationToken::new();
     let problem = Arc::new(Mutex::new(None));
+    let doors = Doors::default();
     let client = Client {
         host: target.host.clone(),
         port: target.port,
         trusted: known,
         problem: problem.clone(),
+        doors: doors.clone(),
         _closed: closed.clone().drop_guard(),
     };
 
@@ -411,6 +430,7 @@ pub async fn connect(
     report.stage = Stage::Connected;
     Ok(Connection {
         handle,
+        doors,
         closed,
         via,
     })
