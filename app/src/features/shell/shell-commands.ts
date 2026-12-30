@@ -1,6 +1,7 @@
 import { toasts } from '$lib/design';
 import { commands, type Command } from '$lib/stores/commands.svelte';
 import { layout, type View } from '$lib/stores/layout.svelte';
+import { servers } from '$lib/stores/servers.svelte';
 import { session } from '$lib/stores/session.svelte';
 import { ui } from '$lib/stores/ui.svelte';
 
@@ -88,6 +89,33 @@ const SHELL_COMMANDS: Command[] = [
     },
   },
 ];
+
+/** One entry per server, and the ways to add one. Notes are searched too. Made for `$effect`. */
+export function registerServerCommands(): () => void {
+  return commands.register([
+    ...servers.list.map((server) => ({
+      id: `server.${server.id}`,
+      title: server.name,
+      group: 'Servers',
+      keywords: [server.host, server.group, ...server.tags, server.notes].join(' '),
+      run: () => layout.openServer(server.id),
+    })),
+    { id: 'server.add', title: 'Add server', group: 'Servers', run: () => servers.add() },
+    {
+      id: 'server.import',
+      title: 'Import servers from the SSH configuration',
+      group: 'Servers',
+      run: () => (servers.importing = true),
+    },
+    {
+      id: 'server.logins',
+      title: 'Saved logins',
+      group: 'Servers',
+      keywords: 'identity password key user',
+      run: () => (servers.managingLogins = true),
+    },
+  ]);
+}
 
 /** Registers the commands that exist as soon as the window is open. Returns the undo function. */
 export function registerShellCommands(): () => void {

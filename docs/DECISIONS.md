@@ -98,3 +98,31 @@ Format: **D-number — title** (date). *Context*, *Decision*, *Reason*, and *Con
 
 `russh` (SSH, named by the brief), `tokio` and `tokio-util` (needed by it; cancelling), `uuid` (ids of saved servers),
 `proptest` (tests only: random values through the quoting function).
+
+## D-015 — One entrance for requests about servers (2026-12-30)
+
+- **Decision:** the interface sends every request through one command, `core_call(area, server, request)`. Each area has a
+  typed list of requests in the core, and every request says whether it changes the server.
+- **Reason:** the locked vault, the read-only lock and the activity log are checked in one place and cannot be forgotten.
+  Everything can be tested without the desktop shell. The vault and settings keep their own commands.
+- **Consequences:** only the main window may call it, as before (tested).
+
+## D-016 — Secrets are shown to the interface as `true` (2026-12-30)
+
+- **Decision:** saved objects are sent with `true` in place of every secret; `true` sent back keeps the saved one.
+- **Verification:** a test fills every secret field and searches the result.
+
+## D-017 — Locking keeps connections open (2026-12-30)
+
+- **Decision:** locking the vault refuses every request but does not cut connections; typed `sudo` passwords are forgotten.
+- **Reason:** a running deploy must not die because the user went for coffee.
+- **Consequences:** while connected, the login of that server stays in memory, so that a lost connection can be repaired.
+
+## D-018 — Repeated commands are logged once per connection (2026-12-30)
+
+- **Context:** the brief wants every command in the activity log; metrics run every two seconds.
+- **Decision:** commands that VYRON repeats by itself are logged the first time per connection.
+
+## D-019 — `rusqlite` (2026-12-30)
+
+Named by the brief, with SQLite built in, for `history.sqlite`.

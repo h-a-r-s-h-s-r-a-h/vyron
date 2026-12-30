@@ -1,18 +1,27 @@
 <script lang="ts">
   import { commands } from '$lib/stores/commands.svelte';
   import { layout } from '$lib/stores/layout.svelte';
+  import { servers } from '$lib/stores/servers.svelte';
 
   import AboutDialog from '../about/AboutDialog.svelte';
+  import ActivityView from '../activity/ActivityView.svelte';
+  import HomeView from '../home/HomeView.svelte';
   import CommandPalette from '../palette/CommandPalette.svelte';
+  import ServerDialogs from '../servers/ServerDialogs.svelte';
   import SettingsView from '../settings/SettingsView.svelte';
+  import WorkspaceView from '../workspace/WorkspaceView.svelte';
   import Dock from './Dock.svelte';
   import ServerRail from './ServerRail.svelte';
-  import { registerShellCommands } from './shell-commands';
+  import { registerServerCommands, registerShellCommands } from './shell-commands';
   import TitleBar from './TitleBar.svelte';
   import ToolViews from './ToolViews.svelte';
   import Welcome from './Welcome.svelte';
 
   $effect(() => registerShellCommands());
+  $effect(() => registerServerCommands());
+  $effect(() => servers.start());
+
+  const current = $derived(layout.serverId ? servers.get(layout.serverId) : undefined);
 
   // Keep the dock inside the window when the window shrinks.
   function onResize() {
@@ -28,8 +37,12 @@
     <ServerRail />
     <div class="column">
       <main>
-        {#if layout.view === 'home'}
-          <Welcome />
+        {#if layout.view === 'server' && current}
+          <WorkspaceView server={current} />
+        {:else if layout.view === 'home' || layout.view === 'server'}
+          {#if servers.list.length}<HomeView />{:else if servers.loaded}<Welcome />{/if}
+        {:else if layout.view === 'activity'}
+          <ActivityView />
         {:else if layout.view === 'settings'}
           <SettingsView />
         {:else}
@@ -41,6 +54,7 @@
   </div>
 </div>
 
+<ServerDialogs />
 <CommandPalette />
 <AboutDialog />
 

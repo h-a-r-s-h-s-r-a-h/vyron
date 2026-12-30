@@ -28,15 +28,16 @@ instead, set `VYRON_BROWSER_CHANNEL=chrome`. Screenshots are saved in `app/test-
 3. `git commit` with a Conventional Commits subject (`feat: …`, `fix: …`, `docs: …`), no trailers. The hooks scan the
    change and the message ([RULE0.md](RULE0.md)).
 
-## Add a command the interface can call
+## Add a request the interface can make
 
-1. Write the logic and its test in `crates/vyron-core`.
-2. Add a thin function in `app/src-tauri/src/commands.rs` and list it in `generate_handler!` in `lib.rs`.
-3. Add its name to `COMMANDS` in `app/src-tauri/build.rs`.
-4. Grant it to the main window in `app/src-tauri/capabilities/main.json` (`app_info` becomes `allow-app-info`).
-5. Add a typed function in `app/src/lib/ipc/` and an answer in `app/src/lib/ipc/mock.ts`.
+1. Add a variant to the `Request` of its area in `crates/vyron-core` (for example `core/session.rs`), say in `changes()`
+   whether it changes the server, and answer it in `handle()`. A new area is one more line in `Core::call`.
+2. Test it through `Core::call`, like `crates/vyron-core/tests/servers.rs` does.
+3. Call it from the interface with `serverCall(server, area, { do: '…' })` or `appCall`, and add an answer to
+   `app/src/lib/ipc/mock-core.ts`.
 
-Forgetting step 3 or 4 makes the call fail; that is the intended safe default.
+Only something that is no request (a stream, a file dialog) needs a command of its own: write it in
+`app/src-tauri/src/commands.rs`, list it in `lib.rs` and `build.rs`, and grant it in `capabilities/main.json`.
 
 ## Interface rules
 

@@ -32,6 +32,21 @@ pub trait Questions: Send + Sync {
         title: &'a str,
         prompts: &'a [Prompt],
     ) -> Pin<Box<dyn Future<Output = Option<Vec<Secret>>> + Send + 'a>>;
+
+    /// A password or passphrase that is not saved. `text` names it and the server, so an
+    /// implementation can remember the answer for the next attempt.
+    fn missing<'a>(
+        &'a self,
+        text: &'a str,
+    ) -> Pin<Box<dyn Future<Output = Option<Secret>> + Send + 'a>> {
+        Box::pin(async move {
+            let prompt = Prompt {
+                text: text.to_owned(),
+                echo: false,
+            };
+            self.ask("Login", &[prompt]).await?.pop()
+        })
+    }
 }
 
 fn cancelled() -> Error {
@@ -115,6 +130,10 @@ pub(super) async fn log_in(
             private_key,
             passphrase,
         } => {
+            let mut passphrase = passphrase.clone();
+            if passphrase.is_none() && needs_passphrase(private_key) {
+                passphrase = Some(login.missing("Passphrase of the key for").await?);
+            }
             let key = read_key(private_key, passphrase.as_ref())?;
             login.key(key).await?
         }
@@ -180,18 +199,16 @@ impl Login<'_> {
         }
     }
 
+    async fn missing(&self, what: &str) -> Result<Secret> {
+        let text = format!("{what} {}@{}", self.username, self.report.host);
+        self.questions.missing(&text).await.ok_or_else(cancelled)
+    }
+
     async fn password(&mut self, saved: Option<&Secret>) -> Result<Step> {
         let password = if let Some(password) = saved {
             password.clone()
         } else {
-            let prompt = Prompt {
-                text: format!("Password for {}", self.username),
-                echo: false,
-            };
-            self.ask("Password", &[prompt])
-                .await?
-                .pop()
-                .ok_or_else(cancelled)?
+            self.missing("Password for").await?
         };
         self.report.tried.push("password");
         let result = self
@@ -347,4 +364,27 @@ async fn connect_agent() -> std::result::Result<Agent, russh::keys::Error> {
         return Ok(agent.dynamic());
     }
     Ok(AgentClient::connect_pageant().await?.dynamic())
+}
+
+/// A new Ed25519 key pair: the private key in OpenSSH format, and the line for
+/// `authorized_keys`.
+pub(crate) fn generate_key(comment: &str) -> Result<(Secret, String)> {
+    let failed = |_| Error::internal("The key could not be created.");
+    let mut seed = zeroize::Zeroizing::new([0_u8; 32]);
+    getrandom::fill(&mut *seed).map_err(|_| Error::internal("No random numbers available."))?;
+    let pair = russh::keys::ssh_key::private::Ed25519Keypair::from_seed(&seed);
+    let key = PrivateKey::new(pair.into(), comment).map_err(failed)?;
+    let private = key
+        .to_openssh(russh::keys::ssh_key::LineEnding::LF)
+        .map_err(failed)?;
+    let public = key.public_key().to_openssh().map_err(failed)?;
+    Ok((Secret::new(private.as_str()), public))
+}
+
+/// Whether this key can only be used after asking for its passphrase.
+pub(crate) fn needs_passphrase(key: &Secret) -> bool {
+    matches!(
+        russh::keys::decode_secret_key(key.expose(), None),
+        Err(russh::keys::Error::KeyIsEncrypted)
+    )
 }

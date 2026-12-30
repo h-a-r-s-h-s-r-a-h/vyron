@@ -1,7 +1,18 @@
 import { MediaQuery } from 'svelte/reactivity';
 
-/** What the main area shows. Server workspaces join this list in milestone 2. */
-export type View = 'home' | 'accounts' | 'snippets' | 'activity' | 'settings';
+/** What the main area shows. `server` is the workspace of `layout.serverId`. */
+export type View = 'home' | 'server' | 'accounts' | 'snippets' | 'activity' | 'settings';
+
+export type ServerTab =
+  | 'overview'
+  | 'files'
+  | 'projects'
+  | 'docker'
+  | 'services'
+  | 'database'
+  | 'tunnels'
+  | 'logs'
+  | 'more';
 
 export type DockTab = 'terminal' | 'output' | 'transfers' | 'logs';
 
@@ -15,6 +26,9 @@ export const DOCK_MAX_SHARE = 0.7;
 
 class Layout {
   view = $state<View>('home');
+  serverId = $state<string>();
+  /** The tab last used on each server, so that switching between servers loses nothing. */
+  #tabs = $state<Record<string, ServerTab>>({});
 
   /** The user's choice for the server list at wide widths. Below 1280 px it is always icons only. */
   railPinned = $state(true);
@@ -37,6 +51,20 @@ class Layout {
 
   show(view: View): void {
     this.view = view;
+  }
+
+  openServer(id: string, tab?: ServerTab): void {
+    this.serverId = id;
+    this.view = 'server';
+    if (tab) this.#tabs[id] = tab;
+  }
+
+  tabOf(id: string): ServerTab {
+    return this.#tabs[id] ?? 'overview';
+  }
+
+  selectTab(id: string, tab: ServerTab): void {
+    this.#tabs[id] = tab;
   }
 
   toggleRail(): void {

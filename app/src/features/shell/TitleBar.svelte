@@ -5,8 +5,11 @@
 
   import { IconButton, Kbd, Mark, StatusDot } from '$lib/design';
   import { layout } from '$lib/stores/layout.svelte';
+  import { servers } from '$lib/stores/servers.svelte';
   import { session } from '$lib/stores/session.svelte';
   import { ui } from '$lib/stores/ui.svelte';
+
+  const count = $derived(servers.connected.length);
 </script>
 
 <header class="titlebar">
@@ -37,10 +40,11 @@
   </button>
 
   <div class="right">
-    <!-- Live connection count arrives with servers; today nothing can be connected. -->
     <span class="status">
-      <StatusDot state="disconnected" />
-      <span class="status-text">No servers connected</span>
+      <StatusDot state={count ? 'connected' : 'disconnected'} />
+      <span class="status-text">
+        {count === 0 ? 'No servers' : count === 1 ? '1 server' : `${count} servers`} connected
+      </span>
     </span>
     {#if session.appLock}
       <IconButton label="Lock VYRON" shortcut="mod+shift+l" onclick={() => session.lock()}>

@@ -7,6 +7,7 @@ import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 
 import type { AppInfo } from './app';
 import type { IpcErrorShape } from './errors';
+import { mockCore, mockListen } from './mock-core';
 import type { Settings } from './settings';
 import type { VaultInfo, VaultStatus } from './vault';
 
@@ -76,9 +77,17 @@ const handlers: Record<string, Handler> = {
   app_info: (): AppInfo => ({ name: 'VYRON', version: '0.0.0-mock', os: 'linux' }),
 };
 
+handlers['core_call'] = (args) =>
+  mockCore(
+    args['area'] as string,
+    args['server'] as string | null,
+    args['request'] as { do: string },
+  );
+
 export function installMockBackend(): void {
   mockWindows('main');
   mockIPC((command, args) => {
+    if (command === 'plugin:event|listen') return mockListen(args as Record<string, unknown>);
     if (command.startsWith('plugin:event|')) return 0;
     const handler = handlers[command];
     if (!handler) {

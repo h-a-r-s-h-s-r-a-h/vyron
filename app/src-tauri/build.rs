@@ -14,6 +14,7 @@ const COMMANDS: &[&str] = &[
     "user_input",
     "settings_get",
     "settings_set",
+    "core_call",
 ];
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

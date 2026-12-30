@@ -14,7 +14,7 @@ after it has run on both rig servers; anything still unverified is marked as suc
 2. **Sent on standard input.** The remote command line is literally `sh -s`. Nothing sensitive is ever part of a
    process argument list.
 3. **One quoting function.** Every value that comes from the user or from the server (paths, names, branch names)
-   goes through `quote()` in `crates/vyron-core/src/quote.rs`: wrap in single quotes, replace each `'` with `'\''`.
+   goes through `quote()` in `crates/vyron-core/src/ssh/script.rs`: wrap in single quotes, replace each `'` with `'\''`.
    Values containing a NUL byte are rejected.
 4. **`--` before path operands**, so a name starting with a dash is never read as an option.
 5. **Validate** branch names, unit names, container ids and ports against strict patterns before use.
@@ -57,11 +57,11 @@ Available as BusyBox applets and therefore safe to rely on after a `command -v` 
 
 ## Per-feature commands
 
-*(Added by each milestone. Empty until milestone 2.)*
 
 | Feature | Section | Added in milestone |
 |---|---|---|
-| Capability probe | - | 2 |
+| Look at the server | `ssh/probe.rs`: `uname`, `/etc/os-release`, `nproc`, `id`, `command -v` for each tool, `docker version`, `sudo -n true` | 2 |
+| Install a login key | `core/session.rs`: appends one line to `~/.ssh/authorized_keys`, sets modes 700 and 600 | 2 |
 | Files, search, archives | - | 3 |
 | Terminal | - | 4 |
 | Git | - | 5 |

@@ -1,11 +1,10 @@
 <script lang="ts">
   import { Button, EmptyState } from '$lib/design';
-  import type { View } from '$lib/stores/layout.svelte';
 
   import { notBuiltYet } from './pending';
 
   interface Props {
-    view: Exclude<View, 'home' | 'settings'>;
+    view: 'accounts' | 'snippets';
   }
 
   let { view }: Props = $props();
@@ -24,12 +23,6 @@
       detail: 'Save commands you run often and run them on one server or on several at once.',
       action: 'New snippet',
     },
-    activity: {
-      title: 'Activity',
-      message: 'Nothing has run yet.',
-      detail: 'Every command VYRON runs on a server is listed here, with its result.',
-      action: undefined,
-    },
   } as const;
 
   const content = $derived(CONTENT[view]);
@@ -42,10 +35,9 @@
   <div class="body">
     <EmptyState message={content.message} detail={content.detail}>
       {#snippet action()}
-        {#if content.action}
-          {const label = $derived(content.action)}
-          <Button variant="primary" onclick={() => notBuiltYet(label)}>{label}</Button>
-        {/if}
+        <Button variant="primary" onclick={() => notBuiltYet(content.action)}>
+          {content.action}
+        </Button>
       {/snippet}
     </EmptyState>
   </div>

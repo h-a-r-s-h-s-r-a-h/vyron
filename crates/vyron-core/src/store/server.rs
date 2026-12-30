@@ -118,7 +118,7 @@ fn check_host(host: &str) -> Result<()> {
     Ok(())
 }
 
-fn check_username(username: &str) -> Result<()> {
+pub(crate) fn check_username(username: &str) -> Result<()> {
     if username.is_empty()
         || username
             .chars()

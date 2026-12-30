@@ -20,6 +20,7 @@
     "allow-vault-import",
     "allow-user-input",
     "allow-settings-get",
-    "allow-settings-set"
+    "allow-settings-set",
+    "allow-core-call"
   ]
 }

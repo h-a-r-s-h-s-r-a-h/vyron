@@ -1,0 +1,17 @@
+import type { Component } from 'svelte';
+
+import type { Probe, Server } from '$lib/ipc';
+import type { ServerTab } from '$lib/stores/layout.svelte';
+
+import OverviewTab from './OverviewTab.svelte';
+
+export interface WorkspaceTab {
+  id: ServerTab;
+  label: string;
+  view: Component<{ server: Server; probe: Probe }>;
+  /** Why the tab does not apply to this server; undefined when it does. */
+  missing?: (probe: Probe) => string | undefined;
+}
+
+/** The tabs of a server, in the order they are shown. Each feature adds its own. */
+export const TABS: WorkspaceTab[] = [{ id: 'overview', label: 'Overview', view: OverviewTab }];

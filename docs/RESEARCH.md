@@ -333,3 +333,8 @@ Additions per milestone: M2 5, M3 5, M4 5, M5 6, M6 9, M7 14, M8 13, M9 3, M10 6
 
 Compared the brief's section 6.1 with what was built. One gap: the terminal font (not only its size) was missing; added.
 No new feature was taken in. No new outside sources were read for this check.
+
+### Milestone 2, 30 December 2026
+
+Compared the plan with section "Servers and connections" above. No new candidate: identities, read-only lock,
+diagnostics, notes and import with duplicate marking (A2-01 to A2-05) cover what was found.

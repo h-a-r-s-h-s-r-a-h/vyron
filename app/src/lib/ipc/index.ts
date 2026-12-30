@@ -3,5 +3,8 @@ export { appInfo } from './app';
 export type { AppInfo } from './app';
 export { IpcError, toIpcError } from './errors';
 export type { IpcErrorShape } from './errors';
+export { appCall, onCoreEvent, serverCall } from './core';
+export { pickFile } from './dialogs';
 export * from './settings';
+export type * from './types';
 export * from './vault';

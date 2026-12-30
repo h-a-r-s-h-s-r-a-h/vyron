@@ -34,31 +34,31 @@ IDs are `A<milestone>-<number>`. "Also in" names another milestone that builds p
 
 ### A2-01 Reusable identities (one saved login used by many servers)
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** An **identity** is a saved login: label, username and one authentication method (password, private key with optional passphrase, or agent). A server either carries its own login or points at an identity. Editing an identity changes every server that uses it. Deleting one that is in use is refused and lists the servers.
 - **Accept:** Two rig servers share one identity; replacing the identity's key makes both log in with the new key without editing either server; deleting the identity while in use fails with the list of servers; the vault migration test covers a vault with and without identities.
 
 ### A2-02 Read-only lock per server, enforced in the core
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** A per-server switch. While it is on, the core refuses every action classified as changing the server (write, delete, restart, pull, run command, edit crontab …) before anything is sent, with the typed error `server_read_only`. Reading (browse, view, metrics, logs) keeps working. Terminals are refused too, because a shell can change anything. Every core action declares whether it reads or changes.
 - **Accept:** With the lock on, a table-driven test calls every changing action of the core and each returns `server_read_only` with nothing written to the activity log as executed; browsing and metrics still work; the lock cannot be bypassed by calling the IPC command directly (shell-level test).
 
 ### A2-03 Redacted connection diagnostics that can be copied
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** When a connection fails, the error dialog has **Copy diagnostics**: time, VYRON version, host and port, the stage that failed (DNS, TCP, key exchange, host key, authentication), algorithms offered by the server, authentication methods tried and those the server still accepts, and the error text. User names are kept; passwords, key material, tokens and passphrases never appear, and the host can be masked with one switch.
 - **Accept:** A failed login against the rig produces a report that names the failed stage and the remaining methods; a test greps the report for the password and the private key used and finds neither.
 
 ### A2-04 Notes per server and per project
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** A plain-text notes field (rendered as text, never as HTML) on each server and each project, stored in the vault, searchable from the command palette.
 - **Accept:** Notes survive lock and unlock; a test confirms the note text is not readable in the vault file; a note containing HTML is shown as text.
 
 ### A2-05 Import preview that marks duplicates
 
-- **Status:** `specified`
+- **Status:** `accepted`
 - **What to build:** Importing from `~/.ssh/config` shows a checklist before anything is saved. Entries identical to an existing server (host, port, user) are marked and cannot be selected; entries with the same address but a different user are listed unselected.
 - **Accept:** Importing the same config twice adds nothing the second time; a fixture config with `Host`, `HostName`, `User`, `Port`, `IdentityFile`, `ProxyJump`, wildcards and `Include` parses into the expected entries.
 

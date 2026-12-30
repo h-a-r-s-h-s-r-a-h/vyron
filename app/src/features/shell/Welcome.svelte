@@ -3,8 +3,7 @@
 
   import logoUrl from '$brand/vyron-logo.png';
   import { Button } from '$lib/design';
-
-  import { notBuiltYet } from './pending';
+  import { servers } from '$lib/stores/servers.svelte';
 </script>
 
 <!-- First run: the owner's logo, one sentence, one action. -->
@@ -15,8 +14,11 @@
     VYRON connects over SSH. Nothing is installed on the server, and everything you save stays on
     this computer.
   </p>
-  <Button variant="brand" size="lg" onclick={() => notBuiltYet('Adding a server')}>
+  <Button variant="brand" size="lg" onclick={() => servers.add()}>
     <Plus size={16} /> Add server
+  </Button>
+  <Button variant="ghost" onclick={() => (servers.importing = true)}>
+    Import from your SSH configuration
   </Button>
 </div>
 

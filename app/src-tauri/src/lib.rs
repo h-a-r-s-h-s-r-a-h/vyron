@@ -22,6 +22,7 @@ fn with_commands<R: Runtime>(builder: Builder<R>) -> Builder<R> {
         commands::user_input,
         commands::settings_get,
         commands::settings_set,
+        commands::core_call,
     ])
 }
 
@@ -43,12 +44,22 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            let state = state::AppState::new(app.path().app_data_dir()?);
-            app.manage(state.clone());
-            state::watch_idle(app.handle().clone(), state)?;
+            let core = state::start(app.handle(), app.path().app_data_dir()?)?;
+            app.manage(core.clone());
+            state::watch_idle(app.handle().clone(), core)?;
             Ok(())
         });
-    with_commands(builder).run(tauri::generate_context!())?;
+    with_commands(builder)
+        .build(tauri::generate_context!())?
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                let core = app.state::<vyron_core::core::Core>().inner().clone();
+                // Short: a server that does not answer must not keep the app open.
+                let _ = tauri::async_runtime::block_on(async {
+                    tokio::time::timeout(std::time::Duration::from_secs(3), core.shut_down()).await
+                });
+            }
+        });
     Ok(())
 }
 

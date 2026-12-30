@@ -10,6 +10,8 @@
 //! |---|---|---|
 //! | [`error`] | 0 | The one error type that crosses the boundary to the UI |
 //! | [`vault`] | 1 | The encrypted file that holds everything the user saves |
+//! | [`core`] | 2 | Ties everything together; the one entrance for the desktop shell |
+//! | [`history`] | 2 | What VYRON did, kept in `history.sqlite` |
 //! | [`secret`] | 2 | Text that is wiped from memory and never printed |
 //! | [`ssh`] | 2 | Connecting, logging in, checking host keys, running scripts |
 //! | [`store`] | 1 | What is inside the vault: settings now, servers and the rest later |
@@ -18,14 +20,19 @@
 //!
 //! - No secret is ever logged, put in an error message, or placed in a remote argument list.
 //! - Every value that is interpolated into a remote command goes through the one quoting
-//!   function (added in milestone 2 as `quote`).
+//!   function ([`ssh::quote`]).
 //! - Nothing here talks to a real server in tests: tests use the rig in `vyron-testkit`.
 
+pub mod core;
 pub mod error;
+pub mod history;
+mod redact;
 pub mod secret;
 pub mod ssh;
 pub mod store;
 pub mod vault;
+
+pub use redact::Redactor;
 
 pub use error::{Error, ErrorCode, Result};
 

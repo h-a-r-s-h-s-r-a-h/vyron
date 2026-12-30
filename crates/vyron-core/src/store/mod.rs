@@ -1,5 +1,6 @@
 //! What the vault contains, and how older versions of it are brought up to date.
 
+mod hidden;
 mod server;
 mod settings;
 
@@ -8,6 +9,8 @@ use serde_json::Value;
 
 use crate::error::{Error, ErrorCode, Result};
 
+pub(crate) use hidden::{hide, restore};
+pub(crate) use server::check_username;
 pub use server::{Auth, Identity, Login, Server, Sudo, TrustedKey};
 pub use settings::{Confirmations, PullMode, Settings};
 

@@ -34,7 +34,7 @@ Consequences, stated once and referred to below:
 | R | Research and gap analysis | **Done** (29 Dec 2026) |
 | 0 | Scaffold | **Done on Linux**; macOS and Windows not run |
 | 1 | Vault, settings, app lock | **Done on Linux**; macOS and Windows not run |
-| 2 | Servers, connections, probe, activity log | In progress: the SSH layer is done, nothing is visible in the app yet |
+| 2 | Servers, connections, probe, activity log | **Done on Linux**; macOS and Windows not run |
 | 3 | Files, editor, transfers, drag-and-drop | Not started |
 | 4 | Terminal and dock | Not started |
 | 5 | Git accounts, git panel, account popup | Not started |
@@ -156,22 +156,24 @@ Not verified:
 
 Deriving the key from a password takes about 130 ms on the development machine (release build).
 
-## Milestone 2: servers and connections — in progress
+## Milestone 2: servers and connections — done on Linux
 
-Done in the core, checked on 29 December 2026 against Debian and Alpine test servers (24 tests):
+Checked on 30 December 2026. Guide: `docs/guides/SERVERS.md`.
 
-- Login by password, key (OpenSSH and PuTTY format, with and without passphrase) and questions of the server.
-- Unknown and changed host keys are refused before any login is tried.
-- Jump host, with the host key of the inner server checked as well.
-- Scripts through standard input, output as it arrives, time limit, terminal mode through the login shell.
-- Cancel, also for programs that ignore Ctrl-C: the terminal is closed after 5 seconds and the program is gone.
-- `sudo` with and without a password; secrets do not appear in the list of processes.
-- 300 random values arrive unchanged through the quoting function, with and without `sudo`.
+| Item | Verified how (all against test containers) |
+|---|---|
+| Accept: password and key logins | `tests/ssh.rs`: password, OpenSSH and PuTTY keys, passphrases, questions of the server |
+| Accept: a changed host key is refused | `tests/ssh.rs`, and `tests/servers.rs` during an automatic reconnect |
+| Accept: a killed server is reconnected | `tests/servers.rs`: the SSH service is killed and started again |
+| Accept: ten servers at once | `tests/servers.rs`: ten connections to two test servers; all answer, the list of servers takes under 100 ms |
+| Commands: output, limits, cancel, `sudo`, no secret in the process list | `tests/ssh.rs` (24 tests) |
+| Secrets never reach the interface or the files | `tests/servers.rs` searches the answers, the vault and the history file |
+| Shared logins, key helper, read-only lock, diagnostics, jump host circles | `tests/servers.rs`; the key helper on Debian and Alpine |
+| Import from the SSH configuration | Unit test with `Include`, wildcards, quoted names and `ProxyJump` |
+| Screens at 800, 1280, 1920 and 2560 px | `e2e/servers.spec.ts` with a pretend backend; pictures reviewed |
 
-Written but not tested: login through the SSH agent, second factors after a key, legacy algorithms, everything on Windows and macOS.
-
-Still to do: connection states and reconnect, the probe, the activity log, saving servers and identities, import from
-`~/.ssh/config`, the key helper, read-only lock, diagnostics, and all screens.
+Not verified: login through an SSH agent, second factors after a key, legacy algorithms, importing a real
+`~/.ssh/config` in the running app, and everything on Windows and macOS.
 
 ---
 
@@ -181,4 +183,4 @@ Still to do: connection states and reconnect, the probe, the activity log, savin
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. All features of milestones 1–14: not started.
+5. Milestones 3–14: see the table above.

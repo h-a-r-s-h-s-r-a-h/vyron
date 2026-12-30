@@ -65,6 +65,33 @@ impl Script {
         self
     }
 
+    /// The text of the script, for the activity log. Redact it before it is stored.
+    pub(crate) fn to_text(&self) -> Zeroizing<String> {
+        Zeroizing::new(String::from_utf8_lossy(&self.0).into_owned())
+    }
+
+    /// Adds a finished script.
+    #[must_use]
+    pub fn then(self, script: &Self) -> Self {
+        self.push(&script.0)
+    }
+
+    /// Adds a number.
+    #[must_use]
+    pub fn number(self, number: impl Into<i64>) -> Self {
+        self.push(number.into().to_string().as_bytes())
+    }
+
+    /// Adds each value as a quoted word, with a space before each.
+    ///
+    /// # Errors
+    /// When a value contains a NUL character.
+    pub fn args<T: AsRef<[u8]>>(self, values: impl IntoIterator<Item = T>) -> Result<Self> {
+        values
+            .into_iter()
+            .try_fold(self, |script, value| script.text(" ").arg(value))
+    }
+
     /// Adds a literal.
     #[must_use]
     pub fn text(self, text: &'static str) -> Self {

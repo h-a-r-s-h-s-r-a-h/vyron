@@ -283,7 +283,8 @@ async fn key_mistakes_are_explained() {
         .generate_key(accounts::VYRON.name, KeyKind::Ed25519, Some("right"))
         .unwrap();
     for (text, phrase, expected) in [
-        (made.private_openssh.as_str(), None, "needs its passphrase"),
+        // Asked for, and the user of this test cancels.
+        (made.private_openssh.as_str(), None, "login was cancelled"),
         (
             made.private_openssh.as_str(),
             Some("wrong"),

@@ -24,3 +24,13 @@ export interface TabItem<Id extends string> {
   /** Small number after the label (running transfers, unread lines). */
   count?: number;
 }
+
+export interface MenuItem {
+  label: string;
+  run: () => void;
+  shortcut?: string;
+  disabled?: boolean;
+  danger?: boolean;
+  /** Draws a line above this item. */
+  separator?: boolean;
+}

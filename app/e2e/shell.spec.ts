@@ -1,48 +1,13 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
-// A page that logs an error is broken even when it looks right.
-let pageErrors: string[] = [];
-test.beforeEach(({ page }) => {
-  pageErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') pageErrors.push(message.text());
-  });
-});
-test.afterEach(() => expect(pageErrors).toEqual([]));
+import { failOnPageErrors, overflowing, shot, SIZES } from './helpers';
+
+failOnPageErrors();
 
 /** Opens the app and waits until it is mounted, so key presses reach it. */
 async function open(page: Page) {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Add your first server' })).toBeVisible();
-}
-
-/** A picture for review: images loaded, animations finished. */
-async function shot(page: Page, info: TestInfo, name: string) {
-  await page.waitForFunction(() => [...document.images].every((image) => image.complete));
-  await page.screenshot({ path: info.outputPath(name), animations: 'disabled' });
-}
-
-const SIZES = [
-  { width: 800, height: 560 },
-  { width: 1280, height: 800 },
-  { width: 1920, height: 1080 },
-  { width: 2560, height: 1440 },
-];
-
-/** Elements that stick out of the window or need sideways scrolling. */
-function overflowing(page: Page) {
-  return page.evaluate(() => {
-    const bad: string[] = [];
-    if (document.documentElement.scrollWidth > window.innerWidth) bad.push('document');
-    for (const element of document.querySelectorAll('#app *')) {
-      const box = element.getBoundingClientRect();
-      if (box.width === 0 || element.closest('.visually-hidden')) continue;
-      if (box.right > window.innerWidth + 1 || box.left < -1)
-        bad.push(`${element.tagName}.${element.className}`);
-    }
-    return bad;
-  });
 }
 
 for (const size of SIZES) {
