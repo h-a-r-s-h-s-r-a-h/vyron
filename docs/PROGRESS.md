@@ -42,7 +42,7 @@ Consequences, stated once and referred to below:
 | 7 | Overview metrics, spikes, processes, ports, fleet home | **Done on Linux**; macOS and Windows not run |
 | 8 | Docker | **Done on Linux**; macOS and Windows not run |
 | 9 | Tunnels, database, backups | **Done on Linux**; the Adminer window in the running app and macOS/Windows not run |
-| 10 | Services, PM2, logs | Not started |
+| 10 | Services, PM2, logs | Done on Linux |
 | 11 | Web server, certificates, cron, firewall, packages, power, snippets | Not started |
 | 12 | Researched additions | Not started |
 | 13 | Polish | Not started |
@@ -319,10 +319,28 @@ their own programs; databases larger than a few kilobytes.
 
 ---
 
+## Milestone 10: Services, PM2, logs — done on Linux
+
+Checked on 30 December 2026. Guide: `docs/guides/SERVICES.md`.
+
+| Item | Verified how |
+|---|---|
+| systemd: list, start, stop, restart, reload, enable, disable, forget failures, unit file and drop-ins, timers | `tests/services.rs` against a server that runs systemd |
+| Supervisor: refused without sudo, then list, stop, apply changed files, live log | `tests/services.rs` |
+| PM2: list, restart, stop, delete, save, logs; looking at it does not start it; variables of programs are not read | `tests/services.rs` |
+| OpenRC on Alpine: list, start, stop, enable, disable, script | `tests/services.rs` |
+| Logs: follow through a rotation, end on the server when closed, sudo, journal by service and level, kernel, search in compressed versions, save, empty | `tests/services.rs` |
+| The tabs at four window sizes | `e2e/services.spec.ts`; screenshots looked at for 800 and 1280 |
+
+Not verified: init scripts without systemd or OpenRC (only the reading of their list, in a unit test); saving a log through the
+real file dialog; journals of many gigabytes.
+
+---
+
 ## Unverified or unfinished (running list)
 
 1. Everything on macOS and Windows: untested.
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. Milestones 10–14: see the table above.
+5. Milestones 11–14: see the table above.

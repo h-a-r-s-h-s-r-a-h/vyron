@@ -371,3 +371,8 @@ a compose file is the better place for that.
 
 Compared with the tunnel and database tools listed above. No new candidate. Not taken over: an editor for tables in VYRON
 itself, because Adminer does that.
+
+### Milestone 10, 30 December 2026
+
+Compared with the service managers and log viewers listed above. No new candidate. Not taken over: writing new units with a form,
+because the editor and the drop-in files cover it.

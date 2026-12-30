@@ -45,16 +45,16 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `wget`, `curl -O` | Files: Fetch URL to this folder | 12 | |
 | `diff` | Editor: Compare (with the server copy, with a saved version, or two remote files) | 3, 12 | |
 | `sha256sum`, `md5sum` | Files: Properties → Checksums; optional verification after transfer | 3, 12 | |
-| `head`, `tail`, `wc` | Editor (opens the file); Logs viewer for large files | 3, 10 | |
+| `head`, `tail`, `wc` | Editor (opens the file); Logs viewer for large files | 3, 10 | yes |
 | `lsattr`, `chattr` | Terminal only: rare; changing these flags can make files impossible to manage | - | |
 
 ## Text
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `cat`, `less` | Editor (read-only above 5 MB); Logs viewer | 3, 10 | |
+| `cat`, `less` | Editor (read-only above 5 MB); Logs viewer | 3, 10 | yes |
 | `nano`, `vim` | Editor; both also work in the terminal | 3, 4 | |
-| `grep`, `zgrep` | Files: Search in contents; Logs: filter and "Search rotated logs" | 3, 10 | |
+| `grep`, `zgrep` | Files: Search in contents; Logs: filter and "Search rotated logs" | 3, 10 | yes |
 | `sed` (replace across files) | Files: Find and replace across files, with a preview of every change | 12 | |
 | `awk`, `sort`, `uniq` | Used inside VYRON's own reports (access-log summary, disk analyser). As free-form tools: Terminal only | 12 | |
 
@@ -147,20 +147,20 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `systemctl list-units`, `--failed` | Services: running / failed / all | 10 | |
-| `systemctl start, stop, restart, reload, enable, disable, status` | Services: row actions | 10 | |
-| `systemctl is-active`, `is-enabled` | Services: status columns | 10 | |
-| `systemctl cat` | Services: Show unit file | 10 | |
-| `systemctl daemon-reload`, `reset-failed` | Services: actions menu | 10 | |
+| `systemctl list-units`, `--failed` | Services: running / failed / all | 10 | yes |
+| `systemctl start, stop, restart, reload, enable, disable, status` | Services: row actions | 10 | yes |
+| `systemctl is-active`, `is-enabled` | Services: status columns | 10 | yes |
+| `systemctl cat` | Services: Show unit file | 10 | yes |
+| `systemctl daemon-reload`, `reset-failed` | Services: actions menu | 10 | yes |
 | `systemctl edit` | Terminal only for v1 (roadmap); the unit file can be edited in the editor with sudo | - | |
-| `journalctl -u`, `-f`, `-p err`, `-b` | Services: live journal; Logs: journal viewer with level filter | 10 | |
+| `journalctl -u`, `-f`, `-p err`, `-b` | Services: live journal; Logs: journal viewer with level filter | 10 | yes |
 | `journalctl --disk-usage`, `--vacuum-size` | More → Disk analyser: Reclaim space | 12 | |
-| `service` | Same Services panel on systems without systemd | 10 | |
-| `rc-status`, `rc-service`, `rc-update` (Alpine) | Services: OpenRC mode | 10 | |
-| `pm2 list, restart, reload, stop, delete, logs, save` | Services → PM2 | 10 | |
-| `supervisorctl status, start, stop, restart, reread, update` | Services → Supervisor | 10 | |
+| `service` | Same Services panel on systems without systemd | 10 | yes |
+| `rc-status`, `rc-service`, `rc-update` (Alpine) | Services: OpenRC mode | 10 | yes |
+| `pm2 list, restart, reload, stop, delete, logs, save` | Services → PM2 | 10 | yes |
+| `supervisorctl status, start, stop, restart, reread, update` | Services → Supervisor | 10 | yes |
 | `crontab -l`, `crontab -e`, `crontab -l -u root` | More → Cron: view and edit (schedule in words, syntax check, disable, run now, next runs) | 11 | |
-| `systemctl list-timers` | More → Cron → Timers | 10 | |
+| `systemctl list-timers` | More → Cron → Timers | 10 | yes |
 | `at`, `atq`, `atrm` | Terminal only: rarely installed | - | |
 | `systemd-analyze blame` | Terminal only: boot-time tuning is rare on servers | - | |
 | `logrotate -d`, `-f` | Terminal only for v1 (roadmap) | - | |
@@ -257,7 +257,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `timedatectl`, `date` | More → System: Time and timezone; clock drift | 12 | |
 | `chronyc tracking`, `timedatectl timesync-status` | More → System: Time sync status | 12 | |
 | `env`, `printenv` | Projects: Edit .env. The shell environment itself: Terminal | 6 | yes |
-| `dmesg` | Logs: Kernel log | 10 | |
+| `dmesg` | Logs: Kernel log | 10 | yes |
 | `sysctl` | Terminal only: kernel tuning is rare and easy to get wrong | - | |
 | `reboot`, `shutdown` | More → Power (typed confirmation) | 11 | |
 

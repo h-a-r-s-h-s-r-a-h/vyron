@@ -422,14 +422,41 @@ Also in: milestone 11.
 
 ## Milestone 10: Services and logs
 
-| ID | Feature | Also in | Status |
-|---|---|---|---|
-| A10-01 | Show a unit's file and drop-ins | - | `listed` |
-| A10-02 | systemd timers | - | `listed` |
-| A10-03 | Supervisor | - | `listed` |
-| A10-04 | Search rotated and compressed logs | - | `listed` |
-| A10-05 | Empty a log file safely (`truncate -s 0`) | - | `listed` |
-| A10-06 | Services panel for OpenRC (Alpine) | - | `listed` |
+### A10-01 Show a unit's file and drop-ins
+
+- **Status:** `accepted`
+- **What to build:** double-click a service, or **More → Status and files**.
+- **Accept:** `tests/services.rs` (unit file and drop-in), `e2e/services.spec.ts`.
+
+### A10-02 systemd timers
+
+- **Status:** `accepted`
+- **What to build:** **Services → Timers**: schedule, next and last run, run now, switch off.
+- **Accept:** `tests/services.rs`; the buttons in `e2e/services.spec.ts` only as a view.
+
+### A10-03 Supervisor
+
+- **Status:** `accepted`
+- **What to build:** **Services → Supervisor**, with sudo where needed.
+- **Accept:** `tests/services.rs` against Supervisor on Debian 13.
+
+### A10-04 Search rotated and compressed logs
+
+- **Status:** `accepted`
+- **What to build:** **Logs → Search older ones too**.
+- **Accept:** `tests/services.rs`: plain and gzip versions, in order of age.
+
+### A10-05 Empty a log file safely (`truncate -s 0`)
+
+- **Status:** `accepted`
+- **What to build:** **Logs → Empty**, after a question.
+- **Accept:** `tests/services.rs`: the file keeps its owner; refused without rights.
+
+### A10-06 Services panel for OpenRC (Alpine)
+
+- **Status:** `accepted`
+- **What to build:** **Services** on Alpine.
+- **Accept:** `tests/services.rs` against OpenRC.
 
 
 ## Milestone 11: Web server, certificates, cron, firewall, packages, snippets

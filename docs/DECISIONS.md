@@ -267,3 +267,18 @@ TLS uses the certificates of the operating system.
 ## D-047 — Locking stops Adminer, not tunnels (2026-12-30)
 
 - **Reason:** Adminer shows data. A tunnel is used by other programs, which would break when the user leaves the desk.
+
+## D-048 — systemd in tests without a privileged container (2026-12-30)
+
+- **Decision:** the test server gets its own, writable cgroup tree and temporary folders, nothing more.
+- **Reason:** a privileged container could change the computer the tests run on.
+
+## D-049 — Looking at PM2 does not start it (2026-12-30)
+
+- **Decision:** without a running PM2 the list is empty.
+- **Reason:** every `pm2` command starts its background program when there is none. Looking must not change the server.
+
+## D-050 — Sudo for a log is offered, not taken (2026-12-30)
+
+- **Decision:** a log is read as the user first. When the server refuses or says that lines are hidden, a button reads it with
+  sudo. Files in the usual places that the user cannot read are marked "uses sudo" before they are opened.

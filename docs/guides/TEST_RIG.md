@@ -13,6 +13,7 @@ Code: `crates/vyron-testkit/`. Image definitions: `crates/vyron-testkit/docker/`
 | Debian SSH server | `vyron_testkit::debian()` | GNU tools, bash, `sudo`, git, PAM (keyboard-interactive logins), PuTTY key tools, Docker CLI |
 | Alpine SSH server | `vyron_testkit::alpine()` | BusyBox tools, no bash, no systemd: proves every remote script is portable |
 | Docker server | `vyron_testkit::docker_server()` | SSH server with its own Docker engine, Podman and a local registry. Runs privileged; the engine of your computer is never used |
+| Server with systemd | `vyron_testkit::systemd()` | Services, timers, Supervisor, PM2, logs |
 | Git over HTTPS | `vyron_testkit::git_http()` | Private repositories with two different users, for the account popup and token tests |
 | MySQL 8.4 | `vyron_testkit::mysql()` | Database feature |
 | PostgreSQL 18 | `vyron_testkit::postgres()` | Database feature |
@@ -35,6 +36,12 @@ authorised for that user and handed to the test. No key is ever stored in the re
 `databases()` starts a Debian SSH server on which MariaDB, PostgreSQL and PHP are installed as services. Both have the user
 `vyron` with the password `vyron-db-pw` and the database `vyrondb`. `docker_on_disk()` is the server with its own Docker engine,
 with room for large images; `load_image("postgres:18-alpine")` hands it an image of this computer.
+
+### Server with systemd
+
+`systemd()` starts a Debian SSH server on which systemd runs as the first process, without a privileged container. It has nginx,
+Apache (switched off), cron, certbot, ufw (switched off), Supervisor and PM2, and three units of its own: `ticker.service` writes
+a line every second, `broken.service` always fails, `nightly.timer` runs at three in the morning.
 
 ### Git server
 
