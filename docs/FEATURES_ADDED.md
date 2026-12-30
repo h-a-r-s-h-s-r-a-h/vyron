@@ -231,22 +231,91 @@ Also in: milestone 6.
 
 ## Milestone 7: Metrics, processes, alerts
 
-| ID | Feature | Also in | Status |
-|---|---|---|---|
-| A7-01 | CPU time split: iowait, steal, irq, blocked tasks | - | `listed` |
-| A7-02 | Pressure (stall) for CPU, memory and I/O | - | `listed` |
-| A7-03 | Out-of-memory kills: counter and victims | - | `listed` |
-| A7-04 | Hours-until-full forecast for disks and inodes | - | `listed` |
-| A7-05 | Disk busy time and wait; swap-in and swap-out rate; committed and dirty memory | - | `listed` |
-| A7-06 | Limit headroom: open files, process ids, connection tracking | - | `listed` |
-| A7-07 | Network health: TCP retransmits, listen-queue overflows, per-interface errors and drops | - | `listed` |
-| A7-08 | Zombie and uninterruptible process counts | - | `listed` |
-| A7-09 | Software RAID state | - | `listed` |
-| A7-10 | Spike capture also stores the nearby warning log lines | - | `listed` |
-| A7-11 | Alert rules with warn and critical levels, raise and clear thresholds, minimum duration, mute | - | `listed` |
-| A7-12 | Kill safety: check the process is still the same one, protect VYRON's own SSH session, signal picker, renice | - | `listed` |
-| A7-13 | Process detail: working folder, limits, open-file count, owning service, environment variable **names** | - | `listed` |
-| A7-14 | Fleet "needs attention" list: expiring certificates, failed units, security updates, reboot required | 11 | `listed` |
+### A7-01 CPU time split: iowait, steal, irq, blocked tasks
+
+- **Status:** `accepted`
+- **What to build:** the CPU tile shows programs, system, waiting for disks and time taken by the host.
+- **Accept:** computed from two readings of `/proc/stat` in a test with known numbers.
+
+### A7-02 Pressure (stall) for CPU, memory and I/O
+
+- **Status:** `accepted`
+- **What to build:** **Waiting for CPU, memory, disks** under *Limits and faults*; left out when the kernel has no `/proc/pressure`.
+- **Accept:** read from fixtures of Debian, Alpine and AlmaLinux.
+
+### A7-03 Out-of-memory kills: counter and victims
+
+- **Status:** `accepted`
+- **What to build:** the number of programs the kernel stopped, and a spike with the lines of the kernel log that name them.
+- **Accept:** a rising counter gives one spike (test). The lines themselves were not seen: the test servers cannot run out of memory safely.
+
+### A7-04 Hours-until-full forecast for disks and inodes
+
+- **Status:** `accepted`
+- **What to build:** **Full in about 31 h** under a disk, from the growth in the last ten minutes to six hours. Inodes show their share, without a forecast.
+- **Accept:** a test with a disk that grows steadily gives the right hour.
+
+### A7-05 Disk busy time and wait; swap-in and swap-out rate; committed and dirty memory
+
+- **Status:** `accepted`
+- **What to build:** busy time and time per access of each disk; swap in and out per second; promised memory and memory not written yet.
+- **Accept:** computed in a test with known numbers; shown in the browser test.
+
+### A7-06 Limit headroom: open files, process ids, connection tracking
+
+- **Status:** `accepted`
+- **What to build:** threads, open files and tracked connections with their limits; yellow from 80%.
+- **Accept:** read from the fixtures. A kernel without a limit for open files shows no line.
+
+### A7-07 Network health: TCP retransmits, listen-queue overflows, per-interface errors and drops
+
+- **Status:** `accepted`
+- **What to build:** segments sent again, connections refused because a queue was full, errors and dropped packets per network card.
+- **Accept:** read from the fixtures.
+
+### A7-08 Zombie and uninterruptible process counts
+
+- **Status:** `accepted`
+- **What to build:** both counts under *Limits and faults*, and as filters in **Processes**.
+- **Accept:** counted in a test; the filter in the browser test.
+
+### A7-09 Software RAID state
+
+- **Status:** `accepted`
+- **What to build:** each software RAID with its state and the progress of a repair; left out when there is none.
+- **Accept:** a healthy and a degraded array are read from text in the form of the kernel. No real array was available.
+
+### A7-10 Spike capture also stores the nearby warning log lines
+
+- **Status:** `accepted`
+- **What to build:** a spike stores the last warnings of the system log together with the five largest programs.
+- **Accept:** on the rig, a spike has programs, the login password in a command line is replaced, and nothing is readable in the history file.
+
+### A7-11 Alert rules with warn and critical levels, raise and clear thresholds, minimum duration, mute
+
+- **Status:** `accepted`
+- **What to build:** **Settings → Alerts**: per value a warning and a critical limit, a lower limit that ends it, and a time it has to last. A server can be muted.
+- **Accept:** tests for each of these; the settings in the browser test.
+
+### A7-12 Kill safety: check the process is still the same one, protect VYRON's own SSH session, signal picker, renice
+
+- **Status:** `accepted`
+- **What to build:** signals and priority are refused when the number now belongs to another program, or when the program carries VYRON's own connection.
+- **Accept:** on Debian and Alpine: a wrong start time is refused, and every program of the own connection is refused also with sudo.
+
+### A7-13 Process detail: working folder, limits, open-file count, owning service, environment variable **names**
+
+- **Status:** `accepted`
+- **What to build:** a double click on a program shows folder, limits, open files, service and the **names** of its environment variables.
+- **Accept:** on the rig, no value of a variable is in the answer.
+
+### A7-14 Fleet "needs attention" list: expiring certificates, failed units, security updates, reboot required
+
+Also in: milestone 11.
+
+- **Status:** `accepted`
+- **What to build:** **Needs attention** above the server cards: spikes, disks that fill up, failed services, security updates, a needed restart, a failed connection. Certificates are added in milestone 11.
+- **Accept:** unit test and browser test.
 
 
 ## Milestone 8: Docker

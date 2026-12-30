@@ -13,6 +13,7 @@ something, start with the table below.
 | work in terminals | [guides/TERMINAL.md](guides/TERMINAL.md) |
 | pull, switch branches, add git accounts | [guides/GIT.md](guides/GIT.md) |
 | create a project, deploy, go back | [guides/PROJECTS.md](guides/PROJECTS.md) |
+| watch a server, find what uses a port, end a program | [guides/MONITORING.md](guides/MONITORING.md) |
 | set a master password, back up, move to another computer | [guides/VAULT.md](guides/VAULT.md) |
 | set up a machine to build VYRON | [guides/SETUP.md](guides/SETUP.md) |
 | run the checks, commit, add a command | [guides/DEVELOPMENT.md](guides/DEVELOPMENT.md) |

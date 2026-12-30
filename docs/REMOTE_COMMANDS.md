@@ -72,6 +72,12 @@ Available as BusyBox applets and therefore safe to rely on after a `command -v` 
 | Look for a project | `projects/detect.rs`: tests for files, `git symbolic-ref`, `grep` in `/etc/systemd/system` and `/etc/nginx`, `systemctl list-unit-files`, `pm2 jlist` | 6 |
 | Health check | `projects/health.rs`: `curl -sS -g -i --max-time <n> -- <address>`, else `wget -S` | 6 |
 | Compare env files | `projects/env.rs`: reads both files with `head -c` | 6 |
+| Live values | `metrics/tick.sh`: `head` on files in `/proc`; every 10 s also `metrics/slow.sh`: `df -P -k -T -l`, `df -P -i -l`, `/proc/*/stat` | 7 |
+| About the server | `metrics/facts.sh`: `ip -o addr`, `who`, `apt list --upgradable` or `dnf -C check-update` or `apk version`, `needs-restarting -r`, `systemctl list-units --failed` | 7 |
+| What happened at a spike | `journalctl -p warning --since -3min` or `dmesg`; for memory `journalctl -k` | 7 |
+| Programs | `processes/list.sh`: `/proc/*/stat`, `/proc/*/cmdline`, `stat`, `getconf`; `detail.sh` for one of them | 7 |
+| Signal, priority | `processes/check.sh`, then `kill -s <signal> <pid>` or `renice <n> -p <pid>` | 7 |
+| Open ports | `processes/ports.sh`: `ss -tulpn`, else `netstat -tulpn` | 7 |
 | Fetch a web address | `transfer/mod.rs`: `curl -fsSL --proto '=http,https'`, else `wget -q` | 3 |
 | Install a login key | `core/session.rs`: appends one line to `~/.ssh/authorized_keys`, sets modes 700 and 600 | 2 |
 | Metrics, processes, ports | - | 7 |

@@ -38,7 +38,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `du` | Files: Folder size on demand; More → Disk analyser (largest folders) | 3, 12 | |
 | `du -xsh /* \| sort -h` | More → Disk analyser | 12 | |
 | `find / -xdev -type f -size +102400k` | More → Disk analyser: Largest files | 12 | |
-| `df`, `df -i` | Overview: disk tiles (space and inodes) | 7 | |
+| `df`, `df -i` | Overview: disk tiles (space and inodes) | 7 | yes |
 | `tar`, `gzip`, `zip`, `unzip` | Files: Archive, Extract | 3 | yes |
 | `rsync` | More → Sync: copy or sync a folder between two saved servers | 12 | |
 | `scp` | Files: upload and download (drag and drop, transfer queue) | 3 | yes |
@@ -62,20 +62,20 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `ps`, `top`, `htop` | Overview → Processes table (sort, filter) | 7 | |
-| `ps aux --sort=-%mem` | Processes: sort by memory or CPU | 7 | |
-| `kill`, `pkill`, `killall` | Processes: Terminate, Kill, signal picker (confirmed) | 7 | |
-| `nice`, `renice` | Processes: Change priority | 7 | |
+| `ps`, `top`, `htop` | Overview → Processes table (sort, filter) | 7 | yes |
+| `ps aux --sort=-%mem` | Processes: sort by memory or CPU | 7 | yes |
+| `kill`, `pkill`, `killall` | Processes: Terminate, Kill, signal picker (confirmed) | 7 | yes |
+| `nice`, `renice` | Processes: Change priority | 7 | yes |
 | `nohup` | Server start-up command (for example tmux attach). As a general tool: Terminal only | 4 | yes |
 | `tmux ls`, `screen -ls` | Terminal: "Sessions on this server" → attach, when tmux or screen exists | 4 | yes |
-| `lsof` | Processes: detail (open-file count against the limit); Ports: owning process | 7 | |
+| `lsof` | Processes: detail (open-file count against the limit); Ports: owning process | 7 | yes |
 | `lsof +L1` | More → Disk analyser: Deleted files still held open | 12 | |
-| `uptime`, `free`, `free -h` | Overview tiles and header chips | 7 | |
-| `vmstat`, `iostat`, `mpstat` | Overview: CPU split, memory, swap rates, disk I/O charts | 7 | |
-| `cat /proc/pressure/*` | Overview: Pressure tile (hidden when the kernel lacks it) | 7 | |
-| `dmesg \| grep -i oom` | Overview: Out-of-memory kills | 7 | |
-| `cat /proc/<pid>/limits`, `ulimit -n` | Processes: detail | 7 | |
-| `ps -eo stat,ppid,pid,comm \| awk '$1 ~ /^Z/'` | Overview: zombie count; Processes: state filter | 7 | |
+| `uptime`, `free`, `free -h` | Overview tiles and header chips | 7 | yes |
+| `vmstat`, `iostat`, `mpstat` | Overview: CPU split, memory, swap rates, disk I/O charts | 7 | yes |
+| `cat /proc/pressure/*` | Overview: Pressure tile (hidden when the kernel lacks it) | 7 | yes |
+| `dmesg \| grep -i oom` | Overview: Out-of-memory kills | 7 | yes |
+| `cat /proc/<pid>/limits`, `ulimit -n` | Processes: detail | 7 | yes |
+| `ps -eo stat,ppid,pid,comm \| awk '$1 ~ /^Z/'` | Overview: zombie count; Processes: state filter | 7 | yes |
 | `pidstat`, `iotop`, `sar` | Terminal only: need extra packages and root; the Overview covers the common questions | - | |
 | `strace -p` | Terminal only: needs a package and root, and can slow the traced process badly | - | |
 | `watch` | Not needed: panels refresh by themselves. Otherwise Terminal | - | |
@@ -84,19 +84,19 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `ip addr`, `hostname -I` | Overview: Server facts (addresses) | 7 | |
+| `ip addr`, `hostname -I` | Overview: Server facts (addresses) | 7 | yes |
 | `ip route` | More → Network: routes | 12 | |
-| `ip -s link` | Overview: interface errors and drops | 7 | |
-| `ss -tulpn`, `netstat -tulpn` | Overview → Ports (listening ports and owning process) | 7 | |
-| `ss -s` | Overview: connection totals | 7 | |
-| `fuser 8080/tcp` | Ports: "What is using this port?" with Terminate | 7 | |
+| `ip -s link` | Overview: interface errors and drops | 7 | yes |
+| `ss -tulpn`, `netstat -tulpn` | Overview → Ports (listening ports and owning process) | 7 | yes |
+| `ss -s` | Overview: connection totals | 7 | yes |
+| `fuser 8080/tcp` | Ports: "What is using this port?" with Terminate | 7 | yes |
 | `ping` | More → Network tools: Ping | 12 | |
 | `traceroute` | More → Network tools: Trace route | 12 | |
 | `dig`, `nslookup`, `getent hosts` | More → Network tools: DNS lookup (also shows the resolvers in use) | 12 | |
 | `resolvectl status`, `/etc/resolv.conf` | More → Network tools: DNS lookup → resolvers | 12 | |
 | `curl -I`, `curl -w` timing | More → Network tools: HTTP check with a timing breakdown | 12 | |
 | `nc -zv` | More → Network tools: Port check | 12 | |
-| `hostname` | Overview: Server facts; More → System: change hostname | 7, 12 | |
+| `hostname` | Overview: Server facts; More → System: change hostname | 7, 12 | yes |
 | `/etc/hosts` | More → Network: open hosts file in the editor (sudo) | 12 | |
 | `iptables -L`, `nft list ruleset` | More → Firewall: raw rules, read-only | 11 | |
 | `tcpdump` | Terminal only: needs a package and root; its output is only useful live | - | |
@@ -108,7 +108,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `lsblk`, `blkid` | More → Disks: block devices | 12 | |
 | `mount`, `findmnt` | More → Disks: mounts | 12 | |
 | `findmnt --verify` | More → Disks: "Check fstab" (when available) | 12 | |
-| `swapon`, `/proc/swaps` | More → Disks: swap; Overview: swap tile | 7, 12 | |
+| `swapon`, `/proc/swaps` | More → Disks: swap; Overview: swap tile | 7, 12 | yes |
 | `/etc/fstab` | More → Disks: open in the editor (sudo) | 12 | |
 | `umount` | Terminal only: unmounting the wrong thing takes a server down | - | |
 | `fdisk -l` | More → Disks: partition tables, read-only | 12 | |
@@ -119,9 +119,9 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
 | `whoami`, `id`, `groups` | Workspace header (user); More → Users: details | 2, 12 | |
-| `who`, `w` | Overview: logged-in users; More → Users: active sessions (with disconnect) | 7, 12 | |
+| `who`, `w` | Overview: logged-in users; More → Users: active sessions (with disconnect) | 7, 12 | yes |
 | `last`, `lastb`, `lastlog` | More → Users: recent and failed logins | 12 | |
-| `last reboot`, `who -b` | Overview: uptime and boot time | 7 | |
+| `last reboot`, `who -b` | Overview: uptime and boot time | 7 | yes |
 | `authorized_keys` | More → Users: keys (list with fingerprints, add, remove); server key helper | 2, 12 | |
 | `ssh-keygen -lf` | Shown as fingerprints in the keys list and host-key dialogs | 2, 12 | |
 | `chage -l`, `passwd -S` | More → Users: account status (locked, expired) | 12 | |
@@ -252,7 +252,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `uname`, `lsb_release`, `/etc/os-release`, `hostnamectl` | Overview: Server facts | 7 | |
+| `uname`, `lsb_release`, `/etc/os-release`, `hostnamectl` | Overview: Server facts | 7 | yes |
 | `hostnamectl set-hostname` | More → System: Hostname (confirmed) | 12 | |
 | `timedatectl`, `date` | More → System: Time and timezone; clock drift | 12 | |
 | `chronyc tracking`, `timedatectl timesync-status` | More → System: Time sync status | 12 | |

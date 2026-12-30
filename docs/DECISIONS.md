@@ -198,3 +198,24 @@ TLS uses the certificates of the operating system.
 ## D-033 — The project's branch is checked, not switched (2026-12-30)
 
 - **Reason:** somebody left another branch there for a reason. Switching could fail half way or hide their work.
+
+## D-034 — uPlot for charts (2026-12-30)
+
+- **Decision:** `uplot` 1.6.32, as the brief names it. No further packages come with it.
+- **Colours:** `--chart-1` and `--chart-2`, checked for colour blindness against the panel colour.
+
+## D-035 — Programs are read from `/proc`, not from `ps` (2026-12-30)
+
+- **Reason:** `ps` shows the average since the start of a program, BusyBox has other options, and minimal systems have no `ps` at all.
+  VYRON compares two readings, as `top` does.
+
+## D-036 — The interface sets the pace of readings (2026-12-30)
+
+- **Decision:** the core reads when asked and has no timer of its own.
+- **Reason:** nothing is read while the window is hidden or VYRON is locked, without a second rule for it. Alerts therefore pause
+  too; the guide says so.
+- These requests do not count as activity of the user, or the app would never lock.
+
+## D-037 — A spike is an alert (2026-12-30)
+
+- **Decision:** one mechanism with the limits of the brief (90%, three samples, disks at once) as its defaults.

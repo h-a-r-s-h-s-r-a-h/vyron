@@ -39,7 +39,7 @@ Consequences, stated once and referred to below:
 | 4 | Terminal and dock | **Done on Linux**; drawing by a graphics driver and macOS/Windows not run |
 | 5 | Git accounts, git panel, account popup | **Done on Linux**; checking a token with a real host and macOS/Windows not run |
 | 6 | Projects, commands, deploy, history, rollback | **Done on Linux**; real frameworks and macOS/Windows not run |
-| 7 | Overview metrics, spikes, processes, ports, fleet home | Not started |
+| 7 | Overview metrics, spikes, processes, ports, fleet home | **Done on Linux**; macOS and Windows not run |
 | 8 | Docker | Not started |
 | 9 | Tunnels, database, backups | Not started |
 | 10 | Services, PM2, logs | Not started |
@@ -255,6 +255,27 @@ web server (the answers come from fixtures); notifications of long runs.
 Known limit: when VYRON locks itself while a deploy runs, the deploy goes on, but a pull that comes later in it fails, because
 the account is locked away. Put the pull first.
 
+## Milestone 7: live values, programs, ports — done on Linux
+
+Checked on 30 December 2026. Guide: `docs/guides/MONITORING.md`.
+
+| Item | Verified how |
+|---|---|
+| Accept: numbers match `free` and `df` | `tests/metrics.rs` on Debian and Alpine: total and size exactly, available memory within 5%, used space within 1% |
+| Accept: numbers match `top` | the shares of the CPU are computed as `top` does and tested with known numbers; not compared with a running `top`, whose value belongs to another moment |
+| Accept: fixtures of Debian, Alma and Alpine | `metrics/tests.rs`, `processes/tests.rs`; captured from containers of the three |
+| Accept: polling adds under 1% CPU | measured in the Debian container: 5 ms of processor time per reading with disks, 2 ms without; every 2 s that is under 0.3% of one core. The SSH service itself is not counted |
+| Spikes with programs and log, encrypted, without passwords | `tests/metrics.rs` |
+| Programs: list, details, signal, priority, own connection protected | `tests/metrics.rs` on both servers |
+| Ports with programs | `tests/metrics.rs` on both servers, through sudo |
+| Charts, markers, fleet list, alert settings | `e2e/metrics.spec.ts` at four window sizes, screenshots looked at |
+
+Also changed: tests that could fail on a busy computer. The databases of the test rig keep their data in memory, two tests wait
+for a service instead of half a second, and the count of late frames runs alone.
+
+Not verified: a real software RAID, a real out-of-memory kill, a kernel that is out of date (`needs-restarting`), notifications on
+a real desktop, servers with hundreds of cores or disks.
+
 ---
 
 ## Unverified or unfinished (running list)
@@ -263,4 +284,4 @@ the account is locked away. Put the pull first.
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. Milestones 7–14: see the table above.
+5. Milestones 8–14: see the table above.

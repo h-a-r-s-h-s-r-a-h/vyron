@@ -356,3 +356,8 @@ No new candidate. The six additions A5-01 to A5-06 cover what was found in other
 
 Compared with the deploy tools listed above. No new candidate. Zero-downtime releases with a folder per version stay on the
 roadmap: they change the layout of the server.
+
+### Milestone 7, 30 December 2026
+
+Compared with the monitors listed above. No new candidate. Not taken over: the history of days, which needs a program on the
+server.
