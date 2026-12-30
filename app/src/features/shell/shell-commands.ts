@@ -69,7 +69,7 @@ const SHELL_COMMANDS: Command[] = [
     id: 'dock.toggle',
     title: 'Show or hide the dock',
     group: 'View',
-    shortcut: 'mod+`',
+    shortcut: 'ctrl+`',
     keywords: 'terminal output transfers logs panel',
     run: () => layout.toggleDock(),
   },

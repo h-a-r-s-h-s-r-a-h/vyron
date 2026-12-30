@@ -79,7 +79,7 @@
     <Tabs tabs={TABS} active={layout.dockTab} label="Dock" onselect={select} {panelId} />
     <IconButton
       label={layout.dockOpen ? 'Hide the dock' : 'Show the dock'}
-      shortcut="mod+`"
+      shortcut="ctrl+`"
       placement="top"
       aria-expanded={layout.dockOpen}
       onclick={() => layout.toggleDock()}
