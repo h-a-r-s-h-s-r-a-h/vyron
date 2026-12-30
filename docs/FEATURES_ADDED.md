@@ -544,26 +544,124 @@ Also in: milestone 12.
 
 ## Milestone 12: Researched additions
 
-| ID | Feature | Also in | Status |
-|---|---|---|---|
-| A12-01 | Access-log summary on demand: status mix, share of 5xx, top addresses and paths | - | `listed` |
-| A12-02 | fail2ban: jails, banned addresses, unban; refuses to ban your own address | - | `listed` |
-| A12-03 | Reclaim-space assistant: sizes first, then confirm each clean-up | - | `listed` |
-| A12-04 | Clock drift and time-sync state | - | `listed` |
-| A12-05 | Mandatory access control state and recent denials in the security check-up | - | `listed` |
-| A12-06 | Active login sessions with disconnect | - | `listed` |
-| A12-07 | Network tools run from the server (ping, traceroute, DNS, port check, HTTP check) | - | `listed` |
-| A12-08 | Disk analyser; mounts and block devices; swap view | - | `listed` |
-| A12-09 | Users and groups, `authorized_keys`, recent and failed logins | - | `listed` |
-| A12-10 | Runtime versions panel | - | `listed` |
-| A12-11 | Security check-up | - | `listed` |
-| A12-12 | Find and replace across files with preview | - | `listed` |
-| A12-13 | Compare two files | - | `listed` |
-| A12-14 | Server-to-server copy and `rsync` sync | - | `listed` |
-| A12-15 | Timezone and hostname | - | `listed` |
-| A12-16 | Read-only Redis and MongoDB info | - | `listed` |
-| A12-17 | Deleted files still held open ("df says full, du disagrees") | - | `listed` |
-| A12-18 | HTTP check with a timing breakdown (DNS, connect, TLS, first byte) | - | `listed` |
-| A12-19 | Account status: locked or expired | - | `listed` |
-| A12-20 | "Check fstab" before a reboot | - | `listed` |
+### A12-01 Access-log summary on demand: status mix, share of 5xx, top addresses and paths
+
+- **Status:** `accepted`
+- **What to build:** **Logs → Count visits** on a file: kinds of answers, visitors, pages, errors of the server, pages that were not found. Knows the usual format of nginx and Apache, and that of Caddy.
+- **Accept:** `tests/tools.rs` on Debian and Alpine, `e2e/tools.spec.ts`.
+
+### A12-02 fail2ban: jails, banned addresses, unban; refuses to ban your own address
+
+- **Status:** `accepted`
+- **What to build:** **More → Security → fail2ban**: rules, who is shut out, let in again, shut out. The core refuses the address you come from.
+- **Accept:** `tests/tools.rs` with a running fail2ban, `e2e/tools.spec.ts`.
+
+### A12-03 Reclaim-space assistant: sizes first, then confirm each clean-up
+
+- **Status:** `accepted`
+- **What to build:** **More → Disks → Make room**: sizes first, then a question for each: downloaded packages, journal, old packed logs. Docker has its own page for this.
+- **Accept:** `tests/tools.rs` for packages and logs. Shrinking a large journal was not tried.
+
+### A12-04 Clock drift and time-sync state
+
+- **Status:** `accepted`
+- **What to build:** **More → System → Clock** compares with this computer and says whether the time is kept right over the network.
+- **Accept:** `tests/tools.rs`; the difference in `e2e/tools.spec.ts`. No server with a really wrong clock was tried.
+
+### A12-05 Mandatory access control state and recent denials in the security check-up
+
+- **Status:** `accepted`
+- **What to build:** part of the security check-up.
+- **Accept:** unit tests. No server with SELinux or AppArmor denials was tried.
+
+### A12-06 Active login sessions with disconnect
+
+- **Status:** `accepted`
+- **What to build:** **More → Users → Logged in now → Disconnect**. The core refuses to end the connection of VYRON itself.
+- **Accept:** `tests/tools.rs` ends a second real connection; `e2e/tools.spec.ts`.
+
+### A12-07 Network tools run from the server (ping, traceroute, DNS, port check, HTTP check)
+
+- **Status:** `accepted`
+- **What to build:** **More → Network**: ping, test a port, look up a name, ask a web address, trace the route.
+- **Accept:** `tests/tools.rs`. The test servers have no internet, so ping and names of the internet were not tried.
+
+### A12-08 Disk analyser; mounts and block devices; swap view
+
+- **Status:** `accepted`
+- **What to build:** **More → Disks**: file systems with their use, swap, **What is large**, disks and partitions.
+- **Accept:** `tests/tools.rs`, `e2e/tools.spec.ts`.
+
+### A12-09 Users and groups, `authorized_keys`, recent and failed logins
+
+- **Status:** `accepted`
+- **What to build:** **More → Users**: users with their groups, **Login keys** to add and remove, last and failed logins.
+- **Accept:** `tests/tools.rs` (keys with options, of another user, rights of the file), `e2e/tools.spec.ts`.
+
+### A12-10 Runtime versions panel
+
+- **Status:** `accepted`
+- **What to build:** **More → System → Installed tools**, as a login of the user finds them, so also those of nvm.
+- **Accept:** `tests/tools.rs`. nvm itself was not tried.
+
+### A12-11 Security check-up
+
+- **Status:** `accepted`
+- **What to build:** **More → Security → Check-up**: SSH logins, firewall, databases open to everybody, secrets others can read, updates, accounts with the rights of root, sudo rules.
+- **Accept:** `tests/tools.rs`, unit tests for each finding, `e2e/tools.spec.ts`.
+
+### A12-12 Find and replace across files with preview
+
+- **Status:** `accepted`
+- **What to build:** **Files → … → Find and replace here**: shows each changed line, then changes the chosen files. A file that changed meanwhile is left alone. Old versions go to the history. Plain text only, no patterns.
+- **Accept:** `tests/tools.rs`, unit tests, `e2e/tools.spec.ts`.
+
+### A12-13 Compare two files
+
+- **Status:** `accepted`
+- **What to build:** select two files and right-click: **Compare the two**. With one file: **Compare with another file**.
+- **Accept:** `e2e/tools.spec.ts`.
+
+### A12-14 Server-to-server copy and `rsync` sync
+
+- **Status:** `accepted`
+- **What to build:** right-click: **Copy to another server**. Compares first and sends only what is new or different, through this computer. See D-055 for why not `rsync`.
+- **Accept:** `tests/tools.rs`: Debian to Alpine and back, 30 MB, changed and deleted files, a folder without rights; `e2e/tools.spec.ts`.
+
+### A12-15 Timezone and hostname
+
+- **Status:** `accepted`
+- **What to build:** **More → System**: name and time zone.
+- **Accept:** the time zone in `tests/tools.rs`. The name was not changed on a real server: containers do not allow it.
+
+### A12-16 Read-only Redis and MongoDB info
+
+- **Status:** `accepted`
+- **What to build:** the database page shows version, connections and sizes of Redis and MongoDB.
+- **Accept:** `tests/databases.rs` with Redis; MongoDB 8 was tried by hand in a container.
+
+### A12-17 Deleted files still held open ("df says full, du disagrees")
+
+- **Status:** `accepted`
+- **What to build:** **More → Disks → Deleted files that still take room**, with the program that holds them.
+- **Accept:** `tests/tools.rs`.
+
+### A12-18 HTTP check with a timing breakdown (DNS, connect, TLS, first byte)
+
+- **Status:** `accepted`
+- **What to build:** **More → Network → Ask a web address** says how long each step took.
+- **Accept:** `tests/tools.rs` against nginx, without encryption.
+
+### A12-19 Account status: locked or expired
+
+- **Status:** `accepted`
+- **What to build:** part of the list of users.
+- **Accept:** `tests/tools.rs` with a locked account; expired ones in unit tests.
+
+### A12-20 "Check fstab" before a reboot
+
+- **Status:** `accepted`
+- **What to build:** **More → Disks** shows what `findmnt --verify` finds wrong. **Edit fstab** opens it with sudo.
+- **Accept:** unit tests. No broken fstab was tried on a server.
+
 

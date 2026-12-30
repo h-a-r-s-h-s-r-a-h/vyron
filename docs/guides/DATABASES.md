@@ -36,6 +36,12 @@ On a server marked read-only the button is off, because Adminer can change every
 Press **Open a tunnel** and give your program the address that appears, for example `127.0.0.1:49210`, with the usual user and
 password. MongoDB and Redis work this way only.
 
+## Look at Redis or MongoDB
+
+Choose it and press **Log in**. Redis without a password: leave both fields empty. You see version, connections, and what is in
+it. VYRON only reads; it does not back up these two. The server or container needs `redis-cli` or `mongosh`. For everything else
+open a tunnel.
+
 ## Back up
 
 1. Choose a database in the list and press **Back up**.

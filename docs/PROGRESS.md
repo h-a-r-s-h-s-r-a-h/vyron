@@ -44,7 +44,7 @@ Consequences, stated once and referred to below:
 | 9 | Tunnels, database, backups | **Done on Linux**; the Adminer window in the running app and macOS/Windows not run |
 | 10 | Services, PM2, logs | Done on Linux |
 | 11 | Web server, certificates, cron, firewall, packages, power, snippets | Done on Linux |
-| 12 | Researched additions | Not started |
+| 12 | Researched additions | Done on Linux |
 | 13 | Polish | Not started |
 | 14 | Final gap check, packaging, release, user docs | Not started |
 
@@ -361,10 +361,28 @@ copying to the clipboard of the real app.
 
 ---
 
+## Milestone 12: Researched additions — done on Linux
+
+All 20 are built; see `FEATURES_ADDED.md`. Guides: `guides/SYSTEM.md`, `guides/FILES.md`, `guides/SERVICES.md`,
+`guides/DATABASES.md`.
+
+| Checked | How |
+|---|---|
+| Network tools, disks, users, login keys, check-up, fail2ban, name and time, access logs | `tests/tools.rs`, on Debian with systemd and on Alpine |
+| Find and replace: hostile names, a file that changes in between, history | `tests/tools.rs`, on Debian and Alpine |
+| Copy between servers: content, rights, links, changed and deleted files, a folder without rights | `tests/tools.rs`, Debian to Alpine and back |
+| Redis | `tests/databases.rs`. MongoDB 8 by hand: with the login of its container, and with a wrong one |
+| Screens at four sizes, questions, dialogs | `e2e/tools.spec.ts`, 13 tests; pictures looked at |
+
+Not verified: changing the name of a server (containers do not allow it); ping and names of the internet (the test servers have
+none); a wrong clock; denials of SELinux or AppArmor; a broken fstab; shrinking a large journal; copies of many gigabytes.
+
+---
+
 ## Unverified or unfinished (running list)
 
 1. Everything on macOS and Windows: untested.
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. Milestones 12–14: see the table above.
+5. Milestones 13–14: see the table above.

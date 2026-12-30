@@ -35,16 +35,16 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `find` (by name) | Files: Search by name | 3 | yes |
 | `grep -r`, `rg` | Files: Search in contents | 3 | yes |
 | `locate` | Terminal only: needs an index database on the server; search by name covers the need | - | |
-| `du` | Files: Folder size on demand; More → Disk analyser (largest folders) | 3, 12 | |
-| `du -xsh /* \| sort -h` | More → Disk analyser | 12 | |
-| `find / -xdev -type f -size +102400k` | More → Disk analyser: Largest files | 12 | |
+| `du` | Files: Folder size on demand; More → Disks: What is large (largest folders) | 3, 12 | yes |
+| `du -xsh /* \| sort -h` | More → Disks: What is large | 12 | yes |
+| `find / -xdev -type f -size +102400k` | More → Disks: What is large | 12 | yes |
 | `df`, `df -i` | Overview: disk tiles (space and inodes) | 7 | yes |
 | `tar`, `gzip`, `zip`, `unzip` | Files: Archive, Extract | 3 | yes |
-| `rsync` | More → Sync: copy or sync a folder between two saved servers | 12 | |
+| `rsync` | Files: Copy to another server (compares first) | 12 | yes |
 | `scp` | Files: upload and download (drag and drop, transfer queue) | 3 | yes |
-| `wget`, `curl -O` | Files: Fetch URL to this folder | 12 | |
-| `diff` | Editor: Compare (with the server copy, with a saved version, or two remote files) | 3, 12 | |
-| `sha256sum`, `md5sum` | Files: Properties → Checksums; optional verification after transfer | 3, 12 | |
+| `wget`, `curl -O` | Files: Fetch URL to this folder | 12 | yes |
+| `diff` | Editor: Compare (with the server copy, with a saved version, or two remote files) | 3, 12 | yes |
+| `sha256sum`, `md5sum` | Files: Properties → Checksums; optional verification after transfer | 3, 12 | yes |
 | `head`, `tail`, `wc` | Editor (opens the file); Logs viewer for large files | 3, 10 | yes |
 | `lsattr`, `chattr` | Terminal only: rare; changing these flags can make files impossible to manage | - | |
 
@@ -55,8 +55,8 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `cat`, `less` | Editor (read-only above 5 MB); Logs viewer | 3, 10 | yes |
 | `nano`, `vim` | Editor; both also work in the terminal | 3, 4 | |
 | `grep`, `zgrep` | Files: Search in contents; Logs: filter and "Search rotated logs" | 3, 10 | yes |
-| `sed` (replace across files) | Files: Find and replace across files, with a preview of every change | 12 | |
-| `awk`, `sort`, `uniq` | Used inside VYRON's own reports (access-log summary, disk analyser). As free-form tools: Terminal only | 12 | |
+| `sed` (replace across files) | Files: Find and replace across files, with a preview of every change | 12 | yes |
+| `awk`, `sort`, `uniq` | Used inside VYRON's own reports (access-log summary, disk analyser). As free-form tools: Terminal only | 12 | yes |
 
 ## Processes
 
@@ -69,7 +69,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `nohup` | Server start-up command (for example tmux attach). As a general tool: Terminal only | 4 | yes |
 | `tmux ls`, `screen -ls` | Terminal: "Sessions on this server" → attach, when tmux or screen exists | 4 | yes |
 | `lsof` | Processes: detail (open-file count against the limit); Ports: owning process | 7 | yes |
-| `lsof +L1` | More → Disk analyser: Deleted files still held open | 12 | |
+| `lsof +L1` | More → Disks: Deleted files that still take room | 12 | yes |
 | `uptime`, `free`, `free -h` | Overview tiles and header chips | 7 | yes |
 | `vmstat`, `iostat`, `mpstat` | Overview: CPU split, memory, swap rates, disk I/O charts | 7 | yes |
 | `cat /proc/pressure/*` | Overview: Pressure tile (hidden when the kernel lacks it) | 7 | yes |
@@ -85,19 +85,19 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
 | `ip addr`, `hostname -I` | Overview: Server facts (addresses) | 7 | yes |
-| `ip route` | More → Network: routes | 12 | |
+| `ip route` | More → Network: routes | 12 | yes |
 | `ip -s link` | Overview: interface errors and drops | 7 | yes |
 | `ss -tulpn`, `netstat -tulpn` | Overview → Ports (listening ports and owning process) | 7 | yes |
 | `ss -s` | Overview: connection totals | 7 | yes |
 | `fuser 8080/tcp` | Ports: "What is using this port?" with Terminate | 7 | yes |
-| `ping` | More → Network tools: Ping | 12 | |
-| `traceroute` | More → Network tools: Trace route | 12 | |
-| `dig`, `nslookup`, `getent hosts` | More → Network tools: DNS lookup (also shows the resolvers in use) | 12 | |
-| `resolvectl status`, `/etc/resolv.conf` | More → Network tools: DNS lookup → resolvers | 12 | |
-| `curl -I`, `curl -w` timing | More → Network tools: HTTP check with a timing breakdown | 12 | |
-| `nc -zv` | More → Network tools: Port check | 12 | |
+| `ping` | More → Network: Ping | 12 | yes |
+| `traceroute` | More → Network: Trace route | 12 | yes |
+| `dig`, `nslookup`, `getent hosts` | More → Network: DNS lookup (also shows the resolvers in use) | 12 | yes |
+| `resolvectl status`, `/etc/resolv.conf` | More → Network: DNS lookup → resolvers | 12 | yes |
+| `curl -I`, `curl -w` timing | More → Network: HTTP check with a timing breakdown | 12 | yes |
+| `nc -zv` | More → Network: Port check | 12 | yes |
 | `hostname` | Overview: Server facts; More → System: change hostname | 7, 12 | yes |
-| `/etc/hosts` | More → Network: open hosts file in the editor (sudo) | 12 | |
+| `/etc/hosts` | More → Network: open hosts file in the editor (sudo) | 12 | yes |
 | `iptables -L`, `nft list ruleset` | More → Firewall: raw rules, read-only | 11 | yes |
 | `tcpdump` | Terminal only: needs a package and root; its output is only useful live | - | |
 
@@ -105,28 +105,28 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `lsblk`, `blkid` | More → Disks: block devices | 12 | |
-| `mount`, `findmnt` | More → Disks: mounts | 12 | |
-| `findmnt --verify` | More → Disks: "Check fstab" (when available) | 12 | |
+| `lsblk`, `blkid` | More → Disks: block devices | 12 | yes |
+| `mount`, `findmnt` | More → Disks: mounts | 12 | yes |
+| `findmnt --verify` | More → Disks: "Check fstab" (when available) | 12 | yes |
 | `swapon`, `/proc/swaps` | More → Disks: swap; Overview: swap tile | 7, 12 | yes |
-| `/etc/fstab` | More → Disks: open in the editor (sudo) | 12 | |
+| `/etc/fstab` | More → Disks: open in the editor (sudo) | 12 | yes |
 | `umount` | Terminal only: unmounting the wrong thing takes a server down | - | |
-| `fdisk -l` | More → Disks: partition tables, read-only | 12 | |
+| `fdisk -l` | More → Disks: partition tables, read-only | 12 | yes |
 | `fallocate`, `mkswap` (swap file) | Terminal only for v1 (roadmap): a persistent system change | - | |
 
 ## Users and access
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `whoami`, `id`, `groups` | Workspace header (user); More → Users: details | 2, 12 | |
+| `whoami`, `id`, `groups` | Workspace header (user); More → Users: details | 2, 12 | yes |
 | `who`, `w` | Overview: logged-in users; More → Users: active sessions (with disconnect) | 7, 12 | yes |
-| `last`, `lastb`, `lastlog` | More → Users: recent and failed logins | 12 | |
+| `last`, `lastb`, `lastlog` | More → Users: recent and failed logins | 12 | yes |
 | `last reboot`, `who -b` | Overview: uptime and boot time | 7 | yes |
-| `authorized_keys` | More → Users: keys (list with fingerprints, add, remove); server key helper | 2, 12 | |
-| `ssh-keygen -lf` | Shown as fingerprints in the keys list and host-key dialogs | 2, 12 | |
-| `chage -l`, `passwd -S` | More → Users: account status (locked, expired) | 12 | |
-| `sshd -T`, `sshd -t` | More → Security check-up: effective SSH settings; "Test SSH config" | 12 | |
-| `visudo -c` | More → Security check-up: sudoers syntax | 12 | |
+| `authorized_keys` | More → Users: keys (list with fingerprints, add, remove); server key helper | 2, 12 | yes |
+| `ssh-keygen -lf` | Shown as fingerprints in the keys list and host-key dialogs | 2, 12 | yes |
+| `chage -l`, `passwd -S` | More → Users: account status (locked, expired) | 12 | yes |
+| `sshd -T`, `sshd -t` | More → Security: Check-up: effective SSH settings; "Test SSH config" | 12 | yes |
+| `visudo -c` | More → Security: Check-up: sudoers syntax | 12 | yes |
 | `useradd`, `usermod`, `userdel`, `passwd` | Terminal only: account changes are rare and a mistake locks people out. Users are listed read-only | - | |
 | `faillock` | Terminal only: exists only on some systems | - | |
 
@@ -139,7 +139,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `dnf updateinfo list --security` | More → Packages: security updates | 11 | yes |
 | unattended-upgrades / `dnf-automatic` status | More → Packages: automatic updates on or off | 11 | yes |
 | `needrestart -b`, `dnf needs-restarting` | More → Packages: reboot or service restarts needed | 11 | yes |
-| `apt-get clean`, `dnf clean all`, `apk cache clean` | More → Disk analyser: Reclaim space | 12 | |
+| `apt-get clean`, `dnf clean all`, `apk cache clean` | More → Disks: Make room | 12 | yes |
 | `apt install`, `remove`, `search`; `snap` | Terminal only: installing software is a deliberate act with prompts; VYRON opens the terminal for it | - | |
 | `apt-mark hold`, `dnf versionlock` | Terminal only for v1 (roadmap) | - | |
 
@@ -154,7 +154,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `systemctl daemon-reload`, `reset-failed` | Services: actions menu | 10 | yes |
 | `systemctl edit` | Terminal only for v1 (roadmap); the unit file can be edited in the editor with sudo | - | |
 | `journalctl -u`, `-f`, `-p err`, `-b` | Services: live journal; Logs: journal viewer with level filter | 10 | yes |
-| `journalctl --disk-usage`, `--vacuum-size` | More → Disk analyser: Reclaim space | 12 | |
+| `journalctl --disk-usage`, `--vacuum-size` | More → Disks: Make room | 12 | yes |
 | `service` | Same Services panel on systems without systemd | 10 | yes |
 | `rc-status`, `rc-service`, `rc-update` (Alpine) | Services: OpenRC mode | 10 | yes |
 | `pm2 list, restart, reload, stop, delete, logs, save` | Services → PM2 | 10 | yes |
@@ -223,7 +223,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `certbot certificates`, `certbot renew --dry-run` | More → Certificates | 11 | yes |
 | `openssl x509 -enddate`, `-checkend` | More → Certificates: expiry and warning | 11 | yes |
 | `openssl s_client -connect` | More → Certificates: "Check what the site serves" | 11 | yes |
-| access-log summary (`awk`, `sort`, `uniq -c`) | Logs → access log → Summary | 12 | |
+| access-log summary (`awk`, `sort`, `uniq -c`) | Logs: Count visits | 12 | yes |
 
 ## Databases
 
@@ -233,8 +233,8 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `mysqldump`, `pg_dump`, restore | Database → Backup, Restore | 9 | yes |
 | `mysqladmin ping`, `pg_isready` | Database: status | 9 | yes |
 | database sizes, connection count | Database: Quick info | 9 | yes |
-| `redis-cli ping`, `INFO`, `DBSIZE` | Database → Redis: Quick info (read-only) | 12 | |
-| `mongosh --eval` status | Database → MongoDB: Quick info (read-only) | 12 | |
+| `redis-cli ping`, `INFO`, `DBSIZE` | Database → Redis: Quick info (read-only) | 12 | yes |
+| `mongosh --eval` status | Database → MongoDB: Quick info (read-only) | 12 | yes |
 | any other client | Database → Tunnel (3306, 5432, 27017, 6379) for your own desktop client | 9 | yes |
 
 ## Security
@@ -243,19 +243,19 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 |---|---|---|---|
 | `ufw status`, `ufw allow`, `deny`, `delete` | More → Firewall | 11 | yes |
 | `firewall-cmd --list-all`, `--add-port`, `--remove-port` | More → Firewall (firewalld) | 11 | yes |
-| `fail2ban-client status`, `set <jail> unbanip` | More → Security → fail2ban | 12 | |
-| listening-port audit | More → Security check-up | 12 | |
-| permissions of secret files | More → Security check-up | 12 | |
-| SELinux / AppArmor state | More → Security check-up | 12 | |
+| `fail2ban-client status`, `set <jail> unbanip` | More → Security → fail2ban | 12 | yes |
+| listening-port audit | More → Security: Check-up | 12 | yes |
+| permissions of secret files | More → Security: Check-up | 12 | yes |
+| SELinux / AppArmor state | More → Security: Check-up | 12 | yes |
 
 ## System
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
 | `uname`, `lsb_release`, `/etc/os-release`, `hostnamectl` | Overview: Server facts | 7 | yes |
-| `hostnamectl set-hostname` | More → System: Hostname (confirmed) | 12 | |
-| `timedatectl`, `date` | More → System: Time and timezone; clock drift | 12 | |
-| `chronyc tracking`, `timedatectl timesync-status` | More → System: Time sync status | 12 | |
+| `hostnamectl set-hostname` | More → System: Hostname (confirmed) | 12 | yes |
+| `timedatectl`, `date` | More → System: Time and timezone; clock drift | 12 | yes |
+| `chronyc tracking`, `timedatectl timesync-status` | More → System: Time sync status | 12 | yes |
 | `env`, `printenv` | Projects: Edit .env. The shell environment itself: Terminal | 6 | yes |
 | `dmesg` | Logs: Kernel log | 10 | yes |
 | `sysctl` | Terminal only: kernel tuning is rare and easy to get wrong | - | |
@@ -265,11 +265,11 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `node -v`, `npm -v`, `nvm ls` | More → Runtimes (checked through the login shell) | 12 | |
-| `php -v`, `composer -V` | More → Runtimes | 12 | |
-| `python3 --version`, `pip --version` | More → Runtimes | 12 | |
-| `java -version`, `go version`, `ruby -v` | More → Runtimes | 12 | |
-| `docker --version`, database client versions | More → Runtimes | 12 | |
+| `node -v`, `npm -v`, `nvm ls` | More → System: Installed tools (checked through the login shell) | 12 | yes |
+| `php -v`, `composer -V` | More → System: Installed tools | 12 | yes |
+| `python3 --version`, `pip --version` | More → System: Installed tools | 12 | yes |
+| `java -version`, `go version`, `ruby -v` | More → System: Installed tools | 12 | yes |
+| `docker --version`, database client versions | More → System: Installed tools | 12 | yes |
 
 ## Per-stack commands
 

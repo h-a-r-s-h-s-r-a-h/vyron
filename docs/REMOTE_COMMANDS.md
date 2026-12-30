@@ -98,4 +98,12 @@ Available as BusyBox applets and therefore safe to rely on after a `command -v` 
 | Firewall | `firewall/read.sh`: `ufw status`, `firewall-cmd --list-…`, `iptables -S`, `nft list ruleset`; `firewall/mod.rs`: the changes | 11 |
 | Updates, power | `packages/list.sh`: `apt list --upgradable`, `dnf check-update`, `apk version -l`, `needrestart -b`; `apt-get update`; `systemctl reboot, poweroff`, else `/sbin/reboot`, `shutdown` | 11 |
 | Snippets | your own text, with each value quoted | 11 |
-| Researched additions | - | 12 |
+| Network | `network/look.sh`: `ip -br addr`, `ip route`, `/etc/resolv.conf`; `ping -c 5`; `trace.sh`: `traceroute`, `tracepath`, `mtr`; `lookup.sh`: `dig`, `host`, `nslookup`, `getent`; `port.sh`: `nc -z`; `http.sh`: `curl -w`, `wget -S` | 12 |
+| Disks | `disks/list.sh`: `df`, `/proc/mounts`, `/proc/swaps`, `/proc/*/fd`, `lsblk`, `fdisk -l`, `findmnt --verify`; `largest.sh`: `du`, `find`; `waste.sh`; `apt-get clean`, `dnf clean packages`, `journalctl --vacuum-size=100M` | 12 |
+| Users | `users/list.sh`: `/etc/passwd`, `/etc/group`, `/etc/shadow` (only whether locked or expired; the hash never leaves the server); `sessions.sh`: `/proc`, `who`; `end.sh`: `kill`; `logins.sh`: `last`, `lastb`; `add.sh`, `remove.sh`: `authorized_keys` | 12 |
+| Security | `security/check.sh`: `sshd -T`, `ss`, `find` for secrets, `visudo -c`, `dmesg`; `fail2ban-client status, set … banip, unbanip` | 12 |
+| Name, time, tools | `host/look.sh`: `timedatectl show`, `chronyc tracking`; `name.sh`: `hostnamectl`; `zone.sh`: `timedatectl set-timezone` or the link `/etc/localtime`; `runtimes.sh`: `--version` of each tool in a login shell | 12 |
+| Count visits | `logs/summary.sh`: `awk`, `sort` | 12 |
+| Find and replace | `grep -l -F` in `files/scripts.rs`, then each file is saved as by the editor | 12 |
+| Copy to another server | `sync/list.sh`: `find … -exec stat`; `sync/send.sh`: `tar -c` through `dd`; on the other side `tar -x -o` | 12 |
+| Redis, MongoDB | `databases/redis.sh`: `redis-cli INFO`; `mongo.sh`: `mongosh --eval`. The password is only in the environment | 12 |

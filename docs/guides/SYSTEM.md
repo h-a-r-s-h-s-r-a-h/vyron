@@ -1,4 +1,4 @@
-# Web server, certificates, cron, firewall, updates, power
+# The More tab: web server, security, users, disks, network, updates
 
 Open the server and choose **More**. In a narrow window the tab may be behind the **…** next to the others. Changes use sudo; a
 line at the top right says so. On a read-only server the buttons that change something are off.
@@ -54,6 +54,52 @@ VYRON works with ufw, or with firewalld where that runs.
 
 Two things to know: Docker opens the ports of containers past ufw. And the firewall of your hosting provider, in its web panel,
 is a second one that VYRON cannot see.
+
+## Security
+
+1. **More → Security** looks for common mistakes: logins of root, passwords for SSH, no firewall, databases open to everybody,
+   secret files that every user can read, missing security updates. What to fix stands at the top, with how.
+2. **Check everything with sudo** looks where only root may.
+3. **Show who is shut out** lists the addresses fail2ban blocks. Press an address to let it in again, for example when a customer
+   is locked out. To shut one out, enter it below. VYRON refuses the address you come from.
+
+The check-up changes nothing. It does not find an intruder.
+
+## Users and login keys
+
+1. **More → Users** shows who is logged in now. **Disconnect** ends a login; the one of VYRON is protected.
+2. **Login keys** next to a user lists the public keys that may log in. Paste a new one and press **Add the key**, or remove one.
+   Keep one way in: removing the key VYRON uses shuts VYRON out.
+3. **Read everything with sudo** also shows locked and expired accounts, and failed logins.
+
+## Find out what fills the disk
+
+1. **More → Disks** shows each file system and how full it is.
+2. Under **What is large** enter a folder, for example `/`, and press **Measure**. Click a folder to go into it. Click a file to
+   see it in **Files**.
+3. **Look what can go** shows the size of downloaded packages, the journal and old packed logs. Each has its own question before
+   anything is deleted.
+4. Is the disk full although the folders are small? Look under **Deleted files that still take room**, and restart the program
+   named there.
+
+If you change `/etc/fstab`, look at this page before you restart the server: it says when the file has mistakes.
+
+## Test the network from the server
+
+**More → Network**: choose a tool, enter a name or address, press **Start**.
+
+- **Ping**: does it answer at all?
+- **Test a port**: can this server reach that port, for example the database of another server?
+- **Look up a name**: what this server gets for a name. Useful after a change of DNS.
+- **Ask a web address**: the answer of the web server and how long each step took.
+- **Trace the route**: the way there. The server needs `traceroute`, `tracepath` or `mtr`.
+
+Below are the addresses, routes and resolvers of the server.
+
+## Name, time and installed tools
+
+**More → System** changes the name and the time zone. It warns when the clock is wrong: that breaks logins and certificates.
+**Installed tools** names the versions of Node, PHP, Python and others that a login of your user finds.
 
 ## Updates
 

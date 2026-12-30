@@ -302,3 +302,27 @@ TLS uses the certificates of the operating system.
 
 - **Decision:** the command is typed into a new terminal instead of running unseen.
 - **Reason:** package managers ask questions, for example about changed configuration files.
+
+## D-055 — Copies between servers do not use rsync (2026-12-30)
+
+- **Brief:** copy and sync between servers, with `rsync` where possible.
+- **Decision:** VYRON compares lists of both sides (size and time) and sends a `tar` stream through this computer.
+- **Reason:** `rsync` between two servers needs a login of one on the other. That would put a key on a server, or forward one.
+  This way also works where `rsync` is not installed.
+- **Price:** a changed large file is sent as a whole.
+
+## D-056 — System files open with sudo from the pages that name them (2026-12-30)
+
+- **Decision:** **Edit** on the pages under More, and in a service, opens the file with sudo when the user is not root. The editor
+  says "with sudo".
+- **Reason:** without it the file can be read but not saved, and its test cannot run.
+
+## D-057 — Find and replace takes the text as it is (2026-12-30)
+
+- **Decision:** no patterns. Every change is shown before it is made.
+- **Reason:** `grep`, `sed` and VYRON would each read a pattern a little differently, and the preview could then lie.
+
+## D-058 — No repair button in the check-up (2026-12-30)
+
+- **Decision:** the check-up explains and leads to the right place, it changes nothing.
+- **Reason:** switching off passwords or closing ports with one click can lock the owner out.

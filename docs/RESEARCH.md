@@ -381,3 +381,9 @@ because the editor and the drop-in files cover it.
 
 One search over the news of the server panels of 2026 (<https://webmin.com/uchanges.html>, <https://1panel.pro/blog/>). It named
 nothing for cron, firewall or certificates that is missing here. No new candidate.
+
+### Milestone 12, 30 December 2026
+
+One search over the news of server panels of December 2026 (<https://webmin.com/changelog/>, <https://xcloud.host/changelog/>). It
+named nothing for disks, users or fail2ban that belongs in this version. Not taken over: checking whether fail2ban watches the
+port SSH really uses. That is on the roadmap.

@@ -62,6 +62,11 @@ newest file in it, which suits programs that write one file a day.
 Click a file and press **Search older ones too**. VYRON looks through the file and its older versions, also compressed ones
 (`.gz`, `.xz`, `.bz2`, `.zst`), oldest first. Upper and lower case do not matter.
 
+## Count the visits in an access log
+
+Choose the log of a web server and press **Count visits**. You see which addresses ask the most, which pages, and which of them
+fail. This is the quick way to find out who puts load on a server. A format VYRON does not know is refused.
+
 ## Empty a log
 
 Click a file and press **Empty**. The file becomes empty but stays the same file, so the program that writes to it goes on.
