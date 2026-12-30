@@ -351,3 +351,8 @@ No new candidate. Joining existing `tmux` and `screen` sessions was already in t
 ### Milestone 5, 30 December 2026
 
 No new candidate. The six additions A5-01 to A5-06 cover what was found in other git tools for servers.
+
+### Milestone 6, 30 December 2026
+
+Compared with the deploy tools listed above. No new candidate. Zero-downtime releases with a folder per version stay on the
+roadmap: they change the layout of the server.

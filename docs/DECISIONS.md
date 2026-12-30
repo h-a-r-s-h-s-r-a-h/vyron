@@ -181,3 +181,20 @@ TLS uses the certificates of the operating system.
 ## D-029 — "What now" after a failure goes through the account list again (2026-12-30)
 
 - **Reason:** the brief asks for the account at every network action. The last account is already chosen, so it costs one key.
+
+## D-030 — Rolling back moves the branch (2026-12-30)
+
+- **Decision:** `git reset --hard` to the older commit instead of checking it out without a branch.
+- **Reason:** the next deploy pulls as always. The price, losing changes that are not committed, is said before the name is typed.
+
+## D-031 — Commands that follow a log are not runs (2026-12-30)
+
+- **Reason:** `pm2 logs` never ends. It would block every deploy and fill the history.
+
+## D-032 — What is typed between two commands is dropped (2026-12-30)
+
+- **Reason:** a key pressed during a pull could answer a question of the migration after it.
+
+## D-033 — The project's branch is checked, not switched (2026-12-30)
+
+- **Reason:** somebody left another branch there for a reason. Switching could fail half way or hide their work.

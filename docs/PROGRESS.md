@@ -38,7 +38,7 @@ Consequences, stated once and referred to below:
 | 3 | Files, editor, transfers, drag-and-drop | **Done on Linux** except dropping from a real desktop (untested); macOS and Windows not run |
 | 4 | Terminal and dock | **Done on Linux**; drawing by a graphics driver and macOS/Windows not run |
 | 5 | Git accounts, git panel, account popup | **Done on Linux**; checking a token with a real host and macOS/Windows not run |
-| 6 | Projects, commands, deploy, history, rollback | Not started |
+| 6 | Projects, commands, deploy, history, rollback | **Done on Linux**; real frameworks and macOS/Windows not run |
 | 7 | Overview metrics, spikes, processes, ports, fleet home | Not started |
 | 8 | Docker | Not started |
 | 9 | Tunnels, database, backups | Not started |
@@ -233,6 +233,28 @@ Found on the way: Alpine has no `ssh` program by default, which looked like a re
 Not verified: asking GitHub, GitLab, Bitbucket or Gitea who a token belongs to (tested only against a pretend host), pictures
 of accounts, submodules with real content, very large repositories.
 
+## Milestone 6: projects and deploys — done on Linux
+
+Checked on 30 December 2026. Guide: `docs/guides/PROJECTS.md`.
+
+| Item | Verified how |
+|---|---|
+| Accept: a command that needs the PATH of a version manager | `tests/projects.rs`: `vmtool` exists only in the interactive login shell |
+| Accept: a failing step stops the deploy and is marked | `tests/projects.rs` on Debian and Alpine; `e2e/projects.spec.ts` |
+| Accept: cancel stops the program on the server | `tests/projects.rs`: the program receives Ctrl-C and writes that it stopped |
+| Accept: rollback restores the previous commit | `tests/projects.rs` on both servers: to a chosen run, to the one before, and forward again |
+| One run at a time, time limit, typing, other folder, wrong branch | `tests/projects.rs` |
+| Saved output is encrypted and without passwords | `tests/projects.rs`: the login password in the output is replaced |
+| Env workflow: edit, save, **Restart now** | `e2e/projects.spec.ts` |
+| Proposals for nine kinds of project | fixtures in `projects/detect.rs`; the search itself on both servers |
+
+Found on the way: the list of files belonged to the tab that opened it first and could stop updating after a change of tabs.
+
+Not verified: the proposed commands with real Laravel, Node, Django and so on; a health check that succeeds against a real
+web server (the answers come from fixtures); notifications of long runs.
+Known limit: when VYRON locks itself while a deploy runs, the deploy goes on, but a pull that comes later in it fails, because
+the account is locked away. Put the pull first.
+
 ---
 
 ## Unverified or unfinished (running list)
@@ -241,4 +263,4 @@ of accounts, submodules with real content, very large repositories.
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. Milestones 6–14: see the table above.
+5. Milestones 7–14: see the table above.

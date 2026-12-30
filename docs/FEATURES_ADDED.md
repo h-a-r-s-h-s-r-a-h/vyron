@@ -174,17 +174,59 @@ Also in: milestone 6.
 
 ## Milestone 6: Projects and deploy
 
-| ID | Feature | Also in | Status |
-|---|---|---|---|
-| A6-01 | Roll back to any earlier successful run, not only the last | - | `listed` |
-| A6-02 | Health check with retries, timeout, start-up wait, expected status and expected text | - | `listed` |
-| A6-03 | A pipeline step may be marked "may fail" (warn, do not stop) | - | `listed` |
-| A6-04 | Keep the last N run logs per project, clear older ones | - | `listed` |
-| A6-05 | Maintenance mode commands in the Laravel preset (`artisan down` / `up`) | - | `listed` |
-| A6-06 | `.env` compared with `.env.example` | - | `listed` |
-| A6-07 | More project presets: WordPress, Rails with Puma, FastAPI, one generic systemd service | - | `listed` |
-| A6-08 | Graceful reload chosen per stack (`pm2 reload`, HUP for Gunicorn, Puma phased restart, `queue:restart`) | - | `listed` |
-| A6-09 | Maintenance-mode buttons for Laravel and WordPress | - | `listed` |
+### A6-01 Roll back to any earlier successful run, not only the last
+
+- **Status:** `accepted`
+- **What to build:** **Go back to this version** in the history of a project goes to the commit of any earlier successful run.
+- **Accept:** on the rig, going back to an older deploy restores its commit, and the steps after the pull run again.
+
+### A6-02 Health check with retries, timeout, start-up wait, expected status and expected text
+
+- **Status:** `accepted`
+- **What to build:** the health check waits, tries several times with a time limit, and checks the status and a text of the answer.
+- **Accept:** on the rig, a check against a closed port tries as often as told and fails the deploy; answers of `curl` and `wget` are read from fixtures.
+
+### A6-03 A pipeline step may be marked "may fail" (warn, do not stop)
+
+- **Status:** `accepted`
+- **What to build:** **May fail** beside each step.
+- **Accept:** on the rig, a failing step with this mark is shown as a warning and the next step runs.
+
+### A6-04 Keep the last N run logs per project, clear older ones
+
+- **Status:** `accepted`
+- **What to build:** the output of the newest runs is kept (setting **Saved output**, 50 by default); older runs keep their entry. **Delete saved output** clears it.
+- **Accept:** a test adds more runs than are kept: the old output is gone, the entries stay.
+
+### A6-05 Maintenance mode commands in the Laravel preset (`artisan down` / `up`)
+
+- **Status:** `accepted`
+- **What to build:** **Maintenance on** and **Maintenance off** in the proposal for Laravel.
+- **Accept:** the proposal contains both and can be saved.
+
+### A6-06 `.env` compared with `.env.example`
+
+- **Status:** `accepted`
+- **What to build:** the project card names the variables of `.env.example` that `.env` lacks. Values never leave the core.
+- **Accept:** on the rig, exactly the missing and the extra names are found and no value is in the answer.
+
+### A6-07 More project presets: WordPress, Rails with Puma, FastAPI, one generic systemd service
+
+- **Status:** `accepted`
+- **What to build:** proposals for Docker Compose, Laravel, WordPress, Rails, Django, Python, Node, a systemd service and a static site.
+- **Accept:** fixtures: each proposal passes the checks of a project; one folder can offer several.
+
+### A6-08 Graceful reload chosen per stack (`pm2 reload`, HUP for Gunicorn, Puma phased restart, `queue:restart`)
+
+- **Status:** `accepted`
+- **What to build:** the proposal uses the gentle way where there is one: `pm2 reload`, `systemctl reload` when the unit defines it, `pumactl phased-restart`, `queue:restart`.
+- **Accept:** fixtures: a unit with `ExecReload` gets **Reload** as its restart command, one without gets **Restart**.
+
+### A6-09 Maintenance-mode buttons for Laravel and WordPress
+
+- **Status:** `accepted`
+- **What to build:** maintenance buttons for Laravel and WordPress.
+- **Accept:** both proposals contain them.
 
 
 ## Milestone 7: Metrics, processes, alerts

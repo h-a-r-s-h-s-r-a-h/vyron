@@ -219,7 +219,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `nginx -T`, `nginx -V` | More → Web server: Show full config, build info | 11 | |
 | `apachectl configtest`, `apachectl -k graceful`, `httpd -S` | More → Web server (Apache): Test and reload, list sites | 11 | |
 | `caddy validate`, `caddy reload` | More → Web server (Caddy): Test and reload | 11 | |
-| `php-fpm -t`, reload PHP-FPM | More → Web server → PHP-FPM: Test and reload; Laravel preset | 6, 11 | |
+| `php-fpm -t`, reload PHP-FPM | More → Web server → PHP-FPM: Test and reload; Laravel preset | 6, 11 | yes |
 | `certbot certificates`, `certbot renew --dry-run` | More → Certificates | 11 | |
 | `openssl x509 -enddate`, `-checkend` | More → Certificates: expiry and warning | 11 | |
 | `openssl s_client -connect` | More → Certificates: "Check what the site serves" | 11 | |
@@ -256,7 +256,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `hostnamectl set-hostname` | More → System: Hostname (confirmed) | 12 | |
 | `timedatectl`, `date` | More → System: Time and timezone; clock drift | 12 | |
 | `chronyc tracking`, `timedatectl timesync-status` | More → System: Time sync status | 12 | |
-| `env`, `printenv` | Projects: Edit .env. The shell environment itself: Terminal | 6 | |
+| `env`, `printenv` | Projects: Edit .env. The shell environment itself: Terminal | 6 | yes |
 | `dmesg` | Logs: Kernel log | 10 | |
 | `sysctl` | Terminal only: kernel tuning is rare and easy to get wrong | - | |
 | `reboot`, `shutdown` | More → Power (typed confirmation) | 11 | |

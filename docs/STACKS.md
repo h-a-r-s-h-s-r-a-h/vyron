@@ -12,8 +12,8 @@ the stack on a server, and which command buttons it proposes when you choose **C
 ## How to add or change a preset
 
 1. Find the stack's official deployment page and add or correct its rows here, with the link.
-2. Change the preset in `crates/vyron-core/src/projects/` (one file per stack) and its test.
-3. Run the preset detection test against a fixture folder (`cargo test -p vyron-core presets`).
+2. Change the preset in `crates/vyron-core/src/projects/` (`detect.rs`) and its test.
+3. Run the preset detection test against a fixture folder (`cargo test -p vyron-core detect`).
 4. Update `docs/COMMAND_COVERAGE.md` if a new command gained a button.
 
 ## Application stacks
@@ -157,5 +157,5 @@ standard input, never as a command-line argument.
 
 - The exact PHP-FPM unit name per distribution (VYRON looks it up at run time).
 - The MySQL pages loaded only in part; the MySQL rows were cross-checked against the MariaDB documentation.
-- None of these commands has been run on the test rig yet. Each preset gets its own test in milestone 6, and this
-  file is corrected then.
+- The proposals are tested against descriptions of folders, and the search itself on Debian and Alpine. The frameworks are
+  not installed on the test servers, so `composer`, `artisan`, `npm`, `pm2` and the others were not run.

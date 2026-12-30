@@ -67,9 +67,13 @@ Available as BusyBox applets and therefore safe to rely on after a `command -v` 
 | Git, looking | `git/read.rs`: `git status --porcelain=v2`, `for-each-ref`, `log`, `diff`, `show`, `blame`, `stash list`, `reflog`, `describe` | 5 |
 | Git, changing | `git/mod.rs`: `checkout`, `branch`, `stash`, `clean`, `reset --hard`, `revert`, `commit`, `remote set-url`, `config --global --add safe.directory` | 5 |
 | Git, network | `git/mod.rs` with the account from `git/account.rs`: `pull`, `fetch --all --prune --tags`, `push`, `clone`, `submodule update` | 5 |
+| Commands of a project | `projects/run.rs`: `cd -- <folder>`, then your script, through `bash -lic` (or the shell of the server) in a PTY | 6 |
+| Go back | `git reset --hard <commit>`, then the steps after the pull | 6 |
+| Look for a project | `projects/detect.rs`: tests for files, `git symbolic-ref`, `grep` in `/etc/systemd/system` and `/etc/nginx`, `systemctl list-unit-files`, `pm2 jlist` | 6 |
+| Health check | `projects/health.rs`: `curl -sS -g -i --max-time <n> -- <address>`, else `wget -S` | 6 |
+| Compare env files | `projects/env.rs`: reads both files with `head -c` | 6 |
 | Fetch a web address | `transfer/mod.rs`: `curl -fsSL --proto '=http,https'`, else `wget -q` | 3 |
 | Install a login key | `core/session.rs`: appends one line to `~/.ssh/authorized_keys`, sets modes 700 and 600 | 2 |
-| Projects and deploy | - | 6 |
 | Metrics, processes, ports | - | 7 |
 | Docker | - | 8 |
 | Database, tunnels | - | 9 |
