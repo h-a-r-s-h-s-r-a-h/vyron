@@ -46,7 +46,7 @@ Consequences, stated once and referred to below:
 | 11 | Web server, certificates, cron, firewall, packages, power, snippets | Done on Linux |
 | 12 | Researched additions | Done on Linux |
 | 13 | Polish | **Done on Linux**, except memory: 464 MB with one terminal instead of 250 MB |
-| 14 | Final gap check, packaging, release, user docs | **Done on Linux**, except the size of the AppImage; workflows never run |
+| 14 | Final gap check, packaging, release, user docs | **Done on Linux**, except the size of the AppImage; macOS and Windows only on build machines |
 
 ---
 
@@ -410,10 +410,10 @@ Checked on 30 December 2026. Guide: `docs/guides/RELEASE.md`.
 | Item | Verified how |
 |---|---|
 | Final comparison with other tools | `RESEARCH.md` |
-| `.deb` 8.0 MB, `.rpm` 8.7 MB | built. The app from the build was used; the packages were not installed |
-| AppImage under the budget | **missed**: 95 MB, because it brings the web engine |
+| `.deb` 8.0 MB, `.rpm` 8.7 MB | built. The `.deb` was installed on a clean Ubuntu 22.04 |
+| AppImage under the budget | **missed**: 86 MB from the build machine, 95 MB here, because it brings the web engine |
 | Updater: signed, only when asked, off without a key | unit tests and `e2e/polish.spec.ts`; never with a real key |
-| Workflows | written and read again with the current versions of the actions; **never run** |
+| Workflows | run on Linux, Windows and macOS; a draft release with all installers |
 | Known weaknesses of dependencies | `pnpm audit --prod` and `cargo audit`: none. Three packages of the desktop shell are no longer maintained (`zbus_names`, `zvariant`, `zvariant_derive`) |
 | Guides, README with pictures | written; the commands in them were run on Linux |
 
@@ -421,15 +421,18 @@ Checked on 30 December 2026. Guide: `docs/guides/RELEASE.md`.
 
 ## Unverified or unfinished (running list)
 
-1. Everything on macOS and Windows: untested.
+1. macOS and Windows: on build machines the checks pass, the app builds, starts and stays open for 15 seconds, and the
+   installers are made (30 December 2026, version 0.1.0). Nobody has used the app there: windows, terminal, password store,
+   dropping files, sleep, and the installers themselves are untested. The tests with real servers run on Linux only.
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
-3. CI and release workflows: written, never run.
+3. The release workflow made one draft. Its `.deb` was installed and started on a clean Ubuntu 22.04; the `.rpm` and the
+   AppImage were not tried.
 4. Code signing: no certificates (owner). Builds will be unsigned.
 5. Two budgets are missed: memory of the whole app and size of the AppImage (`PERFORMANCE.md`).
 6. In the running app: locking by itself and on sleep, file pickers, dropping files, notifications, input methods, the clipboard.
 7. Logins: SSH agent, a second factor after a key, old algorithms, import of a real `~/.ssh/config`.
 8. Git: tokens at real hosts, submodules with content. Projects: the proposed commands with real frameworks.
-9. Installing the packages, and the warnings of the systems about unsigned builds.
+9. The warnings of the systems about unsigned builds.
 10. The updater with a real key: it is off until the owner makes one (`guides/RELEASE.md`).
 11. Screen readers with a person who uses one. Rules and names are checked by a program only.
 12. What each milestone lists under "Not verified".
