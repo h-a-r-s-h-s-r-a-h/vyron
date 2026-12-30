@@ -3,10 +3,12 @@ import type { Component } from 'svelte';
 import type { Probe, Server } from '$lib/ipc';
 import type { ServerTab } from '$lib/stores/layout.svelte';
 
+import DatabaseTab from '../databases/DatabaseTab.svelte';
 import DockerTab from '../docker/DockerTab.svelte';
 import FilesTab from '../files/FilesTab.svelte';
 import ProcessesTab from '../processes/ProcessesTab.svelte';
 import ProjectsTab from '../projects/ProjectsTab.svelte';
+import TunnelsTab from '../tunnels/TunnelsTab.svelte';
 import OverviewTab from './OverviewTab.svelte';
 
 export interface WorkspaceTab {
@@ -38,4 +40,6 @@ export const TABS: WorkspaceTab[] = [
         ? undefined
         : 'Docker and Podman are not installed on this server.',
   },
+  { id: 'database', label: 'Database', view: DatabaseTab },
+  { id: 'tunnels', label: 'Tunnels', view: TunnelsTab },
 ];

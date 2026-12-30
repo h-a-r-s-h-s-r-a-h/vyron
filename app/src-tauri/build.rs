@@ -20,6 +20,7 @@ const COMMANDS: &[&str] = &[
     "stream_resize",
     "stream_shown",
     "stream_close",
+    "adminer_open",
 ];
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

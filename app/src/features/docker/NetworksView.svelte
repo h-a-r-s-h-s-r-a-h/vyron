@@ -16,7 +16,7 @@
   import { docker } from '$lib/stores/docker.svelte';
 
   import NameDialog from '../files/NameDialog.svelte';
-  import type { Ask } from './ask';
+  import type { Ask } from '../workspace/ask';
   import InspectDialog from './InspectDialog.svelte';
 
   interface Props {

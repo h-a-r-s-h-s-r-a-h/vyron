@@ -4,12 +4,14 @@
   import { commands } from '$lib/stores/commands.svelte';
   import { layout } from '$lib/stores/layout.svelte';
   import { files } from '$lib/stores/files.svelte';
+  import { databases } from '$lib/stores/databases.svelte';
   import { docker } from '$lib/stores/docker.svelte';
   import { metrics } from '$lib/stores/metrics.svelte';
   import { projects } from '$lib/stores/projects.svelte';
   import { servers } from '$lib/stores/servers.svelte';
   import { preferences } from '$lib/stores/settings.svelte';
   import { transfers } from '$lib/stores/transfers.svelte';
+  import { tunnels } from '$lib/stores/tunnels.svelte';
 
   import AboutDialog from '../about/AboutDialog.svelte';
   import ActivityView from '../activity/ActivityView.svelte';
@@ -35,6 +37,8 @@
   $effect(() => transfers.start());
   $effect(() => metrics.start());
   $effect(() => docker.start());
+  $effect(() => tunnels.start());
+  $effect(() => databases.start());
   $effect(() => projects.registerCommands());
   $effect(() => void preferences.load());
 

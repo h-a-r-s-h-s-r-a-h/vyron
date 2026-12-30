@@ -570,6 +570,9 @@ export type CoreEvent =
   | { event: 'transfer'; transfer: Transfer }
   | { event: 'run'; run: ProjectRun }
   | { event: 'spike'; spike: Spike }
+  | { event: 'tunnels'; server: string }
+  | { event: 'tunnel_failed'; server: string; name: string; error: IpcErrorShape }
+  | { event: 'adminer_closed'; id: number }
   | { event: 'conflict'; conflict: Conflict }
   | { event: 'conflict_closed'; id: number };
 
@@ -656,4 +659,74 @@ export interface DockerUsage {
   active: number;
   size: number;
   reclaimable: number;
+}
+
+/** See `store/tunnel.rs`. */
+export type Route =
+  | { kind: 'local'; local_port: number; host: string; port: number }
+  | { kind: 'remote'; remote_port: number; everywhere: boolean; host: string; port: number }
+  | { kind: 'socks'; local_port: number };
+
+export interface Tunnel {
+  id: string;
+  server: string;
+  name: string;
+  route: Route;
+  auto_start: boolean;
+  /** Leads to a web page. */
+  web: boolean;
+}
+
+export interface TunnelView extends Tunnel {
+  saved: boolean;
+  running: {
+    port: number;
+    waiting: boolean;
+    connections: number;
+    total: number;
+    error: IpcErrorShape | null;
+  } | null;
+}
+
+export type DatabaseEngine = 'mysql' | 'postgres' | 'mongo' | 'redis';
+
+export type DatabaseLogin =
+  | { kind: 'password'; username: string; password: string | true | null }
+  | { kind: 'container' }
+  | { kind: 'system' };
+
+export interface FoundDatabase {
+  engine: DatabaseEngine;
+  /** Empty for a service of the server. */
+  container: string;
+  image: string;
+  host: string;
+  port: number;
+}
+
+export interface Database {
+  id: string;
+  server: string;
+  name: string;
+  engine: DatabaseEngine;
+  container: string;
+  host: string;
+  port: number;
+  login: DatabaseLogin;
+}
+
+export interface DatabaseList {
+  found: FoundDatabase[];
+  /** Why containers could not be looked at. */
+  refused: string | null;
+  saved: Database[];
+  open: { id: number; title: string }[];
+}
+
+export interface DatabaseInfo {
+  version: string;
+  uptime: number;
+  connections: number;
+  most_connections: number;
+  databases: { name: string; bytes: number | null }[];
 }

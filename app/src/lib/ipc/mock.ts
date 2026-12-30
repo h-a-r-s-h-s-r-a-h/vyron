@@ -8,6 +8,7 @@ import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import type { AppInfo } from './app';
 import type { IpcErrorShape } from './errors';
 import { mockCore, mockListen } from './mock-core';
+import { mockAdminer } from './mock-databases';
 import './mock-docker';
 import './mock-git';
 import { mockAlerts } from './mock-metrics';
@@ -89,6 +90,16 @@ const handlers: Record<string, Handler> = {
   },
   app_info: (): AppInfo => ({ name: 'VYRON', version: '0.0.0-mock', os: 'linux' }),
 };
+
+// What the system would do: dialogs answer at once, links are only noted.
+const links: string[] = [];
+Object.assign(window, { openedLinks: links });
+handlers['plugin:opener|open_url'] = ({ url }) => void links.push(url as string);
+handlers['plugin:dialog|open'] = () => '/home/user/chosen.sql.gz';
+handlers['plugin:dialog|save'] = ({ options }) =>
+  `/home/user/${(options as { defaultPath: string }).defaultPath}`;
+
+handlers['adminer_open'] = ({ id }) => mockAdminer(id as number);
 
 handlers['core_call'] = (args) =>
   mockCore(

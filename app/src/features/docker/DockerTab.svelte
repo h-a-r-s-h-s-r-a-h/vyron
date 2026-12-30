@@ -1,12 +1,12 @@
 <script lang="ts">
   import { untrack } from 'svelte';
 
-  import { Button, ConfirmDialog, ErrorState, Select, Skeleton, Tabs } from '$lib/design';
+  import { Button, ErrorState, Select, Skeleton, Tabs } from '$lib/design';
   import type { Probe, Server } from '$lib/ipc';
   import { docker } from '$lib/stores/docker.svelte';
-  import { preferences } from '$lib/stores/settings.svelte';
 
-  import type { Question } from './ask';
+  import type { Question } from '../workspace/ask';
+  import AskDialog from '../workspace/AskDialog.svelte';
   import ContainersView from './ContainersView.svelte';
   import ImagesView from './ImagesView.svelte';
   import NetworksView from './NetworksView.svelte';
@@ -133,23 +133,7 @@
   </div>
 </div>
 
-<ConfirmDialog
-  open={asking !== undefined}
-  title={asking?.title ?? ''}
-  message={asking?.message ?? ''}
-  confirmLabel={asking?.confirmLabel ?? ''}
-  destructive={asking?.destructive ?? false}
-  {...asking?.option ? { option: asking.option } : {}}
-  {...asking?.name && preferences.typedConfirmation(server) !== undefined
-    ? { requireText: asking.name }
-    : {}}
-  onconfirm={(option) => {
-    const { run } = asking ?? {};
-    asking = undefined;
-    run?.(option);
-  }}
-  oncancel={() => (asking = undefined)}
-/>
+<AskDialog {server} question={asking} onclose={() => (asking = undefined)} />
 
 <style>
   .tab {

@@ -27,6 +27,7 @@
     "allow-stream-input",
     "allow-stream-resize",
     "allow-stream-shown",
-    "allow-stream-close"
+    "allow-stream-close",
+    "allow-adminer-open"
   ]
 }

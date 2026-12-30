@@ -7,7 +7,7 @@
   import { docker } from '$lib/stores/docker.svelte';
   import { report } from '$lib/stores/servers.svelte';
 
-  import type { Ask } from './ask';
+  import type { Ask } from '../workspace/ask';
 
   interface Props {
     server: Server;

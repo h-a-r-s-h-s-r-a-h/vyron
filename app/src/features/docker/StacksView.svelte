@@ -9,7 +9,7 @@
   import { files } from '$lib/stores/files.svelte';
 
   import NameDialog from '../files/NameDialog.svelte';
-  import type { Ask } from './ask';
+  import type { Ask } from '../workspace/ask';
 
   interface Props {
     server: Server;

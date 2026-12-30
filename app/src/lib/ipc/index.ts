@@ -5,7 +5,7 @@ export { IpcError, toIpcError } from './errors';
 export type { IpcErrorShape } from './errors';
 export { appCall, onCoreEvent, serverCall } from './core';
 export * from './dialogs';
-export { openLink } from './open';
+export { openAdminer, openLink } from './open';
 export { Stream } from './stream';
 export type { StreamEnd, StreamRequest } from './stream';
 export { onFileDrop } from './drop';

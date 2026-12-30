@@ -1,5 +1,6 @@
 //! The desktop shell. It only translates commands and streams; all logic is in `vyron-core`.
 
+mod adminer;
 mod commands;
 mod state;
 
@@ -28,6 +29,7 @@ fn with_commands<R: Runtime>(builder: Builder<R>) -> Builder<R> {
         commands::stream_resize,
         commands::stream_shown,
         commands::stream_close,
+        commands::adminer_open,
     ])
 }
 
@@ -44,7 +46,11 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
                 let _ = window.set_focus();
             }
         }))
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_filter(|label| label == MAIN_WINDOW)
+                .build(),
+        )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
@@ -75,18 +81,13 @@ mod tests {
     use tauri::{WebviewUrl, WebviewWindowBuilder};
 
     /// Calls `app_info` from a window with the given label, under the real capabilities.
-    fn call_from(label: &str) -> Result<serde_json::Value, serde_json::Value> {
+    fn call_from(label: &str, url: &str) -> Result<serde_json::Value, serde_json::Value> {
         let app = super::with_commands(mock_builder())
             .build(tauri::generate_context!(test = true))
             .unwrap();
         let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::default())
             .build()
             .unwrap();
-        let url = if cfg!(any(windows, target_os = "android")) {
-            "http://tauri.localhost"
-        } else {
-            "tauri://localhost"
-        };
         let request = InvokeRequest {
             cmd: "app_info".into(),
             callback: tauri::ipc::CallbackFn(0),
@@ -99,15 +100,29 @@ mod tests {
         get_ipc_response(&window, request).map(|body| body.deserialize().unwrap())
     }
 
+    const OWN: &str = if cfg!(any(windows, target_os = "android")) {
+        "http://tauri.localhost"
+    } else {
+        "tauri://localhost"
+    };
+
     #[test]
     fn the_main_window_may_call_commands() {
-        let info = call_from("main").unwrap();
+        let info = call_from("main", OWN).unwrap();
         assert_eq!(info["name"], "VYRON");
         assert_eq!(info["version"], vyron_core::VERSION);
     }
 
     #[test]
     fn any_other_window_is_refused() {
-        assert!(call_from("adminer").is_err());
+        // Neither with the page of a server nor, should it ever get there, with our own.
+        for url in ["http://127.0.0.1:40123", OWN] {
+            assert!(call_from("adminer-1", url).is_err(), "{url}");
+        }
+    }
+
+    #[test]
+    fn a_page_of_a_server_is_refused_in_the_main_window() {
+        assert!(call_from("main", "http://127.0.0.1:40123").is_err());
     }
 }

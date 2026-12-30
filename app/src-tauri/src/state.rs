@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use tauri::{AppHandle, Emitter, Runtime};
 use vyron_core::Result;
-use vyron_core::core::Core;
+use vyron_core::core::{Core, Event};
 use vyron_core::vault::{OsKeychain, TICK};
 
 /// Sent to the interface when the vault was locked by itself.
@@ -16,6 +16,9 @@ pub fn start<R: Runtime>(app: &AppHandle<R>, folder: PathBuf) -> Result<Core> {
     let keys = Box::new(OsKeychain::new("app.vyron.desktop"));
     let window = app.clone();
     Core::new(folder, keys, move |event| {
+        if let Event::AdminerClosed { id } = event {
+            crate::adminer::close(&window, id);
+        }
         let _ = window.emit_to("main", CORE_EVENT, event);
     })
 }

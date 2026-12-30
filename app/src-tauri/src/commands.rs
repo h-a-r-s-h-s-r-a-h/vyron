@@ -4,8 +4,8 @@ use std::path::PathBuf;
 
 use serde::Serialize;
 use serde_json::Value;
-use tauri::State;
 use tauri::ipc::{Channel, InvokeResponseBody};
+use tauri::{AppHandle, Runtime, State};
 use vyron_core::core::{Core, StreamMessage};
 use vyron_core::store::Settings;
 use vyron_core::vault::{Status, Vault};
@@ -198,4 +198,15 @@ pub fn stream_shown(state: State<'_, Core>, id: u64, bytes: usize) {
 pub async fn stream_close(state: State<'_, Core>, id: u64) -> Result<()> {
     state.stream_close(id);
     Ok(())
+}
+
+/// Shows a started Adminer in a window of its own.
+#[tauri::command]
+pub async fn adminer_open<R: Runtime>(
+    app: AppHandle<R>,
+    state: State<'_, Core>,
+    server: String,
+    id: u64,
+) -> Result<()> {
+    crate::adminer::open(&app, state.inner(), &server, id)
 }

@@ -16,9 +16,10 @@
   import type { Container, ContainerStats, Server } from '$lib/ipc';
   import { formatPercent } from '$lib/metrics';
   import { docker } from '$lib/stores/docker.svelte';
+  import { tunnels } from '$lib/stores/tunnels.svelte';
 
   import NameDialog from '../files/NameDialog.svelte';
-  import type { Ask } from './ask';
+  import type { Ask } from '../workspace/ask';
   import ContainerDialog from './ContainerDialog.svelte';
 
   interface Props {
@@ -181,6 +182,19 @@
     });
   }
 
+  /** Ports that may be web pages. They are opened through a tunnel. */
+  const pages = (container: Container) =>
+    container.ports
+      .filter(({ inside, port }) => port && inside.endsWith('/tcp'))
+      // Docker lists the same port once for each kind of address.
+      .filter(({ port }, index, all) => all.findIndex((other) => other.port === port) === index)
+      .slice(0, 4)
+      .map(({ inside, address, port }) => ({
+        address: ['', '0.0.0.0', '::'].includes(address) ? '127.0.0.1' : address,
+        port,
+        secure: /^(443|8443)\//.test(inside),
+      }));
+
   const locked = $derived(server.read_only || busy || !chosen.length);
   const anyRuns = $derived(chosen.some((container) => container.state === 'running'));
   const allRun = $derived(chosen.every((container) => container.state === 'running'));
@@ -194,6 +208,11 @@
             disabled: server.read_only || one.state !== 'running',
             run: () => docker.shell(server.id, one),
           },
+          ...pages(one).map(({ address, port, secure }) => ({
+            label: `Open port ${port} in the browser`,
+            disabled: one.state !== 'running',
+            run: () => void tunnels.browse(server.id, one.name, address, port, secure),
+          })),
           { label: 'Rename', disabled: locked, run: () => (renaming = one) },
         ]
       : [];
