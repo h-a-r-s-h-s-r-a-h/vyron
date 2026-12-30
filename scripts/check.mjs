@@ -44,7 +44,7 @@ const coreTests = readdirSync(join(root, 'crates/vyron-core/tests'))
 /** More at the same time would only wait for each other's containers. */
 const MAX_TOGETHER = 3;
 /** On a build machine a check that hangs would use up its hours and show nothing. */
-const MAX_MINUTES = 20;
+const MAX_MINUTES = 40;
 
 const lanes = [
   [

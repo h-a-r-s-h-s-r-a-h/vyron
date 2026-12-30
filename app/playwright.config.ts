@@ -8,6 +8,8 @@ export default defineConfig({
   outputDir: './test-results',
   fullyParallel: true,
   forbidOnly: Boolean(process.env['CI']),
+  // The build machines are slow, and compile at the same time.
+  ...(process.env['CI'] ? { timeout: 90_000, expect: { timeout: 20_000 } } : {}),
   reporter: 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
