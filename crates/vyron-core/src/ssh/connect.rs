@@ -260,7 +260,8 @@ impl Connection {
         }
         let config = russh_sftp::client::Config {
             max_concurrent_reads: 64,
-            max_concurrent_writes: 64,
+            max_concurrent_writes: 16,
+            max_write_packet_len: 131_072,
             // The default of 10 seconds breaks healthy transfers on slow lines.
             request_timeout_secs: 120,
             ..Default::default()

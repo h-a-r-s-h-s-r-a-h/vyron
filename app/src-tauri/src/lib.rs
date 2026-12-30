@@ -3,6 +3,7 @@
 mod adminer;
 mod commands;
 mod state;
+mod update;
 
 use tauri::{Builder, Manager, Runtime};
 
@@ -12,6 +13,8 @@ const MAIN_WINDOW: &str = "main";
 fn with_commands<R: Runtime>(builder: Builder<R>) -> Builder<R> {
     builder.invoke_handler(tauri::generate_handler![
         commands::app_info,
+        update::update_check,
+        update::update_install,
         commands::vault_status,
         commands::vault_create,
         commands::vault_unlock,
@@ -55,6 +58,10 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
+            if update::configured(app.config()) {
+                app.handle()
+                    .plugin(tauri_plugin_updater::Builder::new().build())?;
+            }
             let core = state::start(app.handle(), app.path().app_data_dir()?)?;
             app.manage(core.clone());
             state::watch_idle(app.handle().clone(), core)?;
@@ -111,6 +118,7 @@ mod tests {
         let info = call_from("main", OWN).unwrap();
         assert_eq!(info["name"], "VYRON");
         assert_eq!(info["version"], vyron_core::VERSION);
+        assert!(info["updates"].is_boolean());
     }
 
     #[test]

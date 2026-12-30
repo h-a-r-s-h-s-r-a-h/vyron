@@ -114,6 +114,8 @@ pub struct Settings {
     pub verify_transfers: bool,
     /// Names that folder transfers leave out; `*` and `?` stand for any characters.
     pub transfer_exclude: Vec<String>,
+    /// Show the first steps.
+    pub tour: bool,
 }
 
 impl Default for Settings {
@@ -141,6 +143,7 @@ impl Default for Settings {
             transfer_exclude: ["node_modules", ".git", "vendor", ".DS_Store"]
                 .map(str::to_owned)
                 .to_vec(),
+            tour: true,
         }
     }
 }

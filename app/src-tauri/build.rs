@@ -3,6 +3,8 @@
 
 const COMMANDS: &[&str] = &[
     "app_info",
+    "update_check",
+    "update_install",
     "vault_status",
     "vault_create",
     "vault_unlock",

@@ -8,7 +8,8 @@ use std::time::{Duration, Instant};
 
 use common::App;
 use serde_json::{Value, json};
-use vyron_core::core::Event;
+use vyron_core::ErrorCode;
+use vyron_core::core::{AdminerWindow, Event};
 use vyron_testkit::{
     Database, SshServer, accounts, databases, docker_on_disk, file_of_image, require_rig,
 };
@@ -35,61 +36,35 @@ async fn run(app: &App, id: &str, mut request: Value) -> (Option<i32>, String) {
     (end.exit, format!("{}{error}", run.said()))
 }
 
-/// Logs in to an Adminer like a person with a browser would.
-fn look_into(url: &str, driver: &str, server: &str) -> String {
-    let jar = tempfile::NamedTempFile::new().unwrap();
-    let base = url.split('?').next().unwrap();
-    let curl = |extra: &[String]| {
-        Command::new("curl")
-            .args(["-sSL", "--max-time", "20", "-b"])
-            .arg(jar.path())
-            .arg("-c")
-            .arg(jar.path())
-            .args(extra)
-            .arg(base)
-            .output()
-            .unwrap()
-    };
-    // The form comes with a token that has to go back.
-    let form = String::from_utf8_lossy(&curl(&[]).stdout).into_owned();
-    let token = form
-        .split("name='token' value='")
-        .nth(1)
-        .and_then(|rest| rest.split('\'').next())
-        .unwrap_or_else(|| panic!("no token: {form}"));
-    let fields: Vec<String> = [
-        ("token", token),
-        ("auth[driver]", driver),
-        ("auth[server]", server),
-        ("auth[username]", Database::USER),
-        ("auth[password]", Database::PASSWORD),
-        ("auth[db]", Database::NAME),
-    ]
-    .iter()
-    .flat_map(|(name, value)| ["--data-urlencode".to_owned(), format!("{name}={value}")])
-    .collect();
-    let output = curl(&fields);
+/// What the window of an Adminer shows of the test database. Nobody types a password there.
+fn look_into(window: &AdminerWindow) -> String {
+    let cookies: Vec<_> = window
+        .cookies
+        .iter()
+        .map(|(name, value)| format!("{name}={value}"))
+        .collect();
+    let output = Command::new("curl")
+        .args(["-sSL", "--max-time", "20", "-b", &cookies.join("; ")])
+        .arg(format!("{}&db={}", window.url, Database::NAME))
+        .output()
+        .unwrap();
     assert!(output.status.success(), "{output:?}");
     String::from_utf8_lossy(&output.stdout).into_owned()
 }
 
 /// Opens Adminer, looks at a table, and closes it again.
-async fn adminer(app: &App, id: &str, database: &Value, place: &Value, driver: &str) -> u16 {
-    let mut request = json!({ "do": "open", "database": database });
-    for (name, value) in place.as_object().unwrap() {
-        request[name] = value.clone();
-    }
+async fn adminer(app: &App, id: &str, database: &Value) -> u16 {
+    let request = json!({ "do": "open", "database": database });
     let window = app.ok(id, "databases", request).await;
     let number = window["id"].as_u64().unwrap();
-    let (url, _) = app.core.adminer(id, number).unwrap();
+    let window = app.core.adminer(id, number).unwrap();
+    let url = &window.url;
     assert!(url.starts_with("http://127.0.0.1:"), "{url}");
-    assert!(!url.contains(Database::PASSWORD));
-    let address = format!(
-        "{}:{}",
-        database["host"].as_str().unwrap(),
-        database["port"]
-    );
-    let page = look_into(&url, driver, &address);
+    let known = format!("{url}{:?}{window:?}", window.cookies);
+    for password in [Database::PASSWORD, accounts::VYRON.password] {
+        assert!(!known.contains(password));
+    }
+    let page = look_into(&window);
     assert!(page.contains("things"), "{page}");
     url.trim_start_matches("http://127.0.0.1:")
         .split('/')
@@ -153,7 +128,7 @@ async fn services_of_the_server() {
         [("mysql", 3306), ("postgres", 5432), ("redis", 6379)]
     );
 
-    for (engine, port, driver) in [("mysql", 3306, "server"), ("postgres", 5432, "pgsql")] {
+    for (engine, port) in [("mysql", 3306), ("postgres", 5432)] {
         let count = async || {
             root(
                 &server,
@@ -304,7 +279,38 @@ async fn services_of_the_server() {
                 .unwrap();
             assert!(written.success(), "{written:?}");
         }
-        adminer(&app, &id, &shown, &json!({}), driver).await;
+        // Without a saved login the one of the server is tried. First it does not fit.
+        let mut nameless = shown.clone();
+        nameless["id"] = json!("");
+        nameless["login"] = json!({ "kind": "password", "username": "", "password": null });
+        let refused = area(json!({ "do": "open", "database": nameless }))
+            .await
+            .unwrap_err();
+        assert_eq!(refused.code, ErrorCode::AuthFailed, "{refused:?}");
+        until_gone(&server).await;
+        let (user, password) = (accounts::VYRON.name, accounts::VYRON.password);
+        root(
+            &server,
+            &if engine == "mysql" {
+                format!("mysql -e \"ALTER USER '{user}'@'127.0.0.1' IDENTIFIED BY '{password}'\"")
+            } else {
+                format!(
+                    "cd /; runuser -u postgres -- psql -c \"ALTER ROLE {user} PASSWORD '{password}'\""
+                )
+            },
+        );
+        adminer(&app, &id, &nameless).await;
+        // It fits, so it is remembered.
+        let list = area(json!({ "do": "list", "containers": false }))
+            .await
+            .unwrap();
+        let saved = list["saved"].as_array().unwrap();
+        assert!(
+            saved.iter().any(|one| one["engine"] == *engine
+                && one["login"]
+                    == json!({ "kind": "password", "username": user, "password": true })),
+            "{list}"
+        );
         let running = listeners(&server);
         assert_eq!(running.len(), 1, "{running:?}");
         assert!(running[0].starts_with("127.0.0.1:"), "{running:?}");
@@ -369,7 +375,7 @@ async fn databases_in_containers() {
         .collect();
     assert_eq!(names, ["my", "pg"], "{list}");
 
-    for (found, driver) in found.iter().zip(["server", "pgsql"]) {
+    for found in found {
         let engine = found["engine"].as_str().unwrap();
         let mut database = with_password(engine, found["host"].as_str().unwrap(), 0);
         database["port"] = found["port"].clone();
@@ -405,7 +411,9 @@ async fn databases_in_containers() {
             .await;
             assert_eq!(exit, Some(0), "{said}");
         }
-        adminer(&app, &id, &database, &json!({}), driver).await;
+        // With what the container was started with.
+        database["login"] = json!({ "kind": "container" });
+        adminer(&app, &id, &database).await;
         assert!(
             listeners(&server)
                 .iter()
@@ -444,7 +452,7 @@ async fn databases_in_containers() {
     // One that an earlier VYRON left behind is stopped by the next connection.
     let mut database = with_password("postgres", found[1]["host"].as_str().unwrap(), 5432);
     database["container"] = json!("pg");
-    adminer(&app, &id, &database, &json!({}), "pgsql").await;
+    adminer(&app, &id, &database).await;
     server.stop_sshd().unwrap();
     app.ok(&id, "server", json!({ "do": "disconnect" })).await;
     assert_eq!(listeners(&server).len(), 1);

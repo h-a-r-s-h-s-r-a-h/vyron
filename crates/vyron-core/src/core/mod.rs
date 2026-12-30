@@ -7,6 +7,7 @@
 
 mod app;
 mod job;
+mod local;
 mod session;
 mod sshconfig;
 mod stream;
@@ -33,8 +34,10 @@ use crate::store::{Data, Server};
 use crate::transfer::{self, Transfers};
 use crate::vault::{IdleLock, KeyStore, Status as VaultStatus, Vault};
 
+pub use crate::databases::AdminerWindow;
 pub use job::Job;
 pub(crate) use job::failure;
+pub(crate) use session::resolve;
 pub use session::{Session, State, Status};
 pub(crate) use stream::Command;
 pub use stream::{End, StreamMessage};

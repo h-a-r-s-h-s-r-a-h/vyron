@@ -16,7 +16,7 @@ use tokio::time::sleep;
 use tokio_util::sync::CancellationToken;
 
 use super::session::Live;
-use super::{Core, Session, json, read, take};
+use super::{Core, Session, json, local, read, take};
 use crate::databases;
 use crate::docker;
 use crate::error::{Error, ErrorCode, Result};
@@ -31,6 +31,13 @@ const PAUSE: Duration = Duration::from_millis(8);
 const MAX_BATCH: usize = 256 * 1024;
 /// Output the interface may have waiting before reading stops.
 const MAX_WAITING: usize = 4 * 1024 * 1024;
+
+/// What can be opened on this computer.
+#[derive(Debug, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+enum Local {
+    Terminal { columns: u16, rows: u16 },
+}
 
 /// How a stream ended.
 #[derive(Debug, Clone, Default, Serialize)]
@@ -259,6 +266,9 @@ impl Core {
         sink: impl Fn(StreamMessage) + Send + Sync + 'static,
     ) -> Result<u64> {
         self.input();
+        if server == local::HERE {
+            return self.open_local(request, sink);
+        }
         let session = self.session(server)?;
         let live = session.live()?;
         let request: Open = read(request)?;
@@ -378,7 +388,39 @@ impl Core {
                 )
             }
         };
+        Ok(self.follow(server, send_input, run, from_server, stop, Box::new(sink)))
+    }
 
+    /// A shell on this computer.
+    fn open_local(
+        &self,
+        request: Value,
+        sink: impl Fn(StreamMessage) + Send + Sync + 'static,
+    ) -> Result<u64> {
+        self.check_open()?;
+        let Local::Terminal { columns, rows } = read(request)?;
+        let (send_input, input) = mpsc::unbounded_channel();
+        let (run, output) = local::start((columns, rows), input)?;
+        Ok(self.follow(
+            local::HERE,
+            send_input,
+            Box::pin(run),
+            output,
+            None,
+            Box::new(sink),
+        ))
+    }
+
+    /// Lets a stream run and passes on what it says.
+    fn follow(
+        &self,
+        server: &str,
+        input: mpsc::UnboundedSender<Input>,
+        run: Run,
+        output: mpsc::Receiver<Vec<u8>>,
+        stop: Option<CancellationToken>,
+        sink: Sink,
+    ) -> u64 {
         let flow = Arc::new(Flow::new());
         let closed = CancellationToken::new();
         let id = self.next_id();
@@ -386,17 +428,16 @@ impl Core {
             id,
             Stream {
                 server: server.to_owned(),
-                input: send_input,
+                input,
                 flow: flow.clone(),
                 stop,
                 closed: closed.clone(),
             },
         );
         let core = self.clone();
-        let sink: Sink = Box::new(sink);
         tokio::spawn(async move {
             let result = tokio::select! {
-                (result, ()) = async { tokio::join!(run, pass_on(from_server, &flow, &sink)) } => Some(result),
+                (result, ()) = async { tokio::join!(run, pass_on(output, &flow, &sink)) } => Some(result),
                 () = closed.cancelled() => None,
             };
             take(&core.0.streams).remove(&id);
@@ -416,7 +457,7 @@ impl Core {
                 None => End::default(),
             }));
         });
-        Ok(id)
+        id
     }
 
     /// Whether the user may use what is running now.

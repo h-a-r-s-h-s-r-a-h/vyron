@@ -18,15 +18,18 @@ pub struct AppInfo {
     version: &'static str,
     /// `linux`, `macos` or `windows`.
     os: &'static str,
+    /// Whether this build looks for updates.
+    updates: bool,
 }
 
 /// Name, version and system, for the About dialog.
 #[tauri::command]
-pub fn app_info() -> AppInfo {
+pub fn app_info<R: Runtime>(app: AppHandle<R>) -> AppInfo {
     AppInfo {
         name: "VYRON",
         version: vyron_core::VERSION,
         os: std::env::consts::OS,
+        updates: crate::update::configured(app.config()),
     }
 }
 

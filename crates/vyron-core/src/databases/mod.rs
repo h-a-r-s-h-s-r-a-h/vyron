@@ -5,6 +5,7 @@
 
 mod adminer;
 mod read;
+mod signin;
 mod work;
 
 use std::sync::Arc;
@@ -13,13 +14,14 @@ use serde::Deserialize;
 use serde_json::{Value, json as object};
 use uuid::Uuid;
 
+pub use adminer::AdminerWindow;
 pub(crate) use adminer::{Adminer, clean_up, stop_all, stop_all_soon};
 pub(crate) use work::{Open, Worker};
 
 use crate::core::{Session, json};
 use crate::docker::Place;
 use crate::error::{Error, ErrorCode, Result};
-use crate::store::{Database, hide, restore};
+use crate::store::{Database, DatabaseLogin, hide, restore};
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "do", rename_all = "snake_case")]
@@ -57,13 +59,28 @@ pub(crate) enum Request {
 
 /// A database as the interface sends it: secrets that did not change are put back.
 fn known(session: &Session, database: Value) -> Result<Database> {
+    let database = restored(session, database)?;
+    database.validate()?;
+    Ok(database)
+}
+
+/// Like [`known`], also without a login: the one of the server may fit.
+fn known_to_adminer(session: &Session, database: Value) -> Result<Database> {
+    let mut database = restored(session, database)?;
+    if matches!(&database.login, DatabaseLogin::Password { username, .. } if username.is_empty()) {
+        database.login = DatabaseLogin::System;
+    }
+    database.validate()?;
+    Ok(database)
+}
+
+fn restored(session: &Session, database: Value) -> Result<Database> {
     let id = database["id"].as_str().unwrap_or_default().to_owned();
     let mut database: Database = session.core.data(|data| {
         let saved = data.databases.iter().find(|saved| saved.id == id);
         restore(database, saved)
     })??;
     database.server = session.id();
-    database.validate()?;
     Ok(database)
 }
 
@@ -120,7 +137,7 @@ impl crate::core::Request for Request {
                 json(work::info(session, &database, place).await?)
             }
             Self::Open { database, place } => {
-                let database = known(session, database)?;
+                let database = known_to_adminer(session, database)?;
                 json(adminer::open(session, &database, place).await?)
             }
             Self::Close { id } => {

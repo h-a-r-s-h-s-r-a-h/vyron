@@ -6,6 +6,8 @@ if [ "$login" = container ]; then
   [ -z "$PGPASSWORD" ] && [ -r "$POSTGRES_PASSWORD_FILE" ] && PGPASSWORD=$(cat "$POSTGRES_PASSWORD_FILE")
   export PGPASSWORD
 fi
+# For Adminer, which has no other way to learn it.
+[ "$action" = login ] && { printf '%s\n%s' "$user" "$PGPASSWORD"; exit; }
 if [ "$action" = dump ]; then tool=pg_dump; else tool=psql; fi
 command -v "$tool" >/dev/null 2>&1 || { echo "The program $tool is not installed here." >&2; exit 1; }
 set -- --no-password

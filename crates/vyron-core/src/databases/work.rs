@@ -14,6 +14,7 @@ use super::{known, read};
 use crate::core::{Session, failure};
 use crate::docker::Place;
 use crate::error::{Error, ErrorCode, Result};
+use crate::secret::Secret;
 use crate::ssh::{Data, Exit, Script};
 use crate::store::{Database, DatabaseLogin, Engine};
 
@@ -180,6 +181,24 @@ pub(super) async fn info(
         .await
         .map_err(explain)?;
     Ok(read::info(&text))
+}
+
+/// The user and the password a container was started with.
+pub(super) async fn login_of_container(
+    session: &Session,
+    database: &Database,
+    place: Place,
+) -> Result<(String, Secret)> {
+    let script = beside(database, place, "")?.text("beside login");
+    let text = session
+        .job("Log in to a database", script)
+        .root(as_root(database, place))
+        .limit(30)
+        .text()
+        .await?;
+    let text = Secret::new(text);
+    let (username, password) = text.expose().split_once('\n').unwrap_or_default();
+    Ok((username.to_owned(), Secret::new(password)))
 }
 
 fn megabytes(bytes: u64) -> String {

@@ -14,6 +14,8 @@ if [ "$login" = container ]; then
   [ -n "$user" ] || fail "The variables of this container name no login."
   export MYSQL_PWD
 fi
+# For Adminer, which has no other way to learn it.
+[ "$action" = login ] && { printf '%s\n%s' "$user" "$MYSQL_PWD"; exit; }
 tool() {
   for tool; do command -v "$tool" >/dev/null 2>&1 && return; done
   fail "The program $1 is not installed here."

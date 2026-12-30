@@ -7,7 +7,9 @@ use std::time::Duration;
 use reqwest::Url;
 use serde::Serialize;
 use tokio_util::sync::CancellationToken;
+use uuid::Uuid;
 
+use super::signin::{self, Pass};
 use crate::core::{Core, Event, Session, take};
 use crate::docker::Place;
 use crate::error::{Error, ErrorCode, Result};
@@ -27,7 +29,7 @@ const PORT_TAKEN: i32 = 98;
 pub(crate) struct Adminer {
     id: u64,
     title: String,
-    url: String,
+    pass: Pass,
     leftover: Leftover,
     stop: CancellationToken,
     /// Locking happens on a thread that has none.
@@ -161,8 +163,8 @@ async fn end(session: &Session, leftover: &Leftover) {
     }
 }
 
-/// The page with the server and the user filled in. Never with the password.
-fn address(port: u16, database: &Database, name: &str) -> Result<String> {
+/// The login page for a database. Never with the password.
+fn address(port: u16, database: &Database) -> Result<String> {
     let kind = match database.engine {
         Engine::Postgres => "pgsql",
         _ => "server",
@@ -171,13 +173,26 @@ fn address(port: u16, database: &Database, name: &str) -> Result<String> {
     let mut url = Url::parse(&format!("http://127.0.0.1:{port}/"))
         .map_err(|_| Error::internal("The address could not be built."))?;
     url.query_pairs_mut().append_pair(kind, &place);
-    if let DatabaseLogin::Password { username, .. } = &database.login {
-        url.query_pairs_mut().append_pair("username", username);
-    }
-    if !name.is_empty() {
-        url.query_pairs_mut().append_pair("db", name);
-    }
     Ok(url.into())
+}
+
+/// Remembers that the login of the server fits, so that the sizes and backups work too.
+fn save(session: &Session, database: &Database, key: &signin::Key) -> Result<()> {
+    if !database.id.is_empty() {
+        return Ok(());
+    }
+    let known = Database {
+        id: Uuid::new_v4().to_string(),
+        login: DatabaseLogin::Password {
+            username: key.username.clone(),
+            password: Some(key.password.clone()),
+        },
+        ..database.clone()
+    };
+    session.core.update(|data| {
+        data.databases.push(known);
+        Ok(())
+    })
 }
 
 pub(super) async fn open(
@@ -197,6 +212,10 @@ pub(super) async fn open(
             ErrorCode::NotSupported,
             "This container has no address that the server can reach.",
         ));
+    }
+    let keys = signin::keys(session, database, place).await?;
+    if keys.is_empty() {
+        return Err(signin::refused());
     }
     let probe = session.probe().await?;
     let engine = if place.podman { "podman" } else { "docker" };
@@ -219,12 +238,21 @@ pub(super) async fn open(
     let stop = CancellationToken::new();
     let opened = async {
         let passage = passage(session, "127.0.0.1", leftover.port, &stop).await?;
-        let url = address(passage.port, database, "")?;
-        Ok::<_, Error>((passage, url))
+        let url = address(passage.port, database)?;
+        for key in &keys {
+            if let Some(pass) = signin::sign_in(&url, database, key).await? {
+                if key.of_server {
+                    save(session, database, key)?;
+                }
+                return Ok::<_, Error>((passage, pass));
+            }
+        }
+        Err(signin::refused())
     };
-    let (passage, url) = match opened.await {
+    let (passage, pass) = match opened.await {
         Ok(opened) => opened,
         Err(error) => {
+            stop.cancel();
             end(session, &leftover).await;
             return Err(error);
         }
@@ -232,7 +260,7 @@ pub(super) async fn open(
     let adminer = Adminer {
         id: session.core.next_id(),
         title: format!("{} on {}", database.name, session.server().name),
-        url,
+        pass,
         leftover,
         stop: stop.clone(),
         runtime: tokio::runtime::Handle::current(),
@@ -319,17 +347,37 @@ pub(crate) async fn clean_up(session: &Session) {
     }
 }
 
+/// A window that is already logged in to its Adminer.
+pub struct AdminerWindow {
+    pub url: String,
+    pub title: String,
+    /// Names and values. They keep the login, so they belong into the window and nowhere else.
+    pub cookies: Vec<(String, String)>,
+}
+
+impl std::fmt::Debug for AdminerWindow {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AdminerWindow")
+            .field("title", &self.title)
+            .finish_non_exhaustive()
+    }
+}
+
 impl Core {
-    /// Address and title for the window of an Adminer.
+    /// What the window of an Adminer needs.
     ///
     /// # Errors
     /// When it is no longer running, or VYRON is locked.
-    pub fn adminer(&self, server: &str, id: u64) -> Result<(String, String)> {
+    pub fn adminer(&self, server: &str, id: u64) -> Result<AdminerWindow> {
         let session = self.session(server)?;
         take(&session.adminers)
             .iter()
             .find(|adminer| adminer.id == id)
-            .map(|adminer| (adminer.url.clone(), adminer.title.clone()))
+            .map(|adminer| AdminerWindow {
+                url: adminer.pass.url.clone(),
+                title: adminer.title.clone(),
+                cookies: adminer.pass.cookies.clone(),
+            })
             .ok_or_else(|| Error::new(ErrorCode::NotFound, "This Adminer has ended."))
     }
 
@@ -362,8 +410,8 @@ mod tests {
             },
         };
         assert_eq!(
-            address(4000, &database, "").unwrap(),
-            "http://127.0.0.1:4000/?pgsql=10.0.0.2%3A5432&username=a%26b"
+            address(4000, &database).unwrap(),
+            "http://127.0.0.1:4000/?pgsql=10.0.0.2%3A5432"
         );
     }
 
