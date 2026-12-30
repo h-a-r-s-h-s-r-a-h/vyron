@@ -15,6 +15,7 @@ something, start with the table below.
 | create a project, deploy, go back | [guides/PROJECTS.md](guides/PROJECTS.md) |
 | watch a server, find what uses a port, end a program | [guides/MONITORING.md](guides/MONITORING.md) |
 | work with containers and stacks, read logs | [guides/DOCKER.md](guides/DOCKER.md) |
+| look into a database, back it up, open a tunnel | [guides/DATABASES.md](guides/DATABASES.md) |
 | set a master password, back up, move to another computer | [guides/VAULT.md](guides/VAULT.md) |
 | set up a machine to build VYRON | [guides/SETUP.md](guides/SETUP.md) |
 | run the checks, commit, add a command | [guides/DEVELOPMENT.md](guides/DEVELOPMENT.md) |

@@ -30,6 +30,12 @@ All passwords below are public test values. They exist only inside these contain
 Key logins: a test calls `server.generate_key(user, kind, passphrase)`. The key pair is created inside the container,
 authorised for that user and handed to the test. No key is ever stored in the repository.
 
+### Server with databases
+
+`databases()` starts a Debian SSH server on which MariaDB, PostgreSQL and PHP are installed as services. Both have the user
+`vyron` with the password `vyron-db-pw` and the database `vyrondb`. `docker_on_disk()` is the server with its own Docker engine,
+with room for large images; `load_image("postgres:18-alpine")` hands it an image of this computer.
+
 ### Git server
 
 | Repository | Who may use it |

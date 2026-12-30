@@ -401,11 +401,23 @@ Also in: milestone 11.
 
 ## Milestone 9: Tunnels and database
 
-| ID | Feature | Also in | Status |
-|---|---|---|---|
-| A9-01 | "Open in browser": tunnel a loopback-only web page or a container's published port to a free local port | - | `listed` |
-| A9-02 | Tunnels reconnect by themselves, and do not retry after an authentication failure | - | `listed` |
-| A9-03 | Database quick info for MySQL and PostgreSQL: alive, version, size per database, connections | - | `listed` |
+### A9-01 "Open in browser": tunnel a loopback-only web page or a container's published port to a free local port
+
+- **Status:** `accepted`
+- **What to build:** **Docker → right-click a container → Open port … in the browser**, and **Open in browser** for tunnels marked as a web page.
+- **Accept:** `e2e/databases.spec.ts` (address and port); the tunnel itself in `tests/tunnels.rs`. A real browser opening was not tried.
+
+### A9-02 Tunnels reconnect by themselves, and do not retry after an authentication failure
+
+- **Status:** `accepted`
+- **What to build:** tunnels wait while the connection is repaired and keep their port. After a refused login they end.
+- **Accept:** `tests/tunnels.rs`: SSH server stopped and started, then the password changed.
+
+### A9-03 Database quick info for MySQL and PostgreSQL: alive, version, size per database, connections
+
+- **Status:** `accepted`
+- **What to build:** **Database**: version, running time, connections of the highest number allowed, size of each database.
+- **Accept:** `tests/databases.rs` against MariaDB, MySQL 8.4 and PostgreSQL 17 and 18.
 
 
 ## Milestone 10: Services and logs

@@ -242,3 +242,28 @@ TLS uses the certificates of the operating system.
 ## D-042 — No removal of limits (2026-12-30)
 
 - **Reason:** `docker update` can lower or raise a memory limit but not take it away. The form says so instead of failing.
+
+## D-043 — Adminer has a fixed version (2026-12-30)
+
+- **Decision:** 6.3.4, by image tag, or as a file compared with its SHA-256. Its question for newer versions is switched off.
+- **Reason:** what runs beside a database should not change without a new version of VYRON, and VYRON makes no network call that
+  is not described.
+
+## D-044 — The port of Adminer is checked in `/proc` (2026-12-30)
+
+- **Brief:** `ss -ltn`.
+- **Decision:** the script reads `/proc/net/tcp` and `/proc/net/tcp6`.
+- **Reason:** small systems have no `ss`. The content is the same.
+
+## D-045 — No Adminer on read-only servers (2026-12-30)
+
+- **Reason:** VYRON cannot see or stop what is changed inside it.
+
+## D-046 — A PostgreSQL restore is one transaction (2026-12-30)
+
+- **Decision:** `BEGIN` first, `COMMIT` only after the whole file has arrived. MySQL has no such thing for tables; the question
+  before the restore says so.
+
+## D-047 — Locking stops Adminer, not tunnels (2026-12-30)
+
+- **Reason:** Adminer shows data. A tunnel is used by other programs, which would break when the user leaves the desk.

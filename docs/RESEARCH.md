@@ -366,3 +366,8 @@ server.
 
 Compared with the Docker tools listed above. No new candidate. Not taken over: editing a container by creating it again, because
 a compose file is the better place for that.
+
+### Milestone 9, 30 December 2026
+
+Compared with the tunnel and database tools listed above. No new candidate. Not taken over: an editor for tables in VYRON
+itself, because Adminer does that.

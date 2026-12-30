@@ -41,7 +41,7 @@ Consequences, stated once and referred to below:
 | 6 | Projects, commands, deploy, history, rollback | **Done on Linux**; real frameworks and macOS/Windows not run |
 | 7 | Overview metrics, spikes, processes, ports, fleet home | **Done on Linux**; macOS and Windows not run |
 | 8 | Docker | **Done on Linux**; macOS and Windows not run |
-| 9 | Tunnels, database, backups | Not started |
+| 9 | Tunnels, database, backups | **Done on Linux**; the Adminer window in the running app and macOS/Windows not run |
 | 10 | Services, PM2, logs | Not started |
 | 11 | Web server, certificates, cron, firewall, packages, power, snippets | Not started |
 | 12 | Researched additions | Not started |
@@ -298,10 +298,31 @@ real file dialog.
 
 ---
 
+## Milestone 9: Tunnels, database, backups — done on Linux
+
+Checked on 30 December 2026. Guide: `docs/guides/DATABASES.md`.
+
+| Item | Verified how |
+|---|---|
+| Tunnels in all three directions, only on `127.0.0.1`, count of connections, errors in words | `tests/tunnels.rs` against real SSH servers |
+| They come back on the same port, start by themselves, and end after a refused login | `tests/tunnels.rs` |
+| Databases are found as services and in containers; info; login by password, container or administrator | `tests/databases.rs`: MariaDB, MySQL 8.4, PostgreSQL 17 and 18 |
+| Backup and restore, compressed and plain; a damaged file is refused; a failed backup keeps the older file | `tests/databases.rs` |
+| Adminer: opened through the tunnel and logged in, closed to other machines, gone after closing, locking and a broken connection | `tests/databases.rs`, with Docker and with PHP |
+| The Adminer window can call no command | test in `app/src-tauri/src/lib.rs` |
+| Adminer asks no other website | the page in Chrome: one request without the script of the window, none with it |
+| The tabs at four window sizes | `e2e/databases.spec.ts`; screenshots looked at for 800 and 1280 |
+
+Not verified: the Adminer window itself in the running app (WebKit, downloads from it); the download of the Adminer file on a
+server with PHP only (the test puts the file there); the 30 idle minutes in real time (only the rule); MongoDB and Redis with
+their own programs; databases larger than a few kilobytes.
+
+---
+
 ## Unverified or unfinished (running list)
 
 1. Everything on macOS and Windows: untested.
 2. The desktop shell: runs on Linux in a container with a virtual screen; not yet on a real desktop.
 3. CI and release workflows: written, never run.
 4. Code signing: no certificates (owner). Builds will be unsigned.
-5. Milestones 9–14: see the table above.
+5. Milestones 10–14: see the table above.

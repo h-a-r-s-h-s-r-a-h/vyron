@@ -85,7 +85,10 @@ Available as BusyBox applets and therefore safe to rely on after a `command -v` 
 | Shell in a container | `docker exec -it <id> sh -c …`, which starts `bash` or else `sh` | 8 |
 | Fetch a web address | `transfer/mod.rs`: `curl -fsSL --proto '=http,https'`, else `wget -q` | 3 |
 | Install a login key | `core/session.rs`: appends one line to `~/.ssh/authorized_keys`, sets modes 700 and 600 | 2 |
-| Database, tunnels | - | 9 |
+| Find databases | `databases/find.sh`: reads `/proc/net/tcp` and socket files; `docker ps`, `docker container inspect` | 9 |
+| Look at, back up, restore a database | `databases/mysql.sh`: `mysql`, `mysqldump`; `databases/postgres.sh`: `psql`, `pg_dump`; on the server or through `docker exec -i`. The password is only in the environment | 9 |
+| Adminer | `databases/adminer.sh`: `docker run --rm --network host … adminer:6.3.4 php -S 127.0.0.1:<port>`, or `php -S` with the file in `~/.cache/vyron/`, checked by SHA-256. `databases/end.sh` stops it | 9 |
+| Tunnels | none: they are part of the SSH connection | 9 |
 | Services, logs | - | 10 |
 | Web server, certificates, cron, firewall, packages, power | - | 11 |
 | Researched additions | - | 12 |

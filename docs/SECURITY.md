@@ -61,6 +61,15 @@ tokens that can only read.
 
 Only the window `main` ([ARCHITECTURE.md](ARCHITECTURE.md)).
 
+## Tunnels and databases
+
+- Ports that VYRON opens on this computer listen on `127.0.0.1` only.
+- The window of Adminer shows a page of the server. It may call no command of VYRON, cannot leave its address, opens no other
+  window and keeps no cookies.
+- Adminer listens on `127.0.0.1` of the server. While its window is open, other users **of that server** can reach its login page;
+  they still need the password of the database.
+- Passwords of databases are in the vault. On the server they are only in the environment of the program that needs them.
+
 ## How this is tested
 
 | Claim | Test |

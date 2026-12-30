@@ -185,7 +185,7 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 | `docker compose ls, ps, up, down, restart, pull, build, logs` | Docker → Stacks | 8 | yes |
 | `docker compose config` | Docker → Stacks → Validate (also before saving a compose file) | 8 | yes |
 | `docker compose up -d SVC`, `restart SVC`, `up --no-deps -d SVC` | Docker → Stacks → service actions | 8 | yes |
-| `docker port` + tunnel | Docker → container → Open in browser | 9 | |
+| `docker port` + tunnel | Docker → container → Open in browser | 9 | yes |
 | `docker login`, `tag`, `push`, `save`, `load`, `history` | Terminal only for v1 (roadmap) | - | |
 
 ## Git
@@ -229,13 +229,13 @@ Sources for the commands added beyond the brief's seed list: man pages on <https
 
 | Command | Where in VYRON | M | Built |
 |---|---|---|---|
-| `mysql`, `psql` (browse and query) | Database → Open database (Adminer through a tunnel) | 9 | |
-| `mysqldump`, `pg_dump`, restore | Database → Backup, Restore | 9 | |
-| `mysqladmin ping`, `pg_isready` | Database: status | 9 | |
-| database sizes, connection count | Database: Quick info | 9 | |
+| `mysql`, `psql` (browse and query) | Database → Open database (Adminer through a tunnel) | 9 | yes |
+| `mysqldump`, `pg_dump`, restore | Database → Backup, Restore | 9 | yes |
+| `mysqladmin ping`, `pg_isready` | Database: status | 9 | yes |
+| database sizes, connection count | Database: Quick info | 9 | yes |
 | `redis-cli ping`, `INFO`, `DBSIZE` | Database → Redis: Quick info (read-only) | 12 | |
 | `mongosh --eval` status | Database → MongoDB: Quick info (read-only) | 12 | |
-| any other client | Database → Tunnel (3306, 5432, 27017, 6379) for your own desktop client | 9 | |
+| any other client | Database → Tunnel (3306, 5432, 27017, 6379) for your own desktop client | 9 | yes |
 
 ## Security
 
