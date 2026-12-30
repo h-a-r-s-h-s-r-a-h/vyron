@@ -1,5 +1,6 @@
 //! What the vault contains, and how older versions of it are brought up to date.
 
+mod git;
 mod hidden;
 mod server;
 mod settings;
@@ -10,6 +11,7 @@ use serde_json::Value;
 use crate::error::{Error, ErrorCode, Result};
 use crate::secret::Secret;
 
+pub use git::{GitAccount, GitAuth, GitChoice};
 pub(crate) use hidden::{hide, restore};
 pub(crate) use server::check_username;
 pub use server::{Auth, Identity, Login, Server, Sudo, TrustedKey};
@@ -32,6 +34,10 @@ pub struct Data {
     pub identities: Vec<Identity>,
     #[serde(default)]
     pub trusted_keys: Vec<TrustedKey>,
+    #[serde(default)]
+    pub git_accounts: Vec<GitAccount>,
+    #[serde(default)]
+    pub git_choices: Vec<GitChoice>,
     /// Encrypts content in `history.sqlite`. Created when it is first needed.
     #[serde(default)]
     pub history_key: Option<Secret>,
@@ -45,6 +51,8 @@ impl Default for Data {
             servers: Vec::new(),
             identities: Vec::new(),
             trusted_keys: Vec::new(),
+            git_accounts: Vec::new(),
+            git_choices: Vec::new(),
             history_key: None,
         }
     }

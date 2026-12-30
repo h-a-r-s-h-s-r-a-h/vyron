@@ -46,6 +46,8 @@ pub struct Settings {
     /// Seconds between samples for the server cards and header.
     pub fleet_interval: u16,
     pub pull_mode: PullMode,
+    /// Ask the git host who a new token belongs to.
+    pub check_git_accounts: bool,
     pub use_trash: bool,
     pub confirmations: Confirmations,
     /// Minutes without input before the app locks. 0 switches it off.
@@ -71,6 +73,7 @@ impl Default for Settings {
             metrics_interval: 2,
             fleet_interval: 15,
             pull_mode: PullMode::default(),
+            check_git_accounts: true,
             use_trash: true,
             confirmations: Confirmations::default(),
             auto_lock_minutes: 15,

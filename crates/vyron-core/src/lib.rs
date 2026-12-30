@@ -27,6 +27,7 @@
 pub mod core;
 pub mod error;
 mod files;
+mod git;
 pub mod history;
 mod redact;
 pub mod secret;

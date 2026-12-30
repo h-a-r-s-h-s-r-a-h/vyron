@@ -290,6 +290,7 @@ impl Core {
         match area {
             "server" => dispatch::<session::Request>(&session, request).await,
             "files" => dispatch::<crate::files::Request>(&session, request).await,
+            "git" => dispatch::<crate::git::Request>(&session, request).await,
             "transfers" => dispatch::<crate::transfer::Request>(&session, request).await,
             "terminals" => dispatch::<stream::Request>(&session, request).await,
             _ => Err(Error::invalid_input("VYRON has no such area.")),

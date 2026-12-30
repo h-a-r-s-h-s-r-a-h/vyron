@@ -12,7 +12,8 @@ use crate::error::{Error, ErrorCode, Result};
 use crate::secret::Secret;
 use crate::ssh::read_key;
 use crate::store::{
-    Auth, Data, Identity, Login, Server, Sudo, TrustedKey, check_username, hide, restore,
+    Auth, Data, GitAccount, GitAuth, Identity, Login, Server, Sudo, TrustedKey, check_username,
+    hide, restore,
 };
 use crate::transfer::Choice;
 
@@ -60,6 +61,15 @@ pub(super) enum Request {
     PreviewSshConfig,
     ImportSshConfig {
         aliases: Vec<String>,
+    },
+    /// Adds or changes a git account. With `check` the host is asked who it belongs to.
+    SaveGitAccount {
+        account: Value,
+        key_file: Option<PathBuf>,
+        check: bool,
+    },
+    DeleteGitAccount {
+        id: String,
     },
     Activity {
         server: Option<String>,
@@ -149,13 +159,25 @@ fn home() -> Result<PathBuf> {
 
 impl super::Core {
     fn overview(&self) -> Result<Value> {
-        let (servers, identities) =
-            self.data(|data| Ok::<_, Error>((hide(&data.servers)?, hide(&data.identities)?)))??;
+        let (servers, identities, accounts, choices) = self.data(|data| {
+            Ok::<_, Error>((
+                hide(&data.servers)?,
+                hide(&data.identities)?,
+                hide(&data.git_accounts)?,
+                json(&data.git_choices)?,
+            ))
+        })??;
         let mut states = serde_json::Map::new();
         for (id, session) in take(&self.0.sessions).iter() {
             states.insert(id.clone(), json(session.status())?);
         }
-        Ok(object!({ "servers": servers, "identities": identities, "states": states }))
+        Ok(object!({
+            "servers": servers,
+            "identities": identities,
+            "git_accounts": accounts,
+            "git_choices": choices,
+            "states": states,
+        }))
     }
 
     fn save_server(&self, edited: Value, key_file: Option<&Path>) -> Result<String> {
@@ -204,6 +226,7 @@ impl super::Core {
         }
         self.update(|data| {
             data.servers.retain(|server| server.id != id);
+            data.git_choices.retain(|choice| choice.server != id);
             Ok(())
         })?;
         self.emit(Event::ServersChanged);
@@ -229,6 +252,52 @@ impl super::Core {
                 data.identities.push(identity.clone());
             }
             Ok(identity.id)
+        })?;
+        self.emit(Event::ServersChanged);
+        Ok(id)
+    }
+
+    async fn save_git_account(
+        &self,
+        edited: Value,
+        key_file: Option<&Path>,
+        check: bool,
+    ) -> Result<String> {
+        let edited = with_key_file(edited, "/auth", key_file)?;
+        let id = edited["id"].as_str().unwrap_or_default().to_owned();
+        let saved = self.data(|data| data.git_accounts.iter().find(|a| a.id == id).cloned())?;
+        let mut account: GitAccount = restore(edited, saved.as_ref())?;
+        account.validate()?;
+        if let GitAuth::Key {
+            private_key,
+            passphrase,
+        } = &account.auth
+        {
+            read_key(private_key, passphrase.as_ref())?;
+        }
+        if saved.is_none_or(|saved| saved.auth != account.auth || saved.host != account.host) {
+            (account.login, account.avatar) = (None, None);
+        }
+        let allowed = self.data(|data| data.settings.check_git_accounts)?;
+        if check && allowed && matches!(account.auth, GitAuth::Token { .. }) {
+            let owner = crate::git::owner(&account).await?;
+            if account.username.is_empty() {
+                account.username.clone_from(&owner.login);
+            }
+            (account.login, account.avatar) = (Some(owner.login), owner.avatar);
+        }
+        let id = self.update(|data| {
+            if let Some(old) = data
+                .git_accounts
+                .iter_mut()
+                .find(|old| old.id == account.id)
+            {
+                *old = account.clone();
+            } else {
+                account.id = new_id();
+                data.git_accounts.push(account.clone());
+            }
+            Ok(account.id)
         })?;
         self.emit(Event::ServersChanged);
         Ok(id)
@@ -405,6 +474,24 @@ impl Request {
                 json(entries)
             }
             Self::ImportSshConfig { aliases } => json(core.import_ssh_config(&aliases)?),
+            Self::SaveGitAccount {
+                account,
+                key_file,
+                check,
+            } => json(
+                core.save_git_account(account, key_file.as_deref(), check)
+                    .await?,
+            ),
+            Self::DeleteGitAccount { id } => {
+                core.update(|data| {
+                    data.git_accounts.retain(|account| account.id != id);
+                    data.git_choices
+                        .retain(|choice| choice.account.as_deref() != Some(id.as_str()));
+                    Ok(())
+                })?;
+                core.emit(Event::ServersChanged);
+                json(())
+            }
             Self::Activity {
                 server,
                 text,

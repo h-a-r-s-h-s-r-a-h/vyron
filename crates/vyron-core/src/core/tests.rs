@@ -1,5 +1,5 @@
 use super::*;
-use crate::store::{Auth, Identity, Login, Server, hide};
+use crate::store::{Auth, GitAccount, GitAuth, Identity, Login, Server, hide};
 
 /// A new kind of secret must be added to the hidden fields, the redaction and this test.
 #[test]
@@ -36,6 +36,25 @@ fn every_secret_is_hidden_and_redacted() {
             auth,
         };
         data.servers.push(server);
+    }
+    for auth in [
+        GitAuth::Token {
+            token: marked(6).unwrap(),
+        },
+        GitAuth::Key {
+            private_key: marked(7).unwrap(),
+            passphrase: marked(8),
+        },
+    ] {
+        data.git_accounts.push(GitAccount {
+            id: "g".into(),
+            label: "l".into(),
+            host: "h".into(),
+            username: "u".into(),
+            auth,
+            login: None,
+            avatar: None,
+        });
     }
     let shown = hide(&data).unwrap().to_string();
     assert!(!shown.contains("SENTINEL"), "{shown}");

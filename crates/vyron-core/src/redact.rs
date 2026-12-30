@@ -2,7 +2,7 @@
 
 use crate::secret::Secret;
 use crate::ssh::quote;
-use crate::store::{Auth, Data, Login, Sudo};
+use crate::store::{Auth, Data, GitAuth, Login, Sudo};
 
 /// Shorter secrets are not searched for: they would blank out ordinary text.
 const MIN_LENGTH: usize = 4;
@@ -38,6 +38,18 @@ impl Redactor {
         for server in &data.servers {
             if let Sudo::Saved { password } = &server.sudo {
                 all.add(password);
+            }
+        }
+        for account in &data.git_accounts {
+            match &account.auth {
+                GitAuth::Token { token } => all.add(token),
+                GitAuth::Key {
+                    private_key,
+                    passphrase,
+                } => {
+                    all.add(private_key);
+                    all.add_optional(passphrase.as_ref());
+                }
             }
         }
         all.add_optional(data.history_key.as_ref());

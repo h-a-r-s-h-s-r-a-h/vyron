@@ -69,6 +69,20 @@ pub enum ErrorCode {
     FileChanged,
     /// This cannot go to the trash (another disk, no permission).
     CannotTrash,
+    /// The git host refused the account.
+    GitAuth,
+    /// The repository belongs to another user.
+    GitOwnership,
+    /// The folder is not in a git repository.
+    GitNotRepository,
+    /// Local changes are in the way.
+    GitLocalChanges,
+    /// Both sides changed the same lines.
+    GitConflict,
+    /// The address of the remote contains a password.
+    GitPasswordInUrl,
+    /// Both sides have commits of their own.
+    GitDiverged,
 }
 
 impl ErrorCode {
@@ -98,6 +112,13 @@ impl ErrorCode {
             Self::Exists => "exists",
             Self::FileChanged => "file_changed",
             Self::CannotTrash => "cannot_trash",
+            Self::GitAuth => "git_auth",
+            Self::GitOwnership => "git_ownership",
+            Self::GitNotRepository => "git_not_repository",
+            Self::GitLocalChanges => "git_local_changes",
+            Self::GitConflict => "git_conflict",
+            Self::GitPasswordInUrl => "git_password_in_url",
+            Self::GitDiverged => "git_diverged",
         }
     }
 }

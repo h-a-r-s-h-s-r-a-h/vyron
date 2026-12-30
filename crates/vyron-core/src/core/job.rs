@@ -23,7 +23,7 @@ pub struct Job<'a> {
     root: bool,
     limit: Option<Duration>,
     once: bool,
-    shown: Option<&'static str>,
+    shown: Option<&'a str>,
     cancel: CancellationToken,
 }
 
@@ -92,7 +92,7 @@ impl<'a> Job<'a> {
     }
 
     /// Logs this instead of the script, when the script contains content of the user.
-    pub fn log_as(mut self, text: &'static str) -> Self {
+    pub fn log_as(mut self, text: &'a str) -> Self {
         self.shown = Some(text);
         self
     }

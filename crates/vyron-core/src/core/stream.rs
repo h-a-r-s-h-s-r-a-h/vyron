@@ -4,6 +4,7 @@
 //! it falls behind, reading stops until it catches up, so a flood of output cannot fill the
 //! memory.
 
+use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
@@ -17,6 +18,7 @@ use tokio_util::sync::CancellationToken;
 use super::{Core, Session, json, read, take};
 use crate::error::{Error, ErrorCode, Result};
 use crate::files::RemotePath;
+use crate::git::{NetworkRequest, run_network};
 use crate::ssh::{Exit, Input, Script, Shell, TerminalRun};
 use crate::vault::Status as VaultStatus;
 
@@ -41,6 +43,7 @@ pub enum StreamMessage {
     End(End),
 }
 
+type Run = Pin<Box<dyn Future<Output = Result<Exit>> + Send>>;
 type Sink = Box<dyn Fn(StreamMessage) + Send + Sync>;
 
 /// Counts what the interface has not shown yet.
@@ -81,6 +84,8 @@ pub(crate) struct Stream {
     server: String,
     input: mpsc::UnboundedSender<Input>,
     flow: Arc<Flow>,
+    /// Asks a command to stop; a terminal is hung up instead.
+    stop: Option<CancellationToken>,
     closed: CancellationToken,
 }
 
@@ -104,6 +109,8 @@ enum Open {
         columns: u16,
         rows: u16,
     },
+    /// Git talking to its host.
+    Git(NetworkRequest),
 }
 
 /// The login shell of the user, in a folder.
@@ -161,20 +168,52 @@ impl Core {
         self.input();
         let session = self.session(server)?;
         let live = session.live()?;
-        let Open::Terminal {
-            folder,
-            attach,
-            columns,
-            rows,
-        } = read(request)?;
-        // Nobody can tell what will be typed into a terminal.
+        let request: Open = read(request)?;
+        // Also for terminals: nobody can tell what will be typed into one.
         session.check_writable()?;
-        let start = session.server().terminal_command;
-        let script = terminal_script(folder.as_ref(), attach.as_ref(), &start)?;
-        session.log("Open a terminal", &script.to_text(), None, Instant::now());
-
         let (send_input, input) = mpsc::unbounded_channel();
-        let (output, from_server) = mpsc::channel(64);
+        let (run, from_server, stop): (Run, _, _) = match request {
+            Open::Terminal {
+                folder,
+                attach,
+                columns,
+                rows,
+            } => {
+                let start = session.server().terminal_command;
+                let script = terminal_script(folder.as_ref(), attach.as_ref(), &start)?;
+                session.log("Open a terminal", &script.to_text(), None, Instant::now());
+                let (output, from_server) = mpsc::channel(64);
+                let run = async move {
+                    let never = CancellationToken::new();
+                    live.connection
+                        .run_in_terminal(TerminalRun {
+                            script: &script,
+                            shell: Shell::Plain,
+                            size: (columns, rows),
+                            limit: None,
+                            cancel: &never,
+                            input,
+                            output,
+                        })
+                        .await
+                };
+                (Box::pin(run), from_server, None)
+            }
+            Open::Git(request) => {
+                let stop = CancellationToken::new();
+                let cancel = stop.clone();
+                let (output, from_server) = mpsc::channel(4096);
+                let run = async move {
+                    run_network(&session, &request, &cancel, |bytes| {
+                        // Only progress; the end of the text is kept for the explanation.
+                        let _ = output.try_send(bytes.to_vec());
+                    })
+                    .await
+                };
+                (Box::pin(run), from_server, Some(stop))
+            }
+        };
+
         let flow = Arc::new(Flow::new());
         let closed = CancellationToken::new();
         let id = self.next_id();
@@ -184,22 +223,13 @@ impl Core {
                 server: server.to_owned(),
                 input: send_input,
                 flow: flow.clone(),
+                stop,
                 closed: closed.clone(),
             },
         );
         let core = self.clone();
         let sink: Sink = Box::new(sink);
         tokio::spawn(async move {
-            let never = CancellationToken::new();
-            let run = live.connection.run_in_terminal(TerminalRun {
-                script: &script,
-                shell: Shell::Plain,
-                size: (columns, rows),
-                limit: None,
-                cancel: &never,
-                input,
-                output,
-            });
             let result = tokio::select! {
                 (result, ()) = async { tokio::join!(run, pass_on(from_server, &flow, &sink)) } => Some(result),
                 () = closed.cancelled() => None,
@@ -264,15 +294,21 @@ impl Core {
     /// Ends a stream and what runs in it, like closing the window of a terminal.
     pub fn stream_close(&self, id: u64) {
         self.send_to_stream(id, Input::HangUp);
-        let Some(closed) = take(&self.0.streams)
+        let Some((stop, closed)) = take(&self.0.streams)
             .get(&id)
-            .map(|stream| stream.closed.clone())
+            .map(|stream| (stream.stop.clone(), stream.closed.clone()))
         else {
             return;
         };
-        // The hang-up needs a moment to leave, also when nobody reads the output any more.
+        // It gets a moment to end by itself, also when nobody reads the output any more.
+        let patience = if let Some(stop) = stop {
+            stop.cancel();
+            Duration::from_secs(10)
+        } else {
+            Duration::from_secs(1)
+        };
         tokio::spawn(async move {
-            sleep(Duration::from_secs(1)).await;
+            sleep(patience).await;
             closed.cancel();
         });
     }
