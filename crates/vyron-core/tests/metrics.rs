@@ -182,6 +182,10 @@ async fn a_spike_is_kept_with_what_ran() {
         app.core
             .vault()
             .update(|data| {
+                // A busy computer would raise the others too.
+                for other in &mut data.settings.alerts {
+                    other.on = false;
+                }
                 let rule = &mut data.settings.alerts[1];
                 (rule.on, rule.warn, rule.clear) = (on, 1, 0);
                 Ok(())
