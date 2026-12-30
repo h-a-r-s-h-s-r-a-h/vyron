@@ -25,19 +25,95 @@ used by hand there. No independent expert has reviewed its security. Try it with
 
 ## Download
 
-Version 0.1.0. All versions, with their checksums: [releases](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases).
+| System | File |
+|---|---|
+| Windows 10 (1809+), 11 | [VYRON_0.1.0_x64-setup.exe](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON_0.1.0_x64-setup.exe), or the [.msi](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON_0.1.0_x64_en-US.msi) |
+| macOS 12+, Intel and Apple chips | [VYRON_0.1.0_universal.dmg](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON_0.1.0_universal.dmg) |
+| Ubuntu 22.04+, Debian, Pop!_OS, Mint | [VYRON_0.1.0_amd64.deb](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON_0.1.0_amd64.deb) |
+| Fedora, openSUSE | [VYRON-0.1.0-1.x86_64.rpm](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON-0.1.0-1.x86_64.rpm) |
+| Other Linux | [VYRON_0.1.0_amd64.AppImage](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON_0.1.0_amd64.AppImage) |
 
-The builds are **not signed**, so each system warns once. Compare the checksum of your download with [SHA256SUMS.txt](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/SHA256SUMS.txt) first.
+All versions: [releases](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases). Next to the files is [SHA256SUMS.txt](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/SHA256SUMS.txt), to check that a
+download is complete and unchanged.
 
-| System | File | The warning, and how to go on |
-|---|---|---|
-| Windows 10 (1809+), 11 | [Installer (.exe)](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON_0.1.0_x64-setup.exe) or [.msi](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON_0.1.0_x64_en-US.msi) | "Windows protected your PC": **More info**, then **Run anyway** |
-| macOS 12+, Intel and Apple chips | [.dmg](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON_0.1.0_universal.dmg) | "VYRON was not opened": close it, open **System Settings → Privacy & Security**, then **Open Anyway** |
-| Debian, Ubuntu 22.04+ | [.deb](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON_0.1.0_amd64.deb) | None: `sudo apt install ./VYRON_*.deb`. Not `dpkg -i`, which leaves out what VYRON needs |
-| Fedora, openSUSE | [.rpm](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON-0.1.0-1.x86_64.rpm) | None: `sudo dnf install ./VYRON-*.rpm` |
-| Other Linux | [.AppImage](https://github.com/h-a-r-s-h-s-r-a-h/vyron/releases/download/v0.1.0/VYRON_0.1.0_amd64.AppImage) | None: `chmod +x VYRON_*.AppImage`, then start it |
+## Install
 
-The texts of the Windows and macOS warnings come from their documentation, not from a test.
+The builds are **not signed** yet, so Windows and macOS warn the first time. The commands below expect the file in your
+Downloads folder.
+
+### Windows
+
+1. Double-click `VYRON_0.1.0_x64-setup.exe`.
+2. If "Windows protected your PC" appears, press **More info**, then **Run anyway**.
+3. Follow the installer, then open **VYRON** from the Start menu.
+
+The same in PowerShell, with the checksum to compare:
+
+```powershell
+cd ~\Downloads
+Get-FileHash .\VYRON_0.1.0_x64-setup.exe
+.\VYRON_0.1.0_x64-setup.exe
+```
+
+Remove it: **Settings → Apps → Installed apps → VYRON → Uninstall**.
+
+### macOS
+
+1. Open `VYRON_0.1.0_universal.dmg` and drag **VYRON** onto **Applications**.
+2. Open **VYRON** from Applications. If macOS says it was not opened, close the message.
+3. Open **System Settings → Privacy & Security**, scroll down, press **Open Anyway** and confirm.
+
+The same in Terminal, with the checksum to compare. Step 3 is still needed:
+
+```sh
+cd ~/Downloads
+shasum -a 256 VYRON_0.1.0_universal.dmg
+hdiutil attach VYRON_0.1.0_universal.dmg -mountpoint /tmp/vyron
+cp -R /tmp/vyron/VYRON.app /Applications/
+hdiutil detach /tmp/vyron
+open /Applications/VYRON.app
+```
+
+Remove it: drag **VYRON** from Applications to the Trash.
+
+### Ubuntu, Debian, Pop!_OS, Mint
+
+```sh
+cd ~/Downloads
+sha256sum VYRON_0.1.0_amd64.deb
+sudo apt install ./VYRON_0.1.0_amd64.deb
+```
+
+Use `apt` and not `dpkg -i`: only `apt` also installs what VYRON needs. If you used `dpkg` already and VYRON does not open, run
+`sudo apt --fix-broken install`.
+
+Remove it: `sudo apt remove vyron`
+
+### Fedora, openSUSE
+
+```sh
+cd ~/Downloads
+sudo dnf install ./VYRON-0.1.0-1.x86_64.rpm      # Fedora
+sudo zypper install ./VYRON-0.1.0-1.x86_64.rpm   # openSUSE
+```
+
+Remove it: `sudo dnf remove vyron` or `sudo zypper remove vyron`
+
+### Other Linux
+
+```sh
+cd ~/Downloads
+chmod +x VYRON_0.1.0_amd64.AppImage
+./VYRON_0.1.0_amd64.AppImage
+```
+
+Remove it: delete the file.
+
+### What has been tried
+
+The `.deb` was installed and started on Ubuntu 22.04, and is used on Pop!_OS 26.04. The other files are built by the same release but nobody has
+installed them yet; the steps for them follow the documentation of each system. Tell us how it went on
+[Discord](https://discord.gg/pJyRcQwfP).
 
 ## Quick start
 
