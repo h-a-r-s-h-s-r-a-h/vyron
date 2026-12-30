@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test",
+    "e2e": "node ../scripts/browser-tests.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

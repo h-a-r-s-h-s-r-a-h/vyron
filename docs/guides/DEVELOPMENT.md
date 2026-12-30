@@ -21,6 +21,9 @@ care of the order.
 Browser tests need a browser once: `pnpm --dir app exec playwright install chromium`. To use an installed Chrome
 instead, set `VYRON_BROWSER_CHANNEL=chrome`. Screenshots are saved in `app/test-results/`; look at them.
 
+Run them with `pnpm --dir app e2e`, or only some of them with `pnpm --dir app e2e docker`. On Linux they run in a network of
+their own, because Chrome gives up loading a page when a container starts on the same computer.
+
 ## Commit
 
 1. `pnpm check`
