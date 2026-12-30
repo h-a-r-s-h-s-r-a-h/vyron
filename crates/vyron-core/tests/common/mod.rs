@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use vyron_core::core::{Core, Event, State};
+use vyron_core::core::{Core, End, Event, State, StreamMessage};
 use vyron_core::error::{Error, Result};
 use vyron_core::vault::KeyStore;
 use vyron_testkit::{Account, SshServer};
@@ -132,6 +132,20 @@ impl App {
         id
     }
 
+    /// Opens a stream and collects what it says.
+    pub fn watch(&self, server: &str, request: Value) -> Result<Watched> {
+        let text = Arc::new(Mutex::new(Vec::new()));
+        let end = Arc::new(Mutex::new(None));
+        let (to_text, to_end) = (text.clone(), end.clone());
+        let id = self
+            .core
+            .open_stream(server, request, move |message| match message {
+                StreamMessage::Output(bytes) => to_text.lock().unwrap().extend(bytes),
+                StreamMessage::End(end) => *to_end.lock().unwrap() = Some(end),
+            })?;
+        Ok(Watched { id, text, end })
+    }
+
     /// Waits for the next question and answers it.
     pub async fn answer(&self, text: &str) -> String {
         let until = Instant::now() + Duration::from_secs(20);
@@ -156,6 +170,38 @@ impl App {
             .await
             .unwrap();
         title
+    }
+}
+
+/// A run that is watched.
+pub struct Watched {
+    pub id: u64,
+    text: Arc<Mutex<Vec<u8>>>,
+    end: Arc<Mutex<Option<End>>>,
+}
+
+impl Watched {
+    pub fn said(&self) -> String {
+        String::from_utf8_lossy(&self.text.lock().unwrap()).into_owned()
+    }
+
+    pub async fn wait_for(&self, text: &str) {
+        let until = Instant::now() + Duration::from_secs(20);
+        while !self.said().contains(text) {
+            assert!(Instant::now() < until, "no {text} in {}", self.said());
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    }
+
+    pub async fn over(&self) -> End {
+        let until = Instant::now() + Duration::from_secs(60);
+        loop {
+            if let Some(end) = self.end.lock().unwrap().clone() {
+                return end;
+            }
+            assert!(Instant::now() < until, "still running: {}", self.said());
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
     }
 }
 

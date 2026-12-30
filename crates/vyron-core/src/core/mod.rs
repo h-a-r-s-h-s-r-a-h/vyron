@@ -36,6 +36,7 @@ use crate::vault::{IdleLock, KeyStore, Status as VaultStatus, Vault};
 pub use job::Job;
 pub(crate) use job::failure;
 pub use session::{Session, State, Status};
+pub(crate) use stream::Command;
 pub use stream::{End, StreamMessage};
 
 /// How long a question to the user stays open.
@@ -291,7 +292,8 @@ impl Core {
     pub async fn call(&self, area: &str, server: Option<&str>, request: Value) -> Result<Value> {
         // What the interface asks by itself must not keep the app unlocked.
         let by_itself = area == "metrics"
-            || (area == "processes" && matches!(request["do"].as_str(), Some("list" | "ports")));
+            || (area == "processes" && matches!(request["do"].as_str(), Some("list" | "ports")))
+            || (area == "docker" && matches!(request["do"].as_str(), Some("list" | "stats")));
         if !by_itself {
             self.input();
         }
@@ -301,6 +303,7 @@ impl Core {
         let session = self.session(server.unwrap_or_default())?;
         match area {
             "server" => dispatch::<session::Request>(&session, request).await,
+            "docker" => dispatch::<crate::docker::Request>(&session, request).await,
             "files" => dispatch::<crate::files::Request>(&session, request).await,
             "metrics" => dispatch::<crate::metrics::Request>(&session, request).await,
             "processes" => dispatch::<crate::processes::Request>(&session, request).await,

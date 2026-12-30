@@ -1,5 +1,7 @@
 //! One command on a server, with everything that belongs to it: rights, time limit, log entry.
 
+use std::io::Write as _;
+use std::path::Path;
 use std::time::{Duration, Instant};
 
 use tokio_util::sync::CancellationToken;
@@ -180,6 +182,53 @@ impl<'a> Job<'a> {
         } else {
             Err(failure(action, &output))
         }
+    }
+
+    /// Writes the output to a file on this computer. Returns how many bytes there were.
+    pub async fn to_file(self, path: &Path) -> Result<u64> {
+        let action = self.action;
+        let local = |error: std::io::Error| {
+            Error::new(
+                ErrorCode::LocalIo,
+                "The file on this computer could not be written.",
+            )
+            .with_detail(error.to_string())
+        };
+        let mut file = std::io::BufWriter::new(std::fs::File::create(path).map_err(local)?);
+        let (mut size, mut err, mut broken) = (0, Vec::new(), None);
+        let stop = self.cancel.child_token();
+        let job = self.cancel(&stop);
+        let exit = job
+            .stream(|chunk| match chunk {
+                Chunk::Out(data) if broken.is_none() => {
+                    size += data.len() as u64;
+                    if let Err(error) = file.write_all(data) {
+                        broken = Some(error);
+                        stop.cancel();
+                    }
+                }
+                Chunk::Out(_) => {}
+                Chunk::Err(data) if err.len() < 64 * 1024 => err.extend_from_slice(data),
+                Chunk::Err(_) => {}
+            })
+            .await;
+        let result = match (broken, exit) {
+            (Some(error), _) => Err(local(error)),
+            (None, Err(error)) => Err(error),
+            (None, Ok(exit)) if exit.is_success() => file.flush().map(|()| size).map_err(local),
+            (None, Ok(exit)) => Err(failure(
+                action,
+                &Output {
+                    exit,
+                    out: Vec::new(),
+                    err,
+                },
+            )),
+        };
+        if result.is_err() {
+            let _ = std::fs::remove_file(path);
+        }
+        result
     }
 
     pub async fn text(self) -> Result<String> {

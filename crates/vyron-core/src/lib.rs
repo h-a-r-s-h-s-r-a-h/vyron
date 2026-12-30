@@ -26,6 +26,7 @@
 //! - Nothing here talks to a real server in tests: tests use the rig in `vyron-testkit`.
 
 pub mod core;
+mod docker;
 pub mod error;
 mod files;
 mod git;

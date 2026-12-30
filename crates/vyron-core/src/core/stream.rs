@@ -15,12 +15,14 @@ use tokio::sync::{Semaphore, mpsc};
 use tokio::time::sleep;
 use tokio_util::sync::CancellationToken;
 
+use super::session::Live;
 use super::{Core, Session, json, read, take};
+use crate::docker;
 use crate::error::{Error, ErrorCode, Result};
 use crate::files::RemotePath;
 use crate::git::{NetworkRequest, run_network};
 use crate::projects::{RunRequest, Runner};
-use crate::ssh::{Exit, Input, Script, Shell, TerminalRun};
+use crate::ssh::{Chunk, Exit, Input, Script, Shell, TerminalRun};
 use crate::vault::Status as VaultStatus;
 
 /// Pause between two messages to the interface.
@@ -114,7 +116,54 @@ enum Open {
     Git(NetworkRequest),
     /// A command, deploy or rollback of a project.
     Project(RunRequest),
+    /// A shell in a container.
+    ContainerShell {
+        id: String,
+        #[serde(flatten)]
+        place: docker::Place,
+        columns: u16,
+        rows: u16,
+    },
+    /// Logs, pulls and compose.
+    Docker(docker::Open),
 }
+
+/// A command without a terminal that shows its output while it runs.
+pub(crate) struct Command {
+    pub action: &'static str,
+    pub script: Script,
+    pub root: bool,
+}
+
+impl Command {
+    /// Runs it. Output that nobody takes in time is left out, and the text says so.
+    fn start(
+        self,
+        session: Arc<Session>,
+        cancel: CancellationToken,
+    ) -> (Run, mpsc::Receiver<Vec<u8>>) {
+        let (output, from_server) = mpsc::channel(256);
+        let run = async move {
+            let mut lost = false;
+            session
+                .job(self.action, self.script)
+                .root(self.root)
+                .no_limit()
+                .cancel(&cancel)
+                .stream(|chunk| {
+                    let (Chunk::Out(data) | Chunk::Err(data)) = chunk;
+                    if lost && output.try_send(LEFT_OUT.to_vec()).is_ok() {
+                        lost = false;
+                    }
+                    lost = lost || output.try_send(data.to_vec()).is_err();
+                })
+                .await
+        };
+        (Box::pin(run), from_server)
+    }
+}
+
+const LEFT_OUT: &[u8] = b"\n[VYRON left out some output: it came faster than it could be shown]\n";
 
 /// The login shell of the user, in a folder.
 fn terminal_script(
@@ -141,6 +190,30 @@ fn terminal_script(
         None => script.then(&Script::written_by_user(start)),
     };
     Ok(script.text("\nexec \"${SHELL:-/bin/sh}\" -l"))
+}
+
+fn in_terminal(
+    live: Arc<Live>,
+    script: Script,
+    size: (u16, u16),
+    input: mpsc::UnboundedReceiver<Input>,
+) -> (Run, mpsc::Receiver<Vec<u8>>) {
+    let (output, from_server) = mpsc::channel(64);
+    let run = async move {
+        let never = CancellationToken::new();
+        live.connection
+            .run_in_terminal(TerminalRun {
+                script: &script,
+                shell: Shell::Plain,
+                size,
+                limit: None,
+                cancel: &never,
+                input,
+                output,
+            })
+            .await
+    };
+    (Box::pin(run), from_server)
 }
 
 /// Passes output on: the first bytes at once, then at most one message per [`PAUSE`].
@@ -173,7 +246,9 @@ impl Core {
         let live = session.live()?;
         let request: Open = read(request)?;
         // Also for terminals: nobody can tell what will be typed into one.
-        session.check_writable()?;
+        if !matches!(&request, Open::Docker(request) if !request.changes()) {
+            session.check_writable()?;
+        }
         let (send_input, input) = mpsc::unbounded_channel();
         let (run, from_server, stop): (Run, _, _) = match request {
             Open::Terminal {
@@ -185,22 +260,30 @@ impl Core {
                 let start = session.server().terminal_command;
                 let script = terminal_script(folder.as_ref(), attach.as_ref(), &start)?;
                 session.log("Open a terminal", &script.to_text(), None, Instant::now());
-                let (output, from_server) = mpsc::channel(64);
-                let run = async move {
-                    let never = CancellationToken::new();
-                    live.connection
-                        .run_in_terminal(TerminalRun {
-                            script: &script,
-                            shell: Shell::Plain,
-                            size: (columns, rows),
-                            limit: None,
-                            cancel: &never,
-                            input,
-                            output,
-                        })
-                        .await
-                };
-                (Box::pin(run), from_server, None)
+                let (run, from_server) = in_terminal(live, script, (columns, rows), input);
+                (run, from_server, None)
+            }
+            Open::ContainerShell {
+                id,
+                place,
+                columns,
+                rows,
+            } => {
+                let script = place.shell(&id)?;
+                session.log(
+                    "Open a shell in a container",
+                    &script.to_text(),
+                    None,
+                    Instant::now(),
+                );
+                let (run, from_server) = in_terminal(live, script, (columns, rows), input);
+                (run, from_server, None)
+            }
+            Open::Docker(request) => {
+                let stop = CancellationToken::new();
+                let command = request.command()?;
+                let (run, from_server) = command.start(session, stop.clone());
+                (run, from_server, Some(stop))
             }
             Open::Git(request) => {
                 let stop = CancellationToken::new();

@@ -3,60 +3,15 @@
 
 mod common;
 
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
-
-use common::{App, code};
+use common::{App, Watched, code};
 use serde_json::{Value, json};
-use vyron_core::core::{End, StreamMessage};
 use vyron_testkit::{SshServer, accounts, alpine, debian, require_rig};
-
-/// A run that is watched.
-struct Watched {
-    id: u64,
-    text: Arc<Mutex<Vec<u8>>>,
-    end: Arc<Mutex<Option<End>>>,
-}
 
 fn start(app: &App, server: &str, mut request: Value) -> vyron_core::Result<Watched> {
     request["kind"] = json!("project");
     request["columns"] = json!(80);
     request["rows"] = json!(24);
-    let text = Arc::new(Mutex::new(Vec::new()));
-    let end = Arc::new(Mutex::new(None));
-    let (to_text, to_end) = (text.clone(), end.clone());
-    let id = app
-        .core
-        .open_stream(server, request, move |message| match message {
-            StreamMessage::Output(bytes) => to_text.lock().unwrap().extend(bytes),
-            StreamMessage::End(end) => *to_end.lock().unwrap() = Some(end),
-        })?;
-    Ok(Watched { id, text, end })
-}
-
-impl Watched {
-    fn said(&self) -> String {
-        String::from_utf8_lossy(&self.text.lock().unwrap()).into_owned()
-    }
-
-    async fn wait_for(&self, text: &str) {
-        let until = Instant::now() + Duration::from_secs(20);
-        while !self.said().contains(text) {
-            assert!(Instant::now() < until, "no {text} in {}", self.said());
-            tokio::time::sleep(Duration::from_millis(10)).await;
-        }
-    }
-
-    async fn over(&self) -> End {
-        let until = Instant::now() + Duration::from_secs(60);
-        loop {
-            if let Some(end) = self.end.lock().unwrap().clone() {
-                return end;
-            }
-            assert!(Instant::now() < until, "still running: {}", self.said());
-            tokio::time::sleep(Duration::from_millis(10)).await;
-        }
-    }
+    app.watch(server, request)
 }
 
 fn on(server: &SshServer, script: &str) -> String {
